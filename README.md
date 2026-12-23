@@ -16,6 +16,36 @@
 
 ---
 
+## 解剖右侧 Swarm UI：11 并发真实多智能体协作全景（33 分钟 · 44 条实测轨迹）
+
+很多朋友盯着截图问：**“右边那一栏多智能体到底是怎么协作的？”** 我们把同一个真实完成的 MobileCore 跨端升级会话（`08:03:21 → 08:36:55`，耗时 **33 分 34 秒**、12 个角色、44 条留言板事件）连同 32 场本地蜂群（558 个成员、6,243 条有向边）一起画了出来：
+
+### 1. 右侧 Swarm UI 驾驶舱 6 大引擎解剖
+![右侧 Swarm UI 解剖：Overview / Board 11 / Members 11 / Graph / Subagents 11 / Background Tasks 4](docs/screens/swarm-ui-right-panel-anatomy.png)
+
+### 2. 真实 11 并发有向协作拓扑（去中心化网状互答 + 哨兵救场 + 验收打回）
+![真实 11 并发蜂群有向协作拓扑图](docs/screens/viz-collaboration-graph.png)
+
+实录证明了 **4 条真实协作闭环**，而不是“开了几个并行聊天框各写各的”：
+1. **24 秒 Turn-1 扇出**：`coordinator` 在 `#1–#11`（24 秒内）下发全部 11 条单文件归属 brief，`android-native` 在 `+88s`（`#12`）发出早期 `[checkpoint]` 解锁下游。
+2. **9–12 秒去中心化 Peer 互答**：`android-ui` 与 `android-api` 绕开总控直接完成两轮秒级对齐（`#17→#18` **12s**、`#20→#21` **9s**）；`qa-harness` 与 `mobilecode-link` 直接同步分支。
+3. **2 次 `monitor` 自主救场**：`monitor`（3 分钟 daemon cron）在零人工介入下精准捕获并唤醒两次真实卡滞（`#31 → wemika-adapter` **37s** 恢复、`#35 → qa-harness` **81s** 恢复）。
+4. **50 秒对抗式 Verifier 打回闭环**：`verifier-cross` 在 `#41` 打回 `wemika-adapter`，50 秒修复（`#42`）后重跑全量门禁至 `#43` PASS，最终 `#44` 收尾。
+
+### 3. 33 分钟 12 角色泳道实录 & 32 场蜂群宏观画像
+| 33 分钟并行泳道（精确 `#seq` 时间戳） | 32 场本地蜂群宏观画像（558 成员 · 6,243 条协作边） |
+| :---: | :---: |
+| ![33 分钟 12 角色泳道实录](docs/screens/viz-33min-swimlane.png) | ![32 场真实蜂群宏观画像](docs/screens/viz-macro-32-swarms.png) |
+
+- **34.5%** 的有向协作边（`2,157 / 6,243`）发生在 **Peer ↔ Peer 直接互答**，无需总控中转。
+- 独立只读 Verifier 提审 `586` 次、真实打回返修 **`283` 次（48.3%）**——每送审两次几乎拦下一次真实缺陷。
+- **`190` 次** `monitor` 哨兵停滞唤醒，`415 / 558`（**74.4%**）成员完成验收后优雅退役。
+- 以上交互式图谱已同步上线 **[在线工作台 · 协作图谱与实录](https://harzva.github.io/swarm-power/)**：
+
+![在线工作台：交互式协作图谱与实录](docs/screens/workbench-collab.png)
+
+---
+
 ## 为什么原生 `/swarm` 的潜力还没放出来？
 
 Antigravity 原生 `/swarm` 的底座其实非常强悍，但**默认行为太保守**：经常只开 1–4 个智能体、全挤在 `main` 频道互相打扰、遇到额度报错直接 `kill` 丢光上下文、忘记加 `monitor` 哨兵导致半夜卡死。

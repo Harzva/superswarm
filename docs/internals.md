@@ -126,7 +126,24 @@ Across **32 real local Swarm sessions (2,658 board messages)** analyzed anonymou
 
 ---
 
-## 6. The 7 Untapped Superpowers (Vanilla `/swarm` vs SwarmPower `/swarmpro`)
+## 6. Real Multi-Agent Collaboration Topology (32 Swarms · 6,243 Edges)
+
+Across **32 real local Swarm sessions** (`558` cumulative members, `2,658` board posts, `6,243` directed `@mention` edges):
+
+| Edge / Loop Type | Count | Share / Rate | What It Proves |
+| :--- | ---: | ---: | :--- |
+| `Coordinator → Worker` | `3,303` | `52.9%` | Fast Turn-1 fan-out & batch verifier dispatch |
+| `Peer ↔ Peer` (direct) | `2,157` | **`34.5%`** | Over 1/3 of real collaboration bypasses coordinator |
+| `Worker → Coordinator` | `593` | `9.5%` | Concise milestone closure reports |
+| `Monitor → Worker` | `190` | `3.0%` | Autonomous 3-minute cron stall rescues |
+| `Author → Verifier` | `586` | — | Independent read-only review submissions |
+| `Verifier → Author` | `283` | **`48.3%`** | Real defect bounce-back & full-suite re-run rate |
+
+Visual captures: [`swarm-ui-right-panel-anatomy.png`](screens/swarm-ui-right-panel-anatomy.png), [`viz-collaboration-graph.png`](screens/viz-collaboration-graph.png), [`viz-33min-swimlane.png`](screens/viz-33min-swimlane.png), and [`viz-macro-32-swarms.png`](screens/viz-macro-32-swarms.png).
+
+---
+
+## 7. The 7 Untapped Superpowers (Vanilla `/swarm` vs SwarmPower `/swarmpro`)
 
 | Dimension | Vanilla `/swarm` | SwarmPower (`/swarmpro` Berserk Mode) |
 | :--- | :--- | :--- |

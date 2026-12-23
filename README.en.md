@@ -16,6 +16,31 @@ A deep engineering teardown of Antigravity's native `/swarm` architecture (4 too
 
 ---
 
+## Inside the Right-Panel Swarm UI: Real 11-Worker Collaboration Trace (33m 34s · 44 Posts)
+
+### 1. Right-Panel Cockpit Anatomy (`Overview | Board | Members | Graph`)
+![Annotated Right-Panel Anatomy of Antigravity Swarm UI](docs/screens/swarm-ui-right-panel-anatomy.png)
+
+### 2. Real 12-Agent Directed Collaboration Graph
+![Real 11-worker directed collaboration graph](docs/screens/viz-collaboration-graph.png)
+
+Four real closed loops observed directly in the completed `08:03:21 → 08:36:55` MobileCore trace:
+1. **24s Turn-1 Fan-Out**: `coordinator` dispatched `#1–#11` in 24 seconds; `android-native` broadcast early `[checkpoint] #12` at `+88s`.
+2. **9–12s Decentralized Peer Mesh**: `android-ui` ↔ `android-api` negotiated schemas directly in **12s** (`#17→#18`) and **9s** (`#20→#21`) without bouncing through coordinator.
+3. **2× Autonomous `monitor` Stall Rescues**: `#31 → wemika-adapter` (**37s**) and `#35 → qa-harness` (**81s**) with zero human intervention.
+4. **50s Adversarial Verifier Reject → Fix → Full Re-Run**: `verifier-cross` bounced `wemika-adapter` at `#41`, verified the 50s fix (`#42`), and passed full re-run at `#43`.
+
+### 3. 33-Minute Execution Swimlane & 32-Swarm Macro Telemetry
+| 33-Minute 12-Agent Swimlane | 32 Local Swarms (558 Members · 6,243 Edges) |
+| :---: | :---: |
+| ![33-minute execution swimlane](docs/screens/viz-33min-swimlane.png) | ![Macro collaboration telemetry across 32 swarms](docs/screens/viz-macro-32-swarms.png) |
+
+Explore the interactive filterable version inside the **[Live Workbench](https://harzva.github.io/swarm-power/)**:
+
+![Interactive Collaboration Graph view in SwarmPower workbench](docs/screens/workbench-collab.png)
+
+---
+
 ## Why Vanilla `/swarm` Leaves 80% of Its Potential Behind
 
 | Dimension | Vanilla `/swarm` | **SwarmPower (`/swarmpro` Berserk Mode)** |

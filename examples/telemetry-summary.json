@@ -1,6 +1,6 @@
 {
-  "schema": "swarmpower.telemetry_summary.v1",
-  "scope": "Aggregate anonymized statistics across local Antigravity native Swarm sessions",
+  "schema": "swarmpower.telemetry_summary.v2",
+  "scope": "Aggregate anonymized statistics across 32 local Antigravity native Swarm sessions plus the completed 33m34s 11-worker MobileCore trace",
   "privacy": "Zero session titles, conversation IDs, file paths, prompts, or secrets included",
   "sessions_analyzed": 32,
   "plan_json_adopted": 22,
@@ -18,5 +18,54 @@
   "at_all_pct_of_total": 0.5,
   "done_closures": 1764,
   "msgs_per_session_median": 47,
-  "msgs_per_session_max": 641
+  "msgs_per_session_max": 641,
+  "collaboration_topology": {
+    "total_members": 558,
+    "active_members": 143,
+    "killed_members": 415,
+    "retired_pct": 74.4,
+    "edges": {
+      "coord_to_worker": 3303,
+      "worker_to_coord": 593,
+      "peer_to_peer": 2157,
+      "author_to_verifier": 586,
+      "verifier_to_author": 283,
+      "monitor_nudges": 190
+    },
+    "total_directed_edges": 6243,
+    "peer_share_pct": 34.5,
+    "verifier_bounce_ratio_pct": 48.3,
+    "verifier_posts": 285,
+    "signals": {
+      "checkpoint": 103,
+      "stall": 176,
+      "quota": 0
+    }
+  },
+  "mobilecore_33m_trace": {
+    "members": 12,
+    "task_workers": 10,
+    "monitor": 1,
+    "coordinator": 1,
+    "board_messages": 44,
+    "start": "2026-12-23T08:03:21",
+    "end": "2026-12-23T08:36:55",
+    "duration_sec": 2014,
+    "duration_label": "33m 34s",
+    "tags": {
+      "done": 26,
+      "checkpoint": 10,
+      "stall": 2
+    },
+    "highlights": {
+      "turn1_fanout_sec": 24,
+      "early_checkpoint_seq": 12,
+      "fastest_peer_reply_sec": 9,
+      "fastest_peer_pair": "android-ui #20 -> android-api #21",
+      "second_peer_pair": "android-ui #17 -> android-api #18 (12s)",
+      "stall_rescue_1": "monitor #31 -> wemika-adapter #32 (37s)",
+      "stall_rescue_2": "monitor #35 -> qa-harness #36 (81s)",
+      "verifier_reject_fix_loop": "verifier-cross #41 -> wemika-adapter #42 (50s) -> verifier-cross #43 PASS"
+    }
+  }
 }

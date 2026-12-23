@@ -27,6 +27,8 @@
       --cta-text: #ffffff;
       --accent: #2563eb;
       --accent-soft: rgba(37, 99, 235, 0.09);
+      --violet: #7c3aed;
+      --violet-soft: rgba(124, 58, 237, 0.10);
       --amber: #b45309;
       --amber-soft: rgba(217, 119, 6, 0.11);
       --crimson: #b91c1c;
@@ -48,6 +50,8 @@
       --cta-text: #111315;
       --accent: #60a5fa;
       --accent-soft: rgba(96, 165, 250, 0.15);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.16);
       --amber: #fbbf24;
       --amber-soft: rgba(251, 191, 36, 0.14);
       --crimson: #f87171;
@@ -862,9 +866,70 @@
       .nav-hint { display: none; }
       .sidebar-footer { display: none; }
       .stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .recipe-grid { grid-template-columns: 1fr; }
+      .recipe-grid, .viz-pair { grid-template-columns: 1fr; }
       .field-row, .preset-strip { grid-template-columns: 1fr; }
       h1 { font-size: 25px; }
+    }
+
+    /* Collaboration Graph View */
+    .viz-card {
+      background: var(--surface);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .viz-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .viz-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+      margin-top: 20px;
+    }
+    .filter-strip {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--surface-alt);
+      padding: 3px;
+      border-radius: 6px;
+    }
+    .filter-strip button {
+      padding: 5px 11px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .filter-strip button[aria-pressed="true"] {
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .collab-edge { transition: opacity 150ms ease; }
+    .collab-edge.dim { opacity: 0.08; }
+    .collab-node { cursor: pointer; }
+    .collab-node rect {
+      fill: var(--bg);
+      stroke: var(--hairline);
+      stroke-width: 1.4;
+      transition: fill 120ms ease, stroke 120ms ease;
+    }
+    .collab-node:hover rect { stroke: var(--accent); fill: var(--surface-alt); }
+    .collab-node.selected rect { stroke: var(--accent); stroke-width: 2; fill: var(--accent-soft); }
+    .collab-node text.cn-title {
+      fill: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .collab-node text.cn-sub {
+      fill: var(--text-muted);
+      font-family: var(--sans);
+      font-size: 9.5px;
     }
   </style>
 </head>
@@ -884,17 +949,21 @@
           <span data-i18n="navOverview">机制与总览</span>
           <span class="nav-hint">01</span>
         </button>
+        <button class="nav-btn" data-view="collab">
+          <span data-i18n="navCollab">协作图谱与实录</span>
+          <span class="nav-hint">02</span>
+        </button>
         <button class="nav-btn" data-view="composer">
           <span data-i18n="navComposer">狂暴指令生成器</span>
-          <span class="nav-hint">02</span>
+          <span class="nav-hint">03</span>
         </button>
         <button class="nav-btn" data-view="inspector">
           <span data-i18n="navInspector">留言板回放器</span>
-          <span class="nav-hint">03</span>
+          <span class="nav-hint">04</span>
         </button>
         <button class="nav-btn" data-view="install">
           <span data-i18n="navInstall">30 秒上手</span>
-          <span class="nav-hint">04</span>
+          <span class="nav-hint">05</span>
         </button>
       </nav>
 
@@ -1076,7 +1145,88 @@
         </div>
       </section>
 
-      <!-- VIEW 2: BERSERK COMPOSER -->
+      <!-- VIEW 2: COLLABORATION GRAPH & ANATOMY -->
+      <section class="view" id="view-collab" aria-labelledby="collab-title">
+        <div class="section-head" style="margin-top:0">
+          <div>
+            <h2 id="collab-title" data-i18n="collabTitle">右侧 Swarm UI 解剖 &amp; 真实多智能体协作图谱</h2>
+            <p class="muted" style="margin:4px 0 0" data-i18n="collabSub">基于真实完成的 33 分 34 秒 MobileCore 跨端升级（12 角色 · 44 条留言）与 32 场本地蜂群宏观统计（558 成员 · 6,243 条协作边）。</p>
+          </div>
+        </div>
+
+        <div class="stats-strip" style="margin-bottom:20px">
+          <div>
+            <div class="stat-num">33m 34s</div>
+            <div class="stat-label" data-i18n="cstatDur">实录端到端耗时 (#1→#44)</div>
+          </div>
+          <div>
+            <div class="stat-num" style="color:var(--violet)">2,157</div>
+            <div class="stat-label" data-i18n="cstatPeer">点对点直连边 (34.5%)</div>
+          </div>
+          <div>
+            <div class="stat-num" style="color:var(--crimson)">283</div>
+            <div class="stat-label" data-i18n="cstatReject">Verifier 打回返修 (48.3%)</div>
+          </div>
+          <div>
+            <div class="stat-num" style="color:var(--accent)">190</div>
+            <div class="stat-label" data-i18n="cstatRescue">monitor 哨兵停滞救场</div>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-top:8px">
+          <h2 data-i18n="cgTitle">交互式有向协作图谱（筛选边类型 · 点击节点查看实录）</h2>
+          <div class="filter-strip" role="group" aria-label="Edge filter">
+            <button type="button" data-cfilter="all" aria-pressed="true" data-i18n="cfAll">全部</button>
+            <button type="button" data-cfilter="peer" aria-pressed="false" data-i18n="cfPeer">Peer 互答</button>
+            <button type="button" data-cfilter="verifier" aria-pressed="false" data-i18n="cfVerifier">验收回环</button>
+            <button type="button" data-cfilter="monitor" aria-pressed="false" data-i18n="cfMonitor">哨兵救场</button>
+            <button type="button" data-cfilter="coord" aria-pressed="false" data-i18n="cfCoord">总控扇出</button>
+          </div>
+        </div>
+
+        <div class="arch-grid">
+          <div class="arch-canvas-wrap">
+            <svg class="arch-svg" id="collab-svg" viewBox="0 0 700 350" role="img" aria-label="Interactive 12-agent directed collaboration graph">
+              <defs>
+                <marker id="cm-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#2563eb"/></marker>
+                <marker id="cm-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#7c3aed"/></marker>
+                <marker id="cm-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#dc2626"/></marker>
+                <marker id="cm-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#d97706"/></marker>
+              </defs>
+              <g id="collab-edges"></g>
+              <g id="collab-nodes"></g>
+            </svg>
+          </div>
+          <div class="arch-detail" id="collab-detail">
+            <h3 id="cd-title">coordinator</h3>
+            <p id="cd-desc" class="muted" style="margin:0"></p>
+            <div class="kv-list">
+              <div class="kv-row"><strong data-i18n="cdPostsLbl">真实发言数：</strong><span id="cd-posts"></span></div>
+              <div class="kv-row"><strong data-i18n="cdPeersLbl">主要协作对象：</strong><span id="cd-peers"></span></div>
+              <div class="kv-row"><strong data-i18n="cdKeyLbl">关键里程碑：</strong><span id="cd-key"></span></div>
+            </div>
+            <pre id="cd-log"></pre>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h2 data-i18n="anatTitle">右侧 Swarm UI 解剖截图</h2>
+        </div>
+        <div class="viz-card">
+          <img src="docs/screens/swarm-ui-right-panel-anatomy.png" alt="Annotated right-panel anatomy of Antigravity Swarm UI showing Overview, Board, Members, Graph, Subagents 11, and Background Tasks 4" width="1600" height="980" />
+        </div>
+
+        <div class="viz-pair">
+          <div class="viz-card">
+            <img src="docs/screens/viz-33min-swimlane.png" alt="33-minute 12-agent execution swimlane timeline of 44 real board messages" width="1600" height="960" />
+          </div>
+          <div class="viz-card">
+            <img src="docs/screens/viz-macro-32-swarms.png" alt="Macro collaboration telemetry across 32 local swarms: 558 members and 6,243 directed edges" width="1600" height="860" />
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: BERSERK COMPOSER -->
       <section class="view" id="view-composer" aria-labelledby="composer-title">
         <div class="section-head" style="margin-top:0">
           <div>
@@ -1242,9 +1392,26 @@ python3 swarmpower.py inspect --dir examples/sample-swarm-channels-14 \
       zh: {
         brandSub: "Antigravity 蜂群狂暴模式",
         navOverview: "机制与总览",
+        navCollab: "协作图谱与实录",
         navComposer: "狂暴指令生成器",
         navInspector: "留言板回放器",
         navInstall: "30 秒上手",
+        collabTitle: "右侧 Swarm UI 解剖 & 真实多智能体协作图谱",
+        collabSub: "基于真实完成的 33 分 34 秒 MobileCore 跨端升级（12 角色 · 44 条留言）与 32 场本地蜂群宏观统计（558 成员 · 6,243 条协作边）。",
+        cstatDur: "实录端到端耗时 (#1→#44)",
+        cstatPeer: "点对点直连边 (34.5%)",
+        cstatReject: "Verifier 打回返修 (48.3%)",
+        cstatRescue: "monitor 哨兵停滞救场",
+        cgTitle: "交互式有向协作图谱（筛选边类型 · 点击节点查看实录）",
+        cfAll: "全部",
+        cfPeer: "Peer 互答",
+        cfVerifier: "验收回环",
+        cfMonitor: "哨兵救场",
+        cfCoord: "总控扇出",
+        cdPostsLbl: "真实发言数：",
+        cdPeersLbl: "主要协作对象：",
+        cdKeyLbl: "关键里程碑：",
+        anatTitle: "右侧 Swarm UI 解剖截图",
         lblLang: "语言 / Language",
         lblTheme: "外观 / Theme",
         themeLight: "浅色",
@@ -1298,9 +1465,26 @@ python3 swarmpower.py inspect --dir examples/sample-swarm-channels-14 \
       en: {
         brandSub: "Antigravity Berserk Mode",
         navOverview: "Internals & Overview",
+        navCollab: "Collaboration Graph",
         navComposer: "Berserk Composer",
         navInspector: "Board Replay",
         navInstall: "30s Quickstart",
+        collabTitle: "Right-Panel Swarm UI Anatomy & Real Collaboration Graph",
+        collabSub: "Built from the real completed 33m34s MobileCore run (12 agents · 44 board posts) and 32 local swarms (558 members · 6,243 directed edges).",
+        cstatDur: "Measured run time (#1→#44)",
+        cstatPeer: "Direct peer edges (34.5%)",
+        cstatReject: "Verifier bounce-backs (48.3%)",
+        cstatRescue: "Monitor stall rescues",
+        cgTitle: "Interactive Directed Graph (Filter edges · Click any node)",
+        cfAll: "All",
+        cfPeer: "Peer Mesh",
+        cfVerifier: "Verifier Loop",
+        cfMonitor: "Stall Rescue",
+        cfCoord: "Coordinator",
+        cdPostsLbl: "Board posts: ",
+        cdPeersLbl: "Primary peers: ",
+        cdKeyLbl: "Key milestones: ",
+        anatTitle: "Annotated Right-Panel Swarm UI Capture",
         lblLang: "Language / 语言",
         lblTheme: "Theme / 外观",
         themeLight: "Light",
@@ -1696,6 +1880,8 @@ python3 swarmpower.py inspect --dir examples/sample-swarm-channels-14 \
       });
       renderMatrix();
       renderArchDetail();
+      renderCollabGraph();
+      renderCollabDetail();
       renderPresets();
       renderComposerOutput();
     }
@@ -1708,6 +1894,100 @@ python3 swarmpower.py inspect --dir examples/sample-swarm-channels-14 \
       });
     }
 
+    const COLLAB_NODES = [
+      { id: "coordinator", x: 18, y: 140, w: 112, h: 52, posts: 16, peers: "all 11 members", key: "#1–#11 (24s), #25, #40, #44", zh: "总控角色：不自己写业务代码，Turn 1 24 秒内扇出 11 条 brief，并在各批次收齐后派发独立只读 verifier。", en: "Coordinator: delegates all coding, fans out #1–#11 in 24s, triggers read-only verifiers, closes with #44.", log: "#1–#11  08:03:21 → 08:03:45 (24s fan-out)\n#25     trigger verifier-core (#14,22,23,24)\n#40     trigger verifier-cross (#19,27,30,36)\n#44     [done] final verified closure" },
+      { id: "android-native", x: 188, y: 24, w: 128, h: 48, posts: 4, peers: "ios-native, android-api, verifier-core", key: "#12 [checkpoint] +88s, #16, #23 [done], #29", zh: "底层 JNI/CMake 负责人：开工 88 秒即发早期 [checkpoint] 广播契约，让下游无需盲等。", en: "Native CMake/JNI owner: broadcasts early [checkpoint] #12 at +88s so siblings proceed without blocking.", log: "#12  +88s [checkpoint] CMake + JNI ready\n#16  +6m  sync to @ios-native\n#23  [done] build & tests green" },
+      { id: "android-api", x: 188, y: 102, w: 128, h: 48, posts: 4, peers: "android-ui, qa-harness, verifier-core", key: "#18 (12s), #21 (9s), #24 [done], #28", zh: "点对点协作枢纽：绕开总控直接 9–12 秒内回应 android-ui 与 qa-harness 的接口疑问。", en: "Peer-to-peer hub: answers android-ui and qa-harness directly in 9–12s without bouncing through coordinator.", log: "#18  12s reply to @android-ui (#17)\n#21  9s  reply to @android-ui (#20)\n#24  [done] referencing #12" },
+      { id: "android-ui", x: 188, y: 180, w: 128, h: 48, posts: 3, peers: "android-api, android-native", key: "#17, #20, #22 [done]", zh: "端侧 UI 负责人：主动与 android-api 直接对齐字段与错误态，13 分钟完成交付。", en: "Android UI owner: negotiates schemas directly with android-api and closes [done] in 13m.", log: "#17  08:10:20 ask @android-api\n#20  08:13:34 follow-up @android-api\n#22  [done] UI views complete" },
+      { id: "ios-native", x: 188, y: 258, w: 128, h: 48, posts: 1, peers: "android-native, coordinator", key: "#27 [done]", zh: "iOS Metal/Accelerate 负责人：独立推进并在 Simulator 完成实测后一次交卷。", en: "iOS Metal/Accelerate owner: runs independently and lands Simulator-verified [done] #27.", log: "#27  08:20:49 [done] Metal + SSE + Simulator" },
+      { id: "mobilecode-link", x: 374, y: 24, w: 132, h: 48, posts: 2, peers: "qa-harness, coordinator", key: "#15, #19 [done]", zh: "客户端集成：与 qa-harness 直接同步分支与 smoke 路径。", en: "Client integration: syncs branch & smoke path directly with qa-harness.", log: "#15  08:08:35 sync to @qa-harness\n#19  08:10:50 [done] PR integration" },
+      { id: "playground-catalog", x: 374, y: 102, w: 132, h: 48, posts: 1, peers: "coordinator", key: "#14 [done] (fastest)", keyEn: "#14 [done]", zh: "全场最快交卷：2 分 41 秒完成目录刷新与校验。", en: "Fastest closure: completed catalog refresh and validation in 2m41s.", log: "#14  08:06:02 (+2m41s) [done]" },
+      { id: "wemika-adapter", x: 374, y: 180, w: 132, h: 48, posts: 4, peers: "monitor, verifier-cross", key: "#32 (37s rescue), #39, #42 (50s fix)", zh: "最具代表性的韧性节点：被 monitor #31 唤醒（37s），又被 verifier-cross #41 打回后 50s 修复重测通过。", en: "Resilience showcase: rescued by monitor #31 (37s), bounced by verifier-cross #41, fixed in 50s (#42).", log: "#31 -> #32  monitor rescue (37s)\n#41 -> #42  verifier reject fix (50s)\n#43         full re-run PASS" },
+      { id: "qa-harness", x: 374, y: 258, w: 132, h: 48, posts: 4, peers: "mobilecode-link, android-api, monitor", key: "#13, #26, #30 [done], #36 (81s rescue)", zh: "测试脚手架负责人：串联多端 smoke 检查，被 monitor #35 救活后 81s 补齐最终报告。", en: "QA harness owner: coordinates cross-app smoke tests, resumed in 81s after monitor #35 stall ping.", log: "#13  sync @mobilecode-link\n#26  verify @android-api\n#35 -> #36  monitor rescue (81s)" },
+      { id: "verifier-core", x: 560, y: 42, w: 124, h: 54, posts: 1, peers: "android-native, android-api, qa-harness", key: "#33 [done] PASS", zh: "只读核心验收员：独立复核 #28/#29 与 Android 构建、安全门禁，零文件改动。", en: "Read-only core verifier: independently verifies #28/#29 builds, lint, and security with zero edits.", log: "#33  08:24:48 [done] core PASS" },
+      { id: "verifier-cross", x: 560, y: 146, w: 124, h: 54, posts: 2, peers: "wemika-adapter, coordinator", key: "#41 reject → #43 PASS", zh: "对抗式跨端验收员：#41 精准打回 wemika-adapter，修复后重跑全套至 #43 通过。", en: "Adversarial cross verifier: rejects wemika-adapter at #41, re-runs full suite to PASS at #43.", log: "#41  08:32:30 reject -> @wemika-adapter\n#43  08:36:43 [done] full re-run PASS" },
+      { id: "monitor", x: 560, y: 250, w: 124, h: 54, posts: 2, peers: "wemika-adapter, qa-harness", key: "#31 [stall], #35 [stall]", zh: "3 分钟 Cron 防停滞哨兵：全程零人工介入，主动救活 2 次真实卡滞。", en: "3-minute cron stall watchdog: autonomously rescued 2 real stalls with zero human intervention.", log: "#31  08:21:58 [stall] -> @wemika-adapter\n#35  08:27:54 [stall] -> @qa-harness" }
+    ];
+
+    const COLLAB_EDGES = [
+      { s: "coordinator", t: "android-native", type: "coord", color: "#2563eb", marker: "cm-blue", dash: "" },
+      { s: "coordinator", t: "android-api", type: "coord", color: "#2563eb", marker: "cm-blue", dash: "" },
+      { s: "coordinator", t: "android-ui", type: "coord", color: "#2563eb", marker: "cm-blue", dash: "" },
+      { s: "coordinator", t: "ios-native", type: "coord", color: "#2563eb", marker: "cm-blue", dash: "" },
+      { s: "coordinator", t: "mobilecode-link", type: "coord", color: "#2563eb", marker: "cm-blue", dash: "" },
+      { s: "coordinator", t: "playground-catalog", type: "coord", color: "#2563eb", marker: "cm-blue", dash: "" },
+      { s: "coordinator", t: "wemika-adapter", type: "coord", color: "#2563eb", marker: "cm-blue", dash: "" },
+      { s: "coordinator", t: "qa-harness", type: "coord", color: "#2563eb", marker: "cm-blue", dash: "" },
+      { s: "coordinator", t: "verifier-core", type: "coord", color: "#2563eb", marker: "cm-blue", dash: "4 3" },
+      { s: "coordinator", t: "verifier-cross", type: "coord", color: "#2563eb", marker: "cm-blue", dash: "4 3" },
+      { s: "android-native", t: "android-api", type: "peer", color: "#d97706", marker: "cm-amber", dash: "" },
+      { s: "android-ui", t: "android-api", type: "peer", color: "#7c3aed", marker: "cm-violet", dash: "" },
+      { s: "android-api", t: "android-ui", type: "peer", color: "#7c3aed", marker: "cm-violet", dash: "" },
+      { s: "qa-harness", t: "mobilecode-link", type: "peer", color: "#7c3aed", marker: "cm-violet", dash: "" },
+      { s: "qa-harness", t: "android-api", type: "peer", color: "#7c3aed", marker: "cm-violet", dash: "" },
+      { s: "verifier-cross", t: "wemika-adapter", type: "verifier", color: "#dc2626", marker: "cm-red", dash: "" },
+      { s: "wemika-adapter", t: "verifier-cross", type: "verifier", color: "#dc2626", marker: "cm-red", dash: "4 3" },
+      { s: "monitor", t: "wemika-adapter", type: "monitor", color: "#dc2626", marker: "cm-red", dash: "" },
+      { s: "monitor", t: "qa-harness", type: "monitor", color: "#dc2626", marker: "cm-red", dash: "" }
+    ];
+
+    state.collabNode = "coordinator";
+    state.collabFilter = "all";
+
+    function renderCollabGraph() {
+      const nodeMap = Object.fromEntries(COLLAB_NODES.map(n => [n.id, n]));
+      const eg = document.getElementById("collab-edges");
+      const ng = document.getElementById("collab-nodes");
+      if (!eg || !ng) return;
+
+      eg.innerHTML = COLLAB_EDGES.map(e => {
+        const a = nodeMap[e.s], b = nodeMap[e.t];
+        const x1 = a.x + a.w / 2, y1 = a.y + a.h / 2;
+        const x2 = b.x + b.w / 2, y2 = b.y + b.h / 2;
+        const dx = (x2 - x1) * 0.45;
+        const curve = e.s === "android-ui" && e.t === "android-api" ? -26 : (e.s === "android-api" && e.t === "android-ui" ? 26 : 0);
+        const matchFilter = state.collabFilter === "all" || e.type === state.collabFilter;
+        const matchNode = state.collabFilter !== "all" || (state.collabNode === e.s || state.collabNode === e.t);
+        const op = matchFilter ? (matchNode ? (e.type === "coord" ? "0.65" : "0.95") : "0.14") : "0.06";
+        const sw = (e.type === "peer" || e.type === "verifier" || e.type === "monitor") ? 2.1 : 1.4;
+        const d = curve
+          ? `M ${x1} ${y1} Q ${(x1 + x2) / 2 + curve} ${(y1 + y2) / 2} ${x2} ${y2}`
+          : `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+        return `<path class="collab-edge" d="${d}" fill="none" stroke="${e.color}" stroke-opacity="${op}" stroke-width="${sw}" ${e.dash ? `stroke-dasharray="${e.dash}"` : ""} marker-end="url(#${e.marker})"/>`;
+      }).join("");
+
+      ng.innerHTML = COLLAB_NODES.map(n => {
+        const sel = n.id === state.collabNode ? "selected" : "";
+        return `<g class="collab-node ${sel}" data-cnode="${n.id}" tabindex="0" role="button">
+          <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="6"/>
+          <text class="cn-title" x="${n.x + n.w / 2}" y="${n.y + 21}" text-anchor="middle">${n.id}</text>
+          <text class="cn-sub" x="${n.x + n.w / 2}" y="${n.y + 37}" text-anchor="middle">${n.posts} post${n.posts > 1 ? "s" : ""}</text>
+        </g>`;
+      }).join("");
+
+      ng.querySelectorAll(".collab-node").forEach(g => {
+        const pick = () => {
+          state.collabNode = g.dataset.cnode;
+          renderCollabGraph();
+          renderCollabDetail();
+        };
+        g.addEventListener("click", pick);
+        g.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(); } });
+      });
+    }
+
+    function renderCollabDetail() {
+      const n = COLLAB_NODES.find(x => x.id === state.collabNode) || COLLAB_NODES[0];
+      const t = document.getElementById("cd-title");
+      if (!t) return;
+      t.textContent = n.id;
+      document.getElementById("cd-desc").textContent = state.lang === "zh" ? n.zh : n.en;
+      document.getElementById("cd-posts").textContent = String(n.posts);
+      document.getElementById("cd-peers").textContent = n.peers;
+      document.getElementById("cd-key").textContent = n.key;
+      document.getElementById("cd-log").textContent = n.log;
+    }
+
     function setView(v) {
       state.view = v;
       document.querySelectorAll(".view").forEach(sec => {
@@ -1718,6 +1998,7 @@ python3 swarmpower.py inspect --dir examples/sample-swarm-channels-14 \
         else btn.removeAttribute("aria-current");
       });
       if (v === "inspector") renderReplay();
+      if (v === "collab") { renderCollabGraph(); renderCollabDetail(); }
       window.scrollTo({ top: 0, behavior: "auto" });
     }
 
@@ -2057,6 +2338,14 @@ python3 swarmpower.py inspect --dir examples/sample-swarm-channels-14 \
       } catch {
         showToast("Invalid JSON file");
       }
+    });
+
+    document.querySelectorAll("[data-cfilter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.collabFilter = btn.dataset.cfilter;
+        document.querySelectorAll("[data-cfilter]").forEach(b => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+        renderCollabGraph();
+      });
     });
 
     // Init

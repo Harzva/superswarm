@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SuperSwarm Live Card</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23181B1F'/%3E%3Ccircle cx='11' cy='11' r='3.5' fill='%232563EB'/%3E%3Ccircle cx='21' cy='11' r='3.5' fill='%23D97706'/%3E%3Ccircle cx='11' cy='21' r='3.5' fill='%23DC2626'/%3E%3Ccircle cx='21' cy='21' r='3.5' fill='%230284C7'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23181B1F'/%3E%3Cpath d='M3 25Q9 21 15 16' fill='none' stroke='%2338BDF8' stroke-width='1.15' stroke-linecap='round' stroke-dasharray='1.6 2.1' stroke-opacity='0.78'/%3E%3Cpath d='M3.5 17Q6.5 14 9 12.5' fill='none' stroke='%23FB7185' stroke-width='1.05' stroke-linecap='round' stroke-dasharray='1.3 1.9' stroke-opacity='0.78'/%3E%3Cpath d='M6.5 28.5Q10 26 13.5 23.5' fill='none' stroke='%23FB7185' stroke-width='1.05' stroke-linecap='round' stroke-dasharray='1.3 1.9' stroke-opacity='0.68'/%3E%3Cg transform='translate(16 22.4) rotate(-25) scale(0.76)'%3E%3Cellipse cx='-1.5' cy='-3.6' rx='2.3' ry='3.1' transform='rotate(-18 -1.5 -3.6)' fill='%2338BDF8' fill-opacity='0.58'/%3E%3Cellipse cx='1' cy='-3.9' rx='2.6' ry='3.4' transform='rotate(14 1 -3.9)' fill='%2393C5FD' fill-opacity='0.88'/%3E%3Cellipse cx='0' cy='0' rx='5.2' ry='3.5' fill='%23F59E0B'/%3E%3Crect x='-3.4' y='-3' width='1.5' height='6' rx='0.6' fill='%23181B1F'/%3E%3Crect x='-0.4' y='-3.3' width='1.6' height='6.6' rx='0.6' fill='%23181B1F'/%3E%3Ccircle cx='3.1' cy='-0.6' r='0.75' fill='%23181B1F'/%3E%3C/g%3E%3Cg transform='translate(9.4 11.8) rotate(-16) scale(0.72)'%3E%3Cellipse cx='-1.5' cy='-3.6' rx='2.3' ry='3.1' transform='rotate(-18 -1.5 -3.6)' fill='%2338BDF8' fill-opacity='0.58'/%3E%3Cellipse cx='1' cy='-3.9' rx='2.6' ry='3.4' transform='rotate(14 1 -3.9)' fill='%2393C5FD' fill-opacity='0.88'/%3E%3Cellipse cx='0' cy='0' rx='5.2' ry='3.5' fill='%23F59E0B'/%3E%3Crect x='-3.4' y='-3' width='1.5' height='6' rx='0.6' fill='%23181B1F'/%3E%3Crect x='-0.4' y='-3.3' width='1.6' height='6.6' rx='0.6' fill='%23181B1F'/%3E%3Ccircle cx='3.1' cy='-0.6' r='0.75' fill='%23181B1F'/%3E%3C/g%3E%3Cg transform='translate(20.2 13) rotate(-22)'%3E%3Cellipse cx='-1.5' cy='-3.6' rx='2.3' ry='3.1' transform='rotate(-18 -1.5 -3.6)' fill='%2338BDF8' fill-opacity='0.6'/%3E%3Cellipse cx='1' cy='-3.9' rx='2.6' ry='3.4' transform='rotate(14 1 -3.9)' fill='%2393C5FD' fill-opacity='0.92'/%3E%3Cellipse cx='0' cy='0' rx='5.2' ry='3.5' fill='%23FBBF24'/%3E%3Crect x='-3.4' y='-3' width='1.5' height='6' rx='0.6' fill='%23181B1F'/%3E%3Crect x='-0.4' y='-3.3' width='1.6' height='6.6' rx='0.6' fill='%23181B1F'/%3E%3Ccircle cx='3.1' cy='-0.6' r='0.75' fill='%23181B1F'/%3E%3C/g%3E%3C/svg%3E">
 <!-- __EXT_APPS_BUNDLE__ -->
 <style>
   :root {
@@ -135,6 +135,23 @@
     min-width: 0;
   }
 
+  .brand-emblem {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .brand-emblem svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+  }
+
   .swarm-title {
     margin: 0;
     font-size: 15px;
@@ -226,6 +243,52 @@
   .dot-not_started { background: var(--c-not-started); }
   .dot-done { background: var(--c-done); }
 
+  /* 360° Rotating Blue Arc Spinner */
+  .ss-spinner {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1.75px solid rgba(37, 99, 235, 0.22);
+    border-top-color: var(--c-moving);
+    display: inline-block;
+    flex-shrink: 0;
+    animation: ss-spin 0.85s linear infinite;
+  }
+
+  :root[data-theme="dark"] .ss-spinner {
+    border-color: rgba(96, 165, 250, 0.25);
+    border-top-color: var(--c-moving);
+  }
+
+  /* 3-bar Animated Equalizer */
+  .ss-eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 1.5px;
+    height: 10px;
+    width: 10px;
+    flex-shrink: 0;
+    vertical-align: middle;
+  }
+
+  .ss-eq i {
+    display: block;
+    width: 2px;
+    height: 100%;
+    border-radius: 1px;
+    background: var(--c-moving);
+    transform-origin: bottom center;
+    animation: ss-eq 0.9s ease-in-out infinite;
+  }
+
+  .ss-eq i:nth-child(2) {
+    animation-delay: 0.18s;
+  }
+
+  .ss-eq i:nth-child(3) {
+    animation-delay: 0.36s;
+  }
+
   /* 4-State Segmented Progress Bar */
   .progress-section {
     display: flex;
@@ -249,7 +312,25 @@
     transition: width 220ms ease;
   }
 
-  .seg-moving { background: var(--c-moving); }
+  .seg-moving {
+    background: var(--c-moving);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .seg-moving.is-shimmer::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 32%;
+    background: rgba(255, 255, 255, 0.38);
+    transform: translateX(-120%) skewX(-18deg);
+    animation: ss-shimmer 1.8s ease-in-out infinite;
+    pointer-events: none;
+  }
+
   .seg-waiting { background: var(--c-waiting); }
   .seg-stuck { background: var(--c-stuck); }
   .seg-not_started { background: var(--c-not-started); }
@@ -362,6 +443,13 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .chip-state-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
   }
 
   .chip-state {
@@ -508,8 +596,14 @@
     .seg, .chip, .btn {
       transition: none !important;
     }
-    .spin {
+    .spin, .ss-spinner, .seg-moving.is-shimmer::after, .ss-eq i {
       animation: none !important;
+    }
+    .seg-moving.is-shimmer::after {
+      display: none;
+    }
+    .ss-eq i {
+      transform: scaleY(0.6);
     }
   }
 
@@ -519,6 +613,16 @@
 
   @keyframes ss-spin {
     to { transform: rotate(360deg); }
+  }
+
+  @keyframes ss-shimmer {
+    0% { transform: translateX(-120%) skewX(-18deg); }
+    100% { transform: translateX(420%) skewX(-18deg); }
+  }
+
+  @keyframes ss-eq {
+    0%, 100% { transform: scaleY(0.28); }
+    50% { transform: scaleY(1); }
   }
 
   /* Narrow screens */
@@ -557,6 +661,9 @@
     <header class="header">
       <div class="title-block">
         <div class="title-row">
+          <span class="brand-emblem" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#181B1F"/><path d="M3 25Q9 21 15 16" fill="none" stroke="#38BDF8" stroke-width="1.15" stroke-linecap="round" stroke-dasharray="1.6 2.1" stroke-opacity="0.78"/><path d="M3.5 17Q6.5 14 9 12.5" fill="none" stroke="#FB7185" stroke-width="1.05" stroke-linecap="round" stroke-dasharray="1.3 1.9" stroke-opacity="0.78"/><path d="M6.5 28.5Q10 26 13.5 23.5" fill="none" stroke="#FB7185" stroke-width="1.05" stroke-linecap="round" stroke-dasharray="1.3 1.9" stroke-opacity="0.68"/><g transform="translate(16 22.4) rotate(-25) scale(0.76)"><ellipse cx="-1.5" cy="-3.6" rx="2.3" ry="3.1" transform="rotate(-18 -1.5 -3.6)" fill="#38BDF8" fill-opacity="0.58"/><ellipse cx="1" cy="-3.9" rx="2.6" ry="3.4" transform="rotate(14 1 -3.9)" fill="#93C5FD" fill-opacity="0.88"/><ellipse cx="0" cy="0" rx="5.2" ry="3.5" fill="#F59E0B"/><rect x="-3.4" y="-3" width="1.5" height="6" rx="0.6" fill="#181B1F"/><rect x="-0.4" y="-3.3" width="1.6" height="6.6" rx="0.6" fill="#181B1F"/><circle cx="3.1" cy="-0.6" r="0.75" fill="#181B1F"/></g><g transform="translate(9.4 11.8) rotate(-16) scale(0.72)"><ellipse cx="-1.5" cy="-3.6" rx="2.3" ry="3.1" transform="rotate(-18 -1.5 -3.6)" fill="#38BDF8" fill-opacity="0.58"/><ellipse cx="1" cy="-3.9" rx="2.6" ry="3.4" transform="rotate(14 1 -3.9)" fill="#93C5FD" fill-opacity="0.88"/><ellipse cx="0" cy="0" rx="5.2" ry="3.5" fill="#F59E0B"/><rect x="-3.4" y="-3" width="1.5" height="6" rx="0.6" fill="#181B1F"/><rect x="-0.4" y="-3.3" width="1.6" height="6.6" rx="0.6" fill="#181B1F"/><circle cx="3.1" cy="-0.6" r="0.75" fill="#181B1F"/></g><g transform="translate(20.2 13) rotate(-22)"><ellipse cx="-1.5" cy="-3.6" rx="2.3" ry="3.1" transform="rotate(-18 -1.5 -3.6)" fill="#38BDF8" fill-opacity="0.6"/><ellipse cx="1" cy="-3.9" rx="2.6" ry="3.4" transform="rotate(14 1 -3.9)" fill="#93C5FD" fill-opacity="0.92"/><ellipse cx="0" cy="0" rx="5.2" ry="3.5" fill="#FBBF24"/><rect x="-3.4" y="-3" width="1.5" height="6" rx="0.6" fill="#181B1F"/><rect x="-0.4" y="-3.3" width="1.6" height="6.6" rx="0.6" fill="#181B1F"/><circle cx="3.1" cy="-0.6" r="0.75" fill="#181B1F"/></g></svg>
+          </span>
           <h1 class="swarm-title" id="swarmTitle">SuperSwarm</h1>
         </div>
         <div class="meta-line" id="metaLine">
@@ -704,12 +811,23 @@
   let app = null;
   let hostCaps = null;
   let currentSwarm = null;
+  let pinnedSwarmId = null;
+  let missingSwarmIdError = false;
   let isDemoMode = false;
   let refreshTimer = null;
   let statusTimer = null;
   let isRefreshing = false;
 
   const $ = (id) => document.getElementById(id);
+
+  function sanitizeSwarmId(raw) {
+    const id = String(raw || '').trim();
+    if (!id) return '';
+    if (id.startsWith('<') && id.endsWith('>')) return '';
+    const lower = id.toLowerCase();
+    if (lower === 'conversation_id' || lower === 'current' || lower === 'swarm_id') return '';
+    return id;
+  }
 
   function setTheme(theme) {
     const t = theme === 'dark' ? 'dark' : 'light';
@@ -818,10 +936,13 @@
       }
     }
 
+    const isInitializing = Boolean(meta.initializing || raw.initializing);
     const statusStr = String(meta.status || raw.status || raw.state || '').toLowerCase();
-    const isLive = statusStr
-      ? (statusStr === 'live' || statusStr === 'active' || statusStr === 'running' || statusStr === 'working')
-      : (counts.moving > 0 || counts.stuck > 0);
+    const isLive = isInitializing
+      ? true
+      : (statusStr
+        ? (statusStr === 'live' || statusStr === 'active' || statusStr === 'running' || statusStr === 'working')
+        : (counts.moving > 0 || counts.stuck > 0));
 
     const updatedAt = meta.updated_at || raw.updated_at || raw.last_activity || (isDemoMode ? 'demo data' : '');
     const msgCount = Number(
@@ -834,6 +955,7 @@
       swarm_id: id,
       title,
       isLive,
+      initializing: isInitializing,
       updatedAt: String(updatedAt || ''),
       msgCount,
       threads,
@@ -849,9 +971,38 @@
     return Boolean(hostCaps[name]);
   }
 
+  function renderMissingSwarmBanner(message) {
+    missingSwarmIdError = true;
+    currentSwarm = null;
+    $('swarmTitle').textContent = 'Conversation ID required';
+    $('swarmId').textContent = 'missing_swarm_id';
+    $('metaStats').textContent = 'Pinned to active conversation';
+
+    const liveBadge = $('liveBadge');
+    const liveDot = $('liveDot');
+    liveBadge.className = 'badge badge-idle';
+    liveDot.className = 'dot dot-idle';
+    $('liveLabel').textContent = 'Unbound';
+
+    $('segBar').innerHTML = '';
+    $('segBar').setAttribute('aria-label', 'No swarm bound');
+    $('legend').innerHTML = '';
+    $('workersCount').textContent = '0/0';
+
+    const chipsEl = $('chips');
+    chipsEl.innerHTML = '';
+    const empty = document.createElement('div');
+    empty.className = 'empty-workers';
+    empty.textContent = message || 'Pass the active Conversation ID as swarm_id so this card stays bound to the current conversation.';
+    chipsEl.appendChild(empty);
+
+    $('btnFirstAid').hidden = true;
+  }
+
   function render(swarm) {
     currentSwarm = swarm;
     if (!swarm) return;
+    missingSwarmIdError = false;
 
     $('swarmTitle').textContent = swarm.title;
     $('swarmId').textContent = swarm.swarm_id;
@@ -869,10 +1020,11 @@
     const liveBadge = $('liveBadge');
     const liveDot = $('liveDot');
     const liveLabel = $('liveLabel');
-    if (swarm.isLive) {
+    const hasMoving = (swarm.counts.moving || 0) > 0;
+    if (swarm.isLive || swarm.initializing) {
       liveBadge.className = 'badge badge-live';
-      liveDot.className = 'dot dot-live';
-      liveLabel.textContent = 'Live';
+      liveDot.className = (hasMoving || swarm.initializing) ? 'ss-spinner' : 'dot dot-live';
+      liveLabel.textContent = swarm.initializing ? 'Initializing' : 'Live';
     } else {
       liveBadge.className = 'badge badge-idle';
       liveDot.className = 'dot dot-idle';
@@ -899,7 +1051,7 @@
         if (val <= 0) continue;
         const pct = (val / barTotal) * 100;
         const seg = document.createElement('div');
-        seg.className = `seg seg-${k}`;
+        seg.className = k === 'moving' ? 'seg seg-moving is-shimmer' : `seg seg-${k}`;
         seg.style.width = `${pct.toFixed(2)}%`;
         seg.title = `${STATE_META[k].label}: ${val}`;
         segBar.appendChild(seg);
@@ -944,7 +1096,9 @@
     if (shown.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'empty-workers';
-      empty.textContent = 'No workers reported yet.';
+      empty.textContent = swarm.initializing
+        ? 'Waiting for this conversation swarm to appear on disk…'
+        : 'No workers reported yet.';
       chipsEl.appendChild(empty);
     } else {
       for (const w of shown) {
@@ -956,18 +1110,29 @@
 
         const name = document.createElement('span');
         name.className = 'chip-name';
-        const dot = document.createElement('span');
-        dot.className = `dot dot-${w.state}`;
-        dot.setAttribute('aria-hidden', 'true');
+        const indicator = document.createElement('span');
+        indicator.className = w.state === 'moving' ? 'ss-spinner' : `dot dot-${w.state}`;
+        indicator.setAttribute('aria-hidden', 'true');
         const nameText = document.createElement('span');
         nameText.textContent = `@${w.name}`;
-        name.append(dot, nameText);
+        name.append(indicator, nameText);
+
+        const stateWrap = document.createElement('span');
+        stateWrap.className = 'chip-state-wrap';
+        if (w.state === 'moving') {
+          const eq = document.createElement('span');
+          eq.className = 'ss-eq';
+          eq.setAttribute('aria-hidden', 'true');
+          eq.innerHTML = '<i></i><i></i><i></i>';
+          stateWrap.appendChild(eq);
+        }
 
         const stateEl = document.createElement('span');
         stateEl.className = 'chip-state';
         stateEl.textContent = STATE_META[w.state] ? STATE_META[w.state].label : w.state;
+        stateWrap.appendChild(stateEl);
 
-        top.append(name, stateEl);
+        top.append(name, stateWrap);
         chip.appendChild(top);
 
         const detailText = w.detail || (w.model ? `Model: ${w.model}` : '');
@@ -1036,13 +1201,18 @@
 
     try {
       if (app && typeof app.callServerTool === 'function') {
-        const args = currentSwarm && currentSwarm.swarm_id && !isDemoMode
-          ? { swarm_id: currentSwarm.swarm_id }
-          : {};
+        if (!pinnedSwarmId) {
+          if (manual) showStatus('No swarm_id bound');
+          return;
+        }
+        const args = { swarm_id: pinnedSwarmId };
         const res = await app.callServerTool({ name: 'app_get_swarm', arguments: args });
         const sc = res && res.structuredContent;
         const normalized = normalizeSwarmPayload(sc);
         if (normalized) {
+          if (pinnedSwarmId && normalized.swarm_id !== pinnedSwarmId) {
+            return;
+          }
           isDemoMode = false;
           render(normalized);
           if (manual) showStatus('Refreshed');
@@ -1111,10 +1281,30 @@
     try {
       app = new sdk.App({ name: 'SuperSwarm Live Card', version: '1.0.0' }, {});
 
+      app.ontoolinput = (input) => {
+        const args = input && input.arguments && typeof input.arguments === 'object' ? input.arguments : {};
+        const cleanId = sanitizeSwarmId(args.swarm_id);
+        if (cleanId) {
+          pinnedSwarmId = cleanId;
+        }
+      };
+
       app.ontoolresult = (result) => {
         const sc = result && result.structuredContent;
+        if (!sc || typeof sc !== 'object') return;
+        if (sc.error_code === 'missing_swarm_id') {
+          pinnedSwarmId = null;
+          isDemoMode = false;
+          renderMissingSwarmBanner(sc.message);
+          return;
+        }
+        const incomingId = sanitizeSwarmId(sc.requested_swarm_id || (sc.swarm && sc.swarm.meta && sc.swarm.meta.id));
+        if (incomingId) {
+          pinnedSwarmId = incomingId;
+        }
         const normalized = normalizeSwarmPayload(sc);
         if (normalized) {
+          if (pinnedSwarmId && normalized.swarm_id !== pinnedSwarmId) return;
           isDemoMode = false;
           render(normalized);
         }
@@ -1127,19 +1317,23 @@
       const ctx = typeof app.getHostContext === 'function' ? app.getHostContext() : null;
       applyHostContext(ctx);
 
-      if (!currentSwarm) {
+      if (!currentSwarm && !missingSwarmIdError && pinnedSwarmId) {
         await refreshSwarm(false);
-      }
-      if (!currentSwarm) {
-        isDemoMode = true;
-        render(normalizeSwarmPayload(DEMO_SWARM));
       }
 
       refreshTimer = setInterval(() => {
-        if (!document.hidden && currentSwarm && currentSwarm.isLive && !isDemoMode) {
+        if (
+          !document.hidden &&
+          pinnedSwarmId &&
+          currentSwarm &&
+          !isDemoMode &&
+          !missingSwarmIdError &&
+          !isRefreshing &&
+          ((currentSwarm.counts?.moving || 0) > 0 || currentSwarm.initializing === true)
+        ) {
           refreshSwarm(false);
         }
-      }, 4500);
+      }, 2000);
     } catch (_) {
       app = null;
       isDemoMode = true;

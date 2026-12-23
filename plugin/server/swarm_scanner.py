@@ -250,7 +250,8 @@ def _parse_swarm_dir(
     member_done_seq: Dict[str, int] = {}
     member_quota_seq: Dict[str, int] = {}
     member_nudged_seq: Dict[str, int] = {}
-    coordinator_done = False
+    coordinator_done_seq = 0
+    latest_brief_seq = 0
 
     non_main_channels: Set[str] = set()
     seq_cited_msgs = 0
@@ -284,7 +285,9 @@ def _parse_swarm_dir(
         else:
             member_channels.setdefault(agent, "main")
 
-        if kind != "brief":
+        if kind == "brief":
+            latest_brief_seq = max(latest_brief_seq, seq)
+        else:
             normal_msgs += 1
             if RE_SEQ_CITE.search(txt):
                 seq_cited_msgs += 1
@@ -308,7 +311,7 @@ def _parse_swarm_dir(
         if RE_DONE.search(txt):
             member_done_seq[agent] = seq
             if agent == "coordinator":
-                coordinator_done = True
+                coordinator_done_seq = max(coordinator_done_seq, seq)
         if RE_QUOTA.search(txt):
             member_quota_seq[agent] = seq
         if RE_STALL.search(txt) or agent == "monitor":
@@ -319,6 +322,8 @@ def _parse_swarm_dir(
                         member_nudged_seq[target] = max(member_nudged_seq.get(target, 0), seq)
         if agent.startswith("verifier") and RE_REJECT.search(txt) and not RE_DONE.search(txt):
             verifier_rejections += 1
+
+    coordinator_done = coordinator_done_seq > 0 and coordinator_done_seq >= latest_brief_seq
 
     # Classify members into 4 states + done
     state_counts = {
@@ -344,7 +349,7 @@ def _parse_swarm_dir(
         model = applied_model or str(raw_info.get("model") or desired_model or "")
         wait_since = int(raw_info.get("wait_since", 0) or 0)
         last_read_seq = int(raw_info.get("last_read_seq", 0) or 0)
-        last_nudged_seq = max(int(raw_info.get("last_nudged_seq", 0) or 0), member_nudged_seq.get(name, 0))
+        stall_nudged_seq = member_nudged_seq.get(name, 0)
         last_park_blocked_seq = int(raw_info.get("last_park_blocked_seq", 0) or 0)
         if raw_info.get("fork") or raw_info.get("forked_from"):
             fork_hint = True
@@ -368,7 +373,7 @@ def _parse_swarm_dir(
         is_member_done = done_seq > 0 and done_seq >= quota_seq
         has_active_quota = quota_seq > 0 and quota_seq > done_seq and last_seq <= quota_seq
         has_park_block = last_park_blocked_seq > 0 and last_park_blocked_seq >= last_read_seq
-        has_unanswered_nudge = last_nudged_seq > 0 and last_seq < last_nudged_seq
+        has_unanswered_nudge = stall_nudged_seq > 0 and last_seq < stall_nudged_seq
         has_model_drift = bool(desired_model and applied_model and desired_model != applied_model and phase not in MOVING_PHASES)
 
         if killed:
@@ -378,12 +383,14 @@ def _parse_swarm_dir(
         elif has_active_quota:
             bucket = "stuck"
             stuck_reasons[name] = ("hot_swap_model", f"Posted [quota] at #{quota_seq} without resuming.")
-        elif has_park_block:
-            bucket = "stuck"
-            stuck_reasons[name] = ("nudge_worker", f"Park blocked at #{last_park_blocked_seq} (last read #{last_read_seq}).")
         elif phase in STUCK_PHASES and not (coordinator_done and phase == "stopped"):
             bucket = "stuck"
             stuck_reasons[name] = ("nudge_worker", f"Reported phase '{phase}' without completion.")
+        elif phase in MOVING_PHASES:
+            bucket = "moving"
+        elif has_park_block:
+            bucket = "stuck"
+            stuck_reasons[name] = ("nudge_worker", f"Park blocked at #{last_park_blocked_seq} (last read #{last_read_seq}).")
         elif has_model_drift:
             bucket = "stuck"
             stuck_reasons[name] = (
@@ -392,11 +399,9 @@ def _parse_swarm_dir(
             )
         elif has_unanswered_nudge:
             bucket = "stuck"
-            stuck_reasons[name] = ("nudge_worker", f"Nudged at #{last_nudged_seq} with no reply yet.")
+            stuck_reasons[name] = ("nudge_worker", f"Nudged at #{stall_nudged_seq} with no reply yet.")
         elif coordinator_done and phase in WAITING_PHASES:
             bucket = "done"
-        elif phase in MOVING_PHASES:
-            bucket = "moving"
         elif phase in WAITING_PHASES or wait_since > 0 or last_seq > 0:
             bucket = "waiting"
         elif phase in NOT_STARTED_PHASES and last_seq == 0 and last_read_seq == 0:

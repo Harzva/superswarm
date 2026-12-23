@@ -82,15 +82,16 @@ TOOLS_SPEC: List[Dict[str, Any]] = [
     {
         "name": "superswarm_live_card",
         "title": "SuperSwarm Live Card",
-        "description": "Render an inline 4-state SuperSwarm progress card for the active or latest native swarm.",
+        "description": "Render an inline 4-state SuperSwarm progress card bound to the active Conversation ID.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "swarm_id": {
                     "type": "string",
-                    "description": "Optional swarm ID or session ID (defaults to active or latest swarm).",
+                    "description": "Required active Conversation ID / swarm ID so the card stays bound to this conversation.",
                 }
             },
+            "required": ["swarm_id"],
             "additionalProperties": False,
         },
         "_meta": {
@@ -444,6 +445,47 @@ def _list_swarms(limit: int = 50, include_demo: bool = True) -> List[Dict[str, A
         )
 
 
+_PLACEHOLDER_SWARM_IDS = frozenset({"conversation_id", "current", "swarm_id", "none", "null", "undefined"})
+
+
+def _sanitize_swarm_id(raw_value: Any) -> str:
+    if not isinstance(raw_value, str):
+        return ""
+    val = raw_value.strip()
+    if not val:
+        return ""
+    if (val.startswith("<") and val.endswith(">")) or val.lower() in _PLACEHOLDER_SWARM_IDS:
+        return ""
+    return val
+
+
+def _initializing_swarm_skeleton(swarm_id: str) -> Dict[str, Any]:
+    return {
+        "meta": {
+            "id": swarm_id,
+            "title": "Initializing Swarm…",
+            "backend": "local",
+            "created_at": "",
+            "updated_at": "",
+            "is_demo": False,
+            "initializing": True,
+        },
+        "states": {
+            "moving": 0,
+            "waiting": 0,
+            "stuck": 0,
+            "not_started": 0,
+            "done": 0,
+            "members": [],
+        },
+        "threads": [],
+        "capabilities": [],
+        "graph": {"nodes": [], "edges": [], "stats": {}},
+        "swimlane": [],
+        "alerts": [],
+    }
+
+
 def _get_swarm(swarm_id: Optional[str]) -> Optional[Dict[str, Any]]:
     with contextlib.redirect_stdout(sys.stderr):
         return swarm_scanner.get_swarm_detail(
@@ -453,22 +495,48 @@ def _get_swarm(swarm_id: Optional[str]) -> Optional[Dict[str, Any]]:
 
 
 def _handle_open_or_card(args: Dict[str, Any], include_list: bool = True) -> Dict[str, Any]:
-    swarm_id = args.get("swarm_id") if isinstance(args.get("swarm_id"), str) else None
-    detail = _get_swarm(swarm_id)
-    sc: Dict[str, Any] = {"swarm": detail}
+    swarm_id = _sanitize_swarm_id(args.get("swarm_id"))
+
+    if not include_list and not swarm_id:
+        msg = "Pass the active Conversation ID as swarm_id so this card stays bound to the current conversation."
+        return {
+            "content": [{"type": "text", "text": msg}],
+            "structuredContent": {
+                "swarm": None,
+                "requested_swarm_id": "",
+                "error_code": "missing_swarm_id",
+                "message": msg,
+            },
+        }
+
+    if swarm_id:
+        try:
+            detail = _get_swarm(swarm_id)
+        except FileNotFoundError:
+            detail = _initializing_swarm_skeleton(swarm_id)
+    else:
+        detail = _get_swarm(None)
+
+    sc: Dict[str, Any] = {
+        "swarm": detail,
+        "requested_swarm_id": swarm_id or "",
+    }
     if include_list:
         sc["swarms"] = _list_swarms(limit=30, include_demo=True)
 
     if detail:
         meta = detail.get("meta") or {}
-        states = detail.get("states") or {}
-        caps = detail.get("capabilities") or []
-        caps_active = sum(1 for c in caps if isinstance(c, dict) and c.get("active"))
-        summary = (
-            f"SuperSwarm `{meta.get('title') or meta.get('id') or 'swarm'}` "
-            f"(moving={states.get('moving', 0)}, waiting={states.get('waiting', 0)}, "
-            f"stuck={states.get('stuck', 0)}, caps={caps_active}/{len(caps) or 12})"
-        )
+        if meta.get("initializing"):
+            summary = f"SuperSwarm `{meta.get('id') or swarm_id}` initializing…"
+        else:
+            states = detail.get("states") or {}
+            caps = detail.get("capabilities") or []
+            caps_active = sum(1 for c in caps if isinstance(c, dict) and c.get("active"))
+            summary = (
+                f"SuperSwarm `{meta.get('title') or meta.get('id') or 'swarm'}` "
+                f"(moving={states.get('moving', 0)}, waiting={states.get('waiting', 0)}, "
+                f"stuck={states.get('stuck', 0)}, caps={caps_active}/{len(caps) or 12})"
+            )
     else:
         summary = "No swarm sessions found."
     return {
@@ -494,12 +562,18 @@ def _handle_app_list_swarms(args: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _handle_app_get_swarm(args: Dict[str, Any]) -> Dict[str, Any]:
-    swarm_id = args.get("swarm_id") if isinstance(args.get("swarm_id"), str) else None
-    detail = _get_swarm(swarm_id)
+    swarm_id = _sanitize_swarm_id(args.get("swarm_id"))
+    if swarm_id:
+        try:
+            detail = _get_swarm(swarm_id)
+        except FileNotFoundError:
+            detail = _initializing_swarm_skeleton(swarm_id)
+    else:
+        detail = _get_swarm(None)
     meta = (detail or {}).get("meta") or {}
     return {
         "content": [{"type": "text", "text": str(meta.get("id") or "none")}],
-        "structuredContent": _compact_payload({"swarm": detail}),
+        "structuredContent": _compact_payload({"swarm": detail, "requested_swarm_id": swarm_id}),
     }
 
 

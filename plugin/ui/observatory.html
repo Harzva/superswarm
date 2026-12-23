@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>SuperSwarm Observatory</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%23181B1F'/%3E%3Ccircle cx='9' cy='10' r='3' fill='%232563EB'/%3E%3Ccircle cx='19' cy='10' r='3' fill='%230284C7'/%3E%3Ccircle cx='14' cy='19' r='3' fill='%23D97706'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23181B1F'/%3E%3Cpath d='M3 25Q9 21 15 16' fill='none' stroke='%2338BDF8' stroke-width='1.15' stroke-linecap='round' stroke-dasharray='1.6 2.1' stroke-opacity='0.78'/%3E%3Cpath d='M3.5 17Q6.5 14 9 12.5' fill='none' stroke='%23FB7185' stroke-width='1.05' stroke-linecap='round' stroke-dasharray='1.3 1.9' stroke-opacity='0.78'/%3E%3Cpath d='M6.5 28.5Q10 26 13.5 23.5' fill='none' stroke='%23FB7185' stroke-width='1.05' stroke-linecap='round' stroke-dasharray='1.3 1.9' stroke-opacity='0.68'/%3E%3Cg transform='translate(16 22.4) rotate(-25) scale(0.76)'%3E%3Cellipse cx='-1.5' cy='-3.6' rx='2.3' ry='3.1' transform='rotate(-18 -1.5 -3.6)' fill='%2338BDF8' fill-opacity='0.58'/%3E%3Cellipse cx='1' cy='-3.9' rx='2.6' ry='3.4' transform='rotate(14 1 -3.9)' fill='%2393C5FD' fill-opacity='0.88'/%3E%3Cellipse cx='0' cy='0' rx='5.2' ry='3.5' fill='%23F59E0B'/%3E%3Crect x='-3.4' y='-3' width='1.5' height='6' rx='0.6' fill='%23181B1F'/%3E%3Crect x='-0.4' y='-3.3' width='1.6' height='6.6' rx='0.6' fill='%23181B1F'/%3E%3Ccircle cx='3.1' cy='-0.6' r='0.75' fill='%23181B1F'/%3E%3C/g%3E%3Cg transform='translate(9.4 11.8) rotate(-16) scale(0.72)'%3E%3Cellipse cx='-1.5' cy='-3.6' rx='2.3' ry='3.1' transform='rotate(-18 -1.5 -3.6)' fill='%2338BDF8' fill-opacity='0.58'/%3E%3Cellipse cx='1' cy='-3.9' rx='2.6' ry='3.4' transform='rotate(14 1 -3.9)' fill='%2393C5FD' fill-opacity='0.88'/%3E%3Cellipse cx='0' cy='0' rx='5.2' ry='3.5' fill='%23F59E0B'/%3E%3Crect x='-3.4' y='-3' width='1.5' height='6' rx='0.6' fill='%23181B1F'/%3E%3Crect x='-0.4' y='-3.3' width='1.6' height='6.6' rx='0.6' fill='%23181B1F'/%3E%3Ccircle cx='3.1' cy='-0.6' r='0.75' fill='%23181B1F'/%3E%3C/g%3E%3Cg transform='translate(20.2 13) rotate(-22)'%3E%3Cellipse cx='-1.5' cy='-3.6' rx='2.3' ry='3.1' transform='rotate(-18 -1.5 -3.6)' fill='%2338BDF8' fill-opacity='0.6'/%3E%3Cellipse cx='1' cy='-3.9' rx='2.6' ry='3.4' transform='rotate(14 1 -3.9)' fill='%2393C5FD' fill-opacity='0.92'/%3E%3Cellipse cx='0' cy='0' rx='5.2' ry='3.5' fill='%23FBBF24'/%3E%3Crect x='-3.4' y='-3' width='1.5' height='6' rx='0.6' fill='%23181B1F'/%3E%3Crect x='-0.4' y='-3.3' width='1.6' height='6.6' rx='0.6' fill='%23181B1F'/%3E%3Ccircle cx='3.1' cy='-0.6' r='0.75' fill='%23181B1F'/%3E%3C/g%3E%3C/svg%3E" />
   <!-- __EXT_APPS_BUNDLE__ -->
   <style>
     :root {
@@ -478,7 +478,70 @@
       min-width: 0;
       transition: width 0.2s ease;
     }
-    .seg-moving { background: var(--moving); }
+    /* Motion Indicators: Spinner, Flow Shimmer, 3-Bar Equalizer */
+    @keyframes ss-spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes ss-shimmer {
+      0% { transform: translateX(-140%); }
+      100% { transform: translateX(340%); }
+    }
+    @keyframes ss-eq {
+      0%, 100% { transform: scaleY(0.32); }
+      50% { transform: scaleY(1); }
+    }
+
+    .ss-spinner {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 2px solid var(--moving-soft);
+      border-top-color: var(--moving);
+      animation: ss-spin 0.85s linear infinite;
+      flex-shrink: 0;
+    }
+    .ss-spinner--sm {
+      width: 10px;
+      height: 10px;
+      border-width: 1.8px;
+    }
+
+    .ss-eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px;
+      flex-shrink: 0;
+    }
+    .ss-eq i {
+      display: block;
+      width: 2px;
+      height: 11px;
+      border-radius: 1px;
+      background: var(--moving);
+      transform-origin: bottom center;
+      animation: ss-eq 0.9s ease-in-out infinite;
+    }
+    .ss-eq i:nth-child(2) { animation-delay: 0.18s; }
+    .ss-eq i:nth-child(3) { animation-delay: 0.36s; }
+
+    .seg-moving {
+      background: var(--moving);
+      position: relative;
+      overflow: hidden;
+    }
+    .seg-moving::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 36%;
+      background: rgba(255, 255, 255, 0.34);
+      animation: ss-shimmer 1.8s linear infinite;
+    }
+    html[data-theme="dark"] .seg-moving::after {
+      background: rgba(255, 255, 255, 0.28);
+    }
     .seg-waiting { background: var(--waiting); }
     .seg-stuck { background: var(--stuck); }
     .seg-done { background: var(--done); }
@@ -624,6 +687,36 @@
       height: 100%;
       border-radius: 999px;
       background: var(--moving);
+    }
+    .mini-fill.is-moving {
+      background: var(--moving);
+      position: relative;
+      overflow: hidden;
+    }
+    .mini-fill.is-moving::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 38%;
+      background: rgba(255, 255, 255, 0.34);
+      animation: ss-shimmer 1.8s linear infinite;
+    }
+    html[data-theme="dark"] .mini-fill.is-moving::after {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .thread-title-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .worker-state-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: nowrap;
     }
 
     /* Worker Table / List */
@@ -1203,7 +1296,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      * { transition: none !important; animation: none !important; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
     }
   </style>
 </head>
@@ -1212,13 +1305,7 @@
     <aside class="sidebar" aria-label="Observatory navigation">
       <div class="sidebar-header-row">
         <div class="brand">
-          <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-            <rect width="28" height="28" rx="7" fill="#181B1F" />
-            <circle cx="9" cy="10" r="3" fill="#2563EB" />
-            <circle cx="19" cy="10" r="3" fill="#0284C7" />
-            <circle cx="14" cy="19" r="3" fill="#D97706" />
-            <path d="M11.6 10h4.8M10.4 12.6l2.4 4.1M17.6 12.6l-2.4 4.1" stroke="#F3F4F6" stroke-width="1.6" stroke-linecap="round" />
-          </svg>
+          <svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#181B1F"/><path d="M3 25Q9 21 15 16" fill="none" stroke="#38BDF8" stroke-width="1.15" stroke-linecap="round" stroke-dasharray="1.6 2.1" stroke-opacity="0.78"/><path d="M3.5 17Q6.5 14 9 12.5" fill="none" stroke="#FB7185" stroke-width="1.05" stroke-linecap="round" stroke-dasharray="1.3 1.9" stroke-opacity="0.78"/><path d="M6.5 28.5Q10 26 13.5 23.5" fill="none" stroke="#FB7185" stroke-width="1.05" stroke-linecap="round" stroke-dasharray="1.3 1.9" stroke-opacity="0.68"/><g transform="translate(16 22.4) rotate(-25) scale(0.76)"><ellipse cx="-1.5" cy="-3.6" rx="2.3" ry="3.1" transform="rotate(-18 -1.5 -3.6)" fill="#38BDF8" fill-opacity="0.58"/><ellipse cx="1" cy="-3.9" rx="2.6" ry="3.4" transform="rotate(14 1 -3.9)" fill="#93C5FD" fill-opacity="0.88"/><ellipse cx="0" cy="0" rx="5.2" ry="3.5" fill="#F59E0B"/><rect x="-3.4" y="-3" width="1.5" height="6" rx="0.6" fill="#181B1F"/><rect x="-0.4" y="-3.3" width="1.6" height="6.6" rx="0.6" fill="#181B1F"/><circle cx="3.1" cy="-0.6" r="0.75" fill="#181B1F"/></g><g transform="translate(9.4 11.8) rotate(-16) scale(0.72)"><ellipse cx="-1.5" cy="-3.6" rx="2.3" ry="3.1" transform="rotate(-18 -1.5 -3.6)" fill="#38BDF8" fill-opacity="0.58"/><ellipse cx="1" cy="-3.9" rx="2.6" ry="3.4" transform="rotate(14 1 -3.9)" fill="#93C5FD" fill-opacity="0.88"/><ellipse cx="0" cy="0" rx="5.2" ry="3.5" fill="#F59E0B"/><rect x="-3.4" y="-3" width="1.5" height="6" rx="0.6" fill="#181B1F"/><rect x="-0.4" y="-3.3" width="1.6" height="6.6" rx="0.6" fill="#181B1F"/><circle cx="3.1" cy="-0.6" r="0.75" fill="#181B1F"/></g><g transform="translate(20.2 13) rotate(-22)"><ellipse cx="-1.5" cy="-3.6" rx="2.3" ry="3.1" transform="rotate(-18 -1.5 -3.6)" fill="#38BDF8" fill-opacity="0.6"/><ellipse cx="1" cy="-3.9" rx="2.6" ry="3.4" transform="rotate(14 1 -3.9)" fill="#93C5FD" fill-opacity="0.92"/><ellipse cx="0" cy="0" rx="5.2" ry="3.5" fill="#FBBF24"/><rect x="-3.4" y="-3" width="1.5" height="6" rx="0.6" fill="#181B1F"/><rect x="-0.4" y="-3.3" width="1.6" height="6.6" rx="0.6" fill="#181B1F"/><circle cx="3.1" cy="-0.6" r="0.75" fill="#181B1F"/></g></svg>
           <div class="brand-text">
             <span class="brand-title">SuperSwarm</span>
             <span class="brand-sub"><span id="modeDot" class="mode-dot demo"></span><span id="modeLabel">Demo</span></span>
@@ -1519,6 +1606,7 @@
           theme_light: 'Light',
           live_mode: 'Live',
           demo_mode: 'Demo',
+          initializing: 'Initializing Swarm…',
           refreshed: 'Refreshed',
           search_ph: 'Filter by @agent, #seq, #channel, or keyword...',
           goal_ph: 'Optional custom objective...'
@@ -1589,6 +1677,7 @@
           theme_light: '浅色',
           live_mode: '实时',
           demo_mode: '演示',
+          initializing: '正在初始化蜂群…',
           refreshed: '已刷新',
           search_ph: '按 @agent、#seq、#channel 或关键词筛选...',
           goal_ph: '可选自定义目标...'
@@ -1885,6 +1974,7 @@
       };
 
       /* ---------------- Runtime State ---------------- */
+      const POLL_INTERVAL_MS = 2000;
       const state = {
         lang: 'en',
         theme: 'light',
@@ -1895,6 +1985,7 @@
         app: null,
         swarms: DEMO_SWARMS.slice(),
         selectedId: DEMO_SWARMS[0].id,
+        pinnedSwarmId: null,
         detail: DEMO_DETAILS[DEMO_SWARMS[0].id],
         nodeFilter: null,
         kindFilter: 'all',
@@ -1907,6 +1998,9 @@
         useGoalPrefix: true,
         stackGoal: false,
         composedPrompt: '',
+        livePolling: true,
+        pollTimer: null,
+        pollInFlight: false,
         toastTimer: null
       };
 
@@ -1959,6 +2053,16 @@
       }
 
       /* ---------------- Host / Server Bridge ---------------- */
+      function sanitizeSwarmId(raw) {
+        if (typeof raw !== 'string') return null;
+        const v = raw.trim();
+        if (!v) return null;
+        const lower = v.toLowerCase();
+        if (lower === 'conversation_id' || lower === 'current') return null;
+        if (v.startsWith('<') && v.endsWith('>')) return null;
+        return v;
+      }
+
       function normalizeDetail(raw) {
         if (!raw || typeof raw !== 'object') return DEMO_DETAILS['demo-turbo-11'];
         const meta = raw.meta || { id: raw.id || 'unknown', title: raw.title || 'Swarm', backend: 'native-swarm', is_demo: !!raw.is_demo };
@@ -2058,26 +2162,57 @@
         await copyText(path, t('aux_fallback') + path);
       }
 
-      async function refreshLive() {
-        if (state.hosted && state.app) {
-          const listRes = await callToolSafe('app_list_swarms', { limit: 50, include_demo: true });
-          const swarms = listRes && Array.isArray(listRes.swarms) ? listRes.swarms : (Array.isArray(listRes) ? listRes : null);
-          if (swarms && swarms.length > 0) {
-            state.swarms = swarms;
-            if (!swarms.some((s) => s.id === state.selectedId)) {
-              state.selectedId = swarms[0].id;
+      function syncPolling() {
+        if (state.pollTimer) {
+          clearInterval(state.pollTimer);
+          state.pollTimer = null;
+        }
+        const movingCount = Number((state.detail && state.detail.states && state.detail.states.moving) || 0);
+        const isInitializing = !!(state.detail && state.detail.meta && state.detail.meta.initializing);
+        const shouldPoll = state.hosted && state.app && state.livePolling && (movingCount > 0 || isInitializing) && !document.hidden;
+        if (shouldPoll) {
+          state.pollTimer = setInterval(() => {
+            if (document.hidden || !state.livePolling || state.pollInFlight) return;
+            refreshLive({ silent: true });
+          }, POLL_INTERVAL_MS);
+        }
+      }
+
+      async function refreshLive(opts) {
+        const silent = !!(opts && opts.silent);
+        if (state.pollInFlight) return;
+        state.pollInFlight = true;
+        try {
+          if (state.hosted && state.app) {
+            const listRes = await callToolSafe('app_list_swarms', { limit: 50, include_demo: true });
+            const swarms = listRes && Array.isArray(listRes.swarms) ? listRes.swarms : (Array.isArray(listRes) ? listRes : null);
+            if (swarms && swarms.length > 0) {
+              state.swarms = swarms;
+              if (state.pinnedSwarmId) {
+                state.selectedId = state.pinnedSwarmId;
+              } else if (!swarms.some((s) => s.id === state.selectedId)) {
+                state.selectedId = swarms[0].id;
+              }
+            }
+            const targetId = state.pinnedSwarmId || state.selectedId;
+            const detailRes = await callToolSafe('app_get_swarm', { swarm_id: targetId });
+            if (detailRes) {
+              const normalized = normalizeDetail(detailRes);
+              if (!state.pinnedSwarmId || normalized.meta.id === state.pinnedSwarmId) {
+                state.detail = normalized;
+              }
             }
           }
-          const detailRes = await callToolSafe('app_get_swarm', { swarm_id: state.selectedId });
-          if (detailRes) {
-            state.detail = normalizeDetail(detailRes);
-          }
+          renderAll();
+          if (!silent) showToast(t('refreshed'));
+        } finally {
+          state.pollInFlight = false;
+          syncPolling();
         }
-        renderAll();
-        showToast(t('refreshed'));
       }
 
       async function selectSwarm(id) {
+        state.pinnedSwarmId = null;
         state.selectedId = id;
         state.nodeFilter = null;
         if (state.hosted && state.app) {
@@ -2085,11 +2220,13 @@
           if (detailRes) {
             state.detail = normalizeDetail(detailRes);
             renderAll();
+            syncPolling();
             return;
           }
         }
         state.detail = DEMO_DETAILS[id] || DEMO_DETAILS['demo-turbo-11'];
         renderAll();
+        syncPolling();
       }
 
       /* ---------------- Renderers ---------------- */
@@ -2109,7 +2246,14 @@
 
       function stateBadgeHtml(bucket) {
         const key = bucket === 'moving' || bucket === 'waiting' || bucket === 'stuck' || bucket === 'done' ? bucket : 'not_started';
-        return `<span class="state-pill state-${key}"><span class="state-dot"></span>${esc(t('state_' + key))}</span>`;
+        const indicator = key === 'moving'
+          ? '<span class="ss-spinner ss-spinner--sm" aria-hidden="true"></span>'
+          : '<span class="state-dot"></span>';
+        return `<span class="state-pill state-${key}">${indicator}${esc(t('state_' + key))}</span>`;
+      }
+
+      function eqHtml() {
+        return '<span class="ss-eq" aria-hidden="true"><i></i><i></i><i></i></span>';
       }
 
       function renderNavBadges() {
@@ -2127,12 +2271,22 @@
         const st = d.states;
         $('radarTitle').textContent = d.meta.title || 'SuperSwarm Observatory';
         const lit = d.capabilities.filter((c) => c.active).length;
+        const movingCount = Number(st.moving || 0);
+        const isInitializing = !!d.meta.initializing;
+        if (isInitializing) {
+          $('radarTitle').textContent = d.meta.title || t('initializing');
+        }
+        const liveBadge = isInitializing
+          ? `<span class="state-pill state-moving" id="topLiveStatus"><span class="ss-spinner ss-spinner--sm" aria-hidden="true"></span>${esc(t('initializing'))}</span>`
+          : (movingCount > 0
+            ? `<span class="state-pill state-moving" id="topLiveStatus"><span class="ss-spinner ss-spinner--sm" aria-hidden="true"></span>${esc(d.meta.is_demo ? t('demo_mode') : t('live_mode'))}</span>`
+            : (d.meta.is_demo ? `<span class="state-pill state-waiting" id="topLiveStatus">${esc(t('demo_mode'))}</span>` : `<span class="state-pill state-done" id="topLiveStatus">${esc(t('live_mode'))}</span>`));
         $('radarMeta').innerHTML = [
           `<span class="mono">${esc(d.meta.id || '')}</span>`,
           `<span>${esc(d.meta.backend || 'native-swarm')}</span>`,
           `<span>${esc(d.meta.updated_at || '')}</span>`,
           `<span class="mono">${lit}/12 caps</span>`,
-          d.meta.is_demo ? `<span class="state-pill state-waiting">${esc(t('demo_mode'))}</span>` : `<span class="state-pill state-done">${esc(t('live_mode'))}</span>`
+          liveBadge
         ].join('');
 
         const total = Math.max(1, st.moving + st.waiting + st.stuck + st.not_started + st.done);
@@ -2184,14 +2338,20 @@
           const tot = Math.max(1, Number(th.total || 1));
           const done = Number(th.done || 0);
           const pct = Math.round((done / tot) * 100);
+          const isMoving = Number(th.moving || 0) > 0;
           const fillColor = th.stuck > 0 ? 'var(--stuck)' : (th.waiting > 0 ? 'var(--waiting)' : (pct === 100 ? 'var(--done)' : 'var(--moving)'));
+          const fillCls = isMoving ? 'mini-fill is-moving' : 'mini-fill';
+          const fillStyle = isMoving
+            ? `width:${Math.max(pct, 18)}%`
+            : `width:${pct}%;background:${fillColor}`;
+          const spinner = isMoving ? '<span class="ss-spinner ss-spinner--sm" aria-hidden="true"></span>' : '';
           return `
             <div class="thread-row">
               <div class="thread-top">
-                <span class="thread-name">${esc(th.title)} <span class="mono" style="color:var(--text-muted);font-weight:400;">#${esc(th.channel || 'core')}</span></span>
+                <span class="thread-title-group">${spinner}<span class="thread-name">${esc(th.title)} <span class="mono" style="color:var(--text-muted);font-weight:400;">#${esc(th.channel || 'core')}</span></span></span>
                 <span class="thread-pct">${done}/${tot} (${pct}%)</span>
               </div>
-              <div class="mini-bar"><div class="mini-fill" style="width:${pct}%;background:${fillColor}"></div></div>
+              <div class="mini-bar"><div class="${fillCls}" style="${fillStyle}"></div></div>
             </div>
           `;
         }).join('') : `<div class="empty-state">${state.lang === 'zh' ? '暂无 plan.json 线程' : 'No threads recorded in plan.json'}</div>`;
@@ -2210,7 +2370,7 @@
                 <span class="mono">${esc(m.model || '')}</span>
               </div>
             </div>
-            <div>${stateBadgeHtml(m.state_bucket)}</div>
+            <div class="worker-state-cell">${stateBadgeHtml(m.state_bucket)}${m.state_bucket === 'moving' ? eqHtml() : ''}</div>
             <div class="worker-excerpt"><span class="mono" style="color:var(--text-muted);">#${esc(m.last_seq || 0)}</span> ${esc(m.last_msg_excerpt || '')}</div>
           </div>
         `).join('');
@@ -2732,14 +2892,30 @@
         if (inFrame && window.__McpExtApps && typeof window.__McpExtApps.App === 'function') {
           try {
             const app = new window.__McpExtApps.App({ name: 'SuperSwarm Observatory', version: '1.0.0' }, {});
+            app.ontoolinput = (params) => {
+              const args = (params && params.arguments) || {};
+              const sid = sanitizeSwarmId(args.swarm_id);
+              if (sid) {
+                state.pinnedSwarmId = sid;
+                state.selectedId = sid;
+              }
+            };
             app.ontoolresult = (result) => {
               if (result && result.structuredContent) {
                 const sc = result.structuredContent;
+                const reqId = sanitizeSwarmId(sc.requested_swarm_id);
+                if (reqId) {
+                  state.pinnedSwarmId = reqId;
+                  state.selectedId = reqId;
+                }
                 if (Array.isArray(sc.swarms) && sc.swarms.length) state.swarms = sc.swarms;
-                if (sc.detail) state.detail = normalizeDetail(sc.detail);
-                else if (sc.meta && sc.states) state.detail = normalizeDetail(sc);
-                if (state.detail && state.detail.meta && state.detail.meta.id) state.selectedId = state.detail.meta.id;
+                const nextRaw = sc.swarm || sc.detail || ((sc.meta && sc.states) ? sc : null);
+                if (nextRaw) state.detail = normalizeDetail(nextRaw);
+                if (!reqId && !state.pinnedSwarmId && state.detail && state.detail.meta && state.detail.meta.id) {
+                  state.selectedId = state.detail.meta.id;
+                }
                 renderAll();
+                syncPolling();
               }
             };
             app.onhostcontextchanged = (ctx) => {
@@ -2762,6 +2938,13 @@
         // Standalone demo boot
         renderAll();
       }
+
+      document.addEventListener('visibilitychange', () => {
+        syncPolling();
+        if (!document.hidden && state.hosted && state.app && state.livePolling) {
+          refreshLive({ silent: true });
+        }
+      });
 
       boot();
     })();

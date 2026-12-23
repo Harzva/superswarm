@@ -1,5 +1,7 @@
+import colorsys
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -298,6 +300,110 @@ class TestSwarmScanner(unittest.TestCase):
             self.assertEqual(len(detail["capabilities"]), 12)
             self.assertLess(len(json.dumps(detail, ensure_ascii=False).encode("utf-8")), ONE_MIB)
 
+    def test_working_phase_beats_startup_nudge_park_block_and_drift(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            brain_root = Path(td)
+            swarm_dir = brain_root / "working-priority-01" / ".system_generated" / "swarm"
+            swarm_dir.mkdir(parents=True, exist_ok=True)
+            members = {
+                "title": "Working Priority Test",
+                "members": {
+                    "coordinator": {"role": "coordinator", "phase": "working", "last_read_seq": 10},
+                    "active-worker": {
+                        "role": "author",
+                        "phase": "working",
+                        "last_nudged_seq": 10,
+                        "last_park_blocked_seq": 5,
+                        "last_read_seq": 5,
+                        "desired_model": "gemini-4-neon-high",
+                        "applied_model": "gemini-4-hydrogen-low",
+                    },
+                },
+            }
+            board = [
+                {"seq": 1, "time": "2026-12-24 01:00:01", "agent": "coordinator", "kind": "brief", "text": "@active-worker Start"},
+            ]
+            (swarm_dir / "swarm.json").write_text(json.dumps({"swarm_id": "working-priority-01", "title": "Working Priority Test"}), encoding="utf-8")
+            (swarm_dir / "members.json").write_text(json.dumps(members), encoding="utf-8")
+            (swarm_dir / "board.jsonl").write_text("\n".join(json.dumps(m) for m in board) + "\n", encoding="utf-8")
+
+            detail = swarm_scanner.get_swarm_detail("working-priority-01", brain_root=brain_root)
+            by_name = {m["name"]: m for m in detail["states"]["members"]}
+            self.assertEqual(by_name["active-worker"]["last_seq"], 0)
+            self.assertEqual(by_name["active-worker"]["state_bucket"], "moving")
+            self.assertEqual(detail["states"]["stuck"], 0)
+
+    def test_waiting_with_monitor_stall_nudge_classifies_stuck(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            brain_root = Path(td)
+            swarm_dir = brain_root / "stall-nudge-01" / ".system_generated" / "swarm"
+            swarm_dir.mkdir(parents=True, exist_ok=True)
+            members = {
+                "title": "Monitor Stall Test",
+                "members": {
+                    "coordinator": {"role": "coordinator", "phase": "waiting", "last_read_seq": 15},
+                    "monitor": {"role": "monitor", "phase": "waiting", "last_read_seq": 15},
+                    "stalled-worker": {"role": "author", "phase": "waiting", "last_read_seq": 15},
+                    "startup-only-worker": {"role": "author", "phase": "waiting", "last_nudged_seq": 15, "last_read_seq": 5},
+                },
+            }
+            board = [
+                {"seq": 5, "time": "2026-12-24 01:05:00", "agent": "stalled-worker", "kind": "normal", "text": "Working on parser"},
+                {"seq": 15, "time": "2026-12-24 01:15:00", "agent": "monitor", "kind": "normal", "text": "[stall] @stalled-worker No reply since #5"},
+            ]
+            (swarm_dir / "swarm.json").write_text(json.dumps({"swarm_id": "stall-nudge-01", "title": "Monitor Stall Test"}), encoding="utf-8")
+            (swarm_dir / "members.json").write_text(json.dumps(members), encoding="utf-8")
+            (swarm_dir / "board.jsonl").write_text("\n".join(json.dumps(m) for m in board) + "\n", encoding="utf-8")
+
+            detail = swarm_scanner.get_swarm_detail("stall-nudge-01", brain_root=brain_root)
+            by_name = {m["name"]: m for m in detail["states"]["members"]}
+            self.assertEqual(by_name["stalled-worker"]["last_seq"], 5)
+            self.assertEqual(by_name["stalled-worker"]["state_bucket"], "stuck")
+            self.assertEqual(by_name["startup-only-worker"]["state_bucket"], "waiting")
+
+    def test_multi_round_brief_resets_coordinator_done(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            brain_root = Path(td)
+            swarm_dir = brain_root / "multi-round-01" / ".system_generated" / "swarm"
+            swarm_dir.mkdir(parents=True, exist_ok=True)
+            members = {
+                "title": "Multi-Round Test",
+                "members": {
+                    "coordinator": {"role": "coordinator", "phase": "working", "last_read_seq": 26},
+                    "round2-working": {"role": "author", "phase": "working", "last_read_seq": 26},
+                    "round2-waiting": {"role": "verifier", "phase": "waiting", "last_read_seq": 26},
+                },
+            }
+            # Round 1: coordinator posts [done] at #25 -> waiting worker becomes done.
+            board = [
+                {"seq": 25, "time": "2026-12-24 01:25:00", "agent": "coordinator", "kind": "normal", "text": "[done] Round 1 complete."},
+            ]
+            (swarm_dir / "swarm.json").write_text(json.dumps({"swarm_id": "multi-round-01", "title": "Multi-Round Test"}), encoding="utf-8")
+            (swarm_dir / "members.json").write_text(json.dumps(members), encoding="utf-8")
+            (swarm_dir / "board.jsonl").write_text("\n".join(json.dumps(m) for m in board) + "\n", encoding="utf-8")
+
+            detail_r1 = swarm_scanner.get_swarm_detail("multi-round-01", brain_root=brain_root)
+            by_name_r1 = {m["name"]: m for m in detail_r1["states"]["members"]}
+            self.assertEqual(by_name_r1["round2-waiting"]["state_bucket"], "done")
+
+            # Round 2: new brief at #26 resets coordinator_done so new workers stay moving/waiting.
+            board.append(
+                {"seq": 26, "time": "2026-12-24 01:26:00", "agent": "coordinator", "kind": "brief", "text": "@round2-working @round2-waiting Start round 2."}
+            )
+            (swarm_dir / "board.jsonl").write_text("\n".join(json.dumps(m) for m in board) + "\n", encoding="utf-8")
+
+            detail = swarm_scanner.get_swarm_detail("multi-round-01", brain_root=brain_root)
+            by_name = {m["name"]: m for m in detail["states"]["members"]}
+            self.assertEqual(by_name["round2-working"]["state_bucket"], "moving")
+            self.assertEqual(by_name["round2-waiting"]["state_bucket"], "waiting")
+
+            # Round 3: subsequent coordinator [done] at #30 after the new brief transitions waiting workers to done.
+            board.append({"seq": 30, "time": "2026-12-24 01:30:00", "agent": "coordinator", "kind": "normal", "text": "[done] Round 2 complete."})
+            (swarm_dir / "board.jsonl").write_text("\n".join(json.dumps(m) for m in board) + "\n", encoding="utf-8")
+            detail2 = swarm_scanner.get_swarm_detail("multi-round-01", brain_root=brain_root)
+            by_name2 = {m["name"]: m for m in detail2["states"]["members"]}
+            self.assertEqual(by_name2["round2-waiting"]["state_bucket"], "done")
+
 
 class TestMcpServerStdio(unittest.TestCase):
     def test_full_stdio_jsonrpc_contract(self) -> None:
@@ -464,6 +570,137 @@ class TestMcpServerStdio(unittest.TestCase):
             # Verify first-aid action payload
             aid_sc = by_id[12]["result"]["structuredContent"]
             self.assertIn("hot_swap_model", json.dumps(aid_sc, ensure_ascii=False))
+
+    def test_cross_conversation_isolation_contracts(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            brain_root = Path(td)
+            _create_fixture_swarm(brain_root, "unrelated-50c1abe8")
+
+            reqs: List[Dict[str, Any]] = [
+                {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "initialize",
+                    "params": {
+                        "protocolVersion": "2025-06-18",
+                        "capabilities": {},
+                        "clientInfo": {"name": "qa-isolation", "version": "1.0.0"},
+                    },
+                },
+                {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/call",
+                    "params": {"name": "superswarm_live_card", "arguments": {}},
+                },
+                {
+                    "jsonrpc": "2.0",
+                    "id": 3,
+                    "method": "tools/call",
+                    "params": {"name": "superswarm_live_card", "arguments": {"swarm_id": "<conversation_id>"}},
+                },
+                {
+                    "jsonrpc": "2.0",
+                    "id": 4,
+                    "method": "tools/call",
+                    "params": {"name": "superswarm_live_card", "arguments": {"swarm_id": "new-uncreated-id"}},
+                },
+                {
+                    "jsonrpc": "2.0",
+                    "id": 5,
+                    "method": "tools/call",
+                    "params": {"name": "open_superswarm_observatory", "arguments": {"swarm_id": "new-uncreated-id"}},
+                },
+                {
+                    "jsonrpc": "2.0",
+                    "id": 6,
+                    "method": "tools/call",
+                    "params": {"name": "app_get_swarm", "arguments": {"swarm_id": "new-uncreated-id"}},
+                },
+            ]
+
+            resps = _run_mcp_stdio(reqs, brain_root)
+            by_id = {r["id"]: r for r in resps if "id" in r}
+
+            # superswarm_live_card({}) -> missing_swarm_id, swarm=None, zero leak
+            empty_sc = by_id[2]["result"]["structuredContent"]
+            self.assertEqual(empty_sc["error_code"], "missing_swarm_id")
+            self.assertIsNone(empty_sc["swarm"])
+            self.assertNotIn("unrelated-50c1abe8", json.dumps(empty_sc))
+
+            # Placeholder swarm_id -> missing_swarm_id, swarm=None
+            ph_sc = by_id[3]["result"]["structuredContent"]
+            self.assertEqual(ph_sc["error_code"], "missing_swarm_id")
+            self.assertIsNone(ph_sc["swarm"])
+
+            # Uncreated explicit swarm_id on live card -> pinned initializing skeleton, zero leak
+            init_card = by_id[4]["result"]["structuredContent"]
+            self.assertEqual(init_card["requested_swarm_id"], "new-uncreated-id")
+            self.assertEqual(init_card["swarm"]["meta"]["id"], "new-uncreated-id")
+            self.assertTrue(init_card["swarm"]["meta"]["initializing"])
+            self.assertNotIn("unrelated-50c1abe8", json.dumps(init_card))
+
+            # Uncreated explicit swarm_id on observatory -> pinned initializing skeleton + requested_swarm_id
+            init_obs = by_id[5]["result"]["structuredContent"]
+            self.assertEqual(init_obs["requested_swarm_id"], "new-uncreated-id")
+            self.assertEqual(init_obs["swarm"]["meta"]["id"], "new-uncreated-id")
+            self.assertTrue(init_obs["swarm"]["meta"]["initializing"])
+
+            # app_get_swarm with uncreated explicit swarm_id -> pinned initializing skeleton
+            init_get = by_id[6]["result"]["structuredContent"]
+            self.assertEqual(init_get["requested_swarm_id"], "new-uncreated-id")
+            self.assertEqual(init_get["swarm"]["meta"]["id"], "new-uncreated-id")
+            self.assertTrue(init_get["swarm"]["meta"]["initializing"])
+            self.assertNotIn("unrelated-50c1abe8", json.dumps(init_get))
+
+
+def _find_green_hex_colors(text: str) -> List[str]:
+    hits: List[str] = []
+    for raw in re.findall(r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b", text):
+        hx = raw[1:]
+        if len(hx) == 3:
+            hx = "".join(ch * 2 for ch in hx)
+        r = int(hx[0:2], 16) / 255.0
+        g = int(hx[2:4], 16) / 255.0
+        b = int(hx[4:6], 16) / 255.0
+        h, _l, s = colorsys.rgb_to_hls(r, g, b)
+        deg = h * 360.0
+        if s >= 0.15 and 65.0 <= deg <= 165.0:
+            hits.append(f"{raw}(h={deg:.1f},s={s:.2f})")
+    return hits
+
+
+class TestMotionAndIsolationAssets(unittest.TestCase):
+    def test_logo_and_ui_motion_bees_palette_and_pinning(self) -> None:
+        logo_svg = (PLUGIN_DIR / "assets" / "logo.svg").read_text(encoding="utf-8")
+        live_html = (PLUGIN_DIR / "ui" / "live-card.html").read_text(encoding="utf-8")
+        obs_html = (PLUGIN_DIR / "ui" / "observatory.html").read_text(encoding="utf-8")
+
+        # Multi-bee SVG elements
+        self.assertGreaterEqual(logo_svg.count('href="#ss-bee"'), 3)
+        self.assertEqual(_find_green_hex_colors(logo_svg), [])
+
+        for name, html in (("live-card.html", live_html), ("observatory.html", obs_html)):
+            # Multi-bee inline SVG emblem & favicon
+            self.assertGreaterEqual(html.count("translate("), 3, f"{name} missing 3-bee transforms")
+            self.assertIn("data:image/svg+xml,", html, f"{name} missing inline SVG favicon")
+
+            # Strict zero green hex hues
+            self.assertEqual(_find_green_hex_colors(html), [], f"{name} contains forbidden green hex hue")
+
+            # Motion animations & reduced-motion
+            for token in (
+                "@keyframes ss-spin",
+                "@keyframes ss-shimmer",
+                "@keyframes ss-eq",
+                "prefers-reduced-motion: reduce",
+                "2000",
+            ):
+                self.assertIn(token, html, f"{name} missing {token}")
+
+            # Conversation pinning isolation checks
+            for pin_token in ("ontoolinput", "pinnedSwarmId", "sanitizeSwarmId"):
+                self.assertIn(pin_token, html, f"{name} missing {pin_token}")
 
 
 class TestCliMcpAppInstallAndDoctor(unittest.TestCase):

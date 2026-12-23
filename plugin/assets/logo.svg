@@ -1,44 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="SuperSwarm Observatory logo">
-  <title>SuperSwarm Observatory</title>
-  <!-- Slate geometric badge -->
-  <rect x="6" y="6" width="116" height="116" rx="28" fill="#181B1F" />
-  <rect x="8" y="8" width="112" height="112" rx="26" fill="none" stroke="#334155" stroke-width="2" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="SuperSwarm multi-bee emblem">
+  <title>SuperSwarm</title>
+  <defs>
+    <clipPath id="ss-badge-clip">
+      <rect x="6" y="6" width="116" height="116" rx="26" />
+    </clipPath>
+    <clipPath id="ss-bee-body-clip">
+      <ellipse cx="0" cy="0" rx="20" ry="13.5" />
+    </clipPath>
+    <linearGradient id="ss-body-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FBBF24" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </linearGradient>
+    <linearGradient id="ss-wing-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.58" />
+    </linearGradient>
+    <g id="ss-bee">
+      <!-- Flight stinger nib -->
+      <path d="M -18 0 L -25 0" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round" />
+      <!-- Back wing -->
+      <ellipse cx="-6" cy="-14.5" rx="9" ry="12" transform="rotate(-18 -6 -14.5)" fill="#38BDF8" fill-opacity="0.52" stroke="#93C5FD" stroke-width="1.2" stroke-opacity="0.6" />
+      <!-- Front wing -->
+      <ellipse cx="4" cy="-15.5" rx="10" ry="13.5" transform="rotate(14 4 -15.5)" fill="url(#ss-wing-grad)" stroke="#93C5FD" stroke-width="1.3" stroke-opacity="0.85" />
+      <!-- Antennae -->
+      <path d="M 14 -8 Q 19 -16 24 -15" fill="none" stroke="#FBBF24" stroke-width="2.4" stroke-linecap="round" />
+      <path d="M 17 -4 Q 23 -10 27 -8" fill="none" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round" />
+      <circle cx="24" cy="-15" r="1.8" fill="#FBBF24" />
+      <circle cx="27" cy="-8" r="1.6" fill="#FBBF24" />
+      <!-- Body -->
+      <ellipse cx="0" cy="0" rx="20" ry="13.5" fill="url(#ss-body-grad)" />
+      <!-- Body stripes clipped to ellipse -->
+      <g clip-path="url(#ss-bee-body-clip)">
+        <rect x="-13.5" y="-15" width="5.8" height="30" rx="1.5" fill="#181B1F" />
+        <rect x="-1.5" y="-15" width="6.2" height="30" rx="1.5" fill="#181B1F" />
+        <!-- Soft top highlight -->
+        <ellipse cx="4" cy="-7.5" rx="12" ry="3.2" fill="#FFFFFF" fill-opacity="0.22" />
+      </g>
+      <!-- Cute eye -->
+      <circle cx="12.2" cy="-2.2" r="2.6" fill="#181B1F" />
+      <circle cx="13" cy="-3" r="0.95" fill="#FFFFFF" />
+      <!-- Warm cheek -->
+      <circle cx="10.2" cy="3.8" r="2" fill="#FB7185" fill-opacity="0.55" />
+    </g>
+  </defs>
 
-  <!-- Subtle outer orbital ring -->
-  <circle cx="64" cy="64" r="39" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="6 6" />
+  <!-- Rounded dark badge -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#181B1F" />
+  <rect x="5" y="5" width="118" height="118" rx="27" fill="none" stroke="#334155" stroke-width="2" />
 
-  <!-- Directed collaboration spokes -->
-  <g stroke="#64748B" stroke-width="3" stroke-linecap="round">
-    <line x1="64" y1="64" x2="64" y2="25" />
-    <line x1="64" y1="64" x2="97.8" y2="44.5" />
-    <line x1="64" y1="64" x2="97.8" y2="83.5" />
-    <line x1="64" y1="64" x2="64" y2="103" />
-    <line x1="64" y1="64" x2="30.2" y2="83.5" />
-    <line x1="64" y1="64" x2="30.2" y2="44.5" />
+  <g clip-path="url(#ss-badge-clip)">
+    <!-- Subtle coral & sky-blue swarm flight trails -->
+    <path d="M 10 100 Q 34 86 58 64" fill="none" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="4 6" stroke-opacity="0.65" />
+    <path d="M 12 72 Q 22 60 32 52" fill="none" stroke="#FB7185" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3.5 5.5" stroke-opacity="0.65" />
+    <path d="M 22 114 Q 38 104 52 94" fill="none" stroke="#FB7185" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 5.5" stroke-opacity="0.52" />
+
+    <!-- Subtle formation glint dots -->
+    <circle cx="102" cy="24" r="2.4" fill="#93C5FD" fill-opacity="0.55" />
+    <circle cx="108" cy="35" r="1.6" fill="#FBBF24" fill-opacity="0.5" />
+    <circle cx="24" cy="26" r="1.8" fill="#FB7185" fill-opacity="0.45" />
+
+    <!-- Bottom-center wingman bee -->
+    <use href="#ss-bee" transform="translate(65 93) rotate(-25) scale(0.75)" />
+
+    <!-- Top-left wingman bee -->
+    <use href="#ss-bee" transform="translate(36 47) rotate(-16) scale(0.72)" />
+
+    <!-- Lead bee (front & largest) -->
+    <use href="#ss-bee" transform="translate(79 52) rotate(-22) scale(1.02)" />
   </g>
-
-  <!-- Hexagonal perimeter edges -->
-  <polygon
-    points="64,25 97.8,44.5 97.8,83.5 64,103 30.2,83.5 30.2,44.5"
-    fill="none"
-    stroke="#334155"
-    stroke-width="2"
-    stroke-linejoin="round"
-  />
-
-  <!-- Outer swarm nodes: slate / blue / amber / coral -->
-  <circle cx="64" cy="25" r="8.5" fill="#2563EB" />
-  <circle cx="97.8" cy="44.5" r="8" fill="#3B82F6" />
-  <circle cx="97.8" cy="83.5" r="8" fill="#D97706" />
-  <circle cx="64" cy="103" r="8.5" fill="#64748B" />
-  <circle cx="30.2" cy="83.5" r="8" fill="#F97316" />
-  <circle cx="30.2" cy="44.5" r="8" fill="#0284C7" />
-
-  <!-- Coral alert accent arc on top-right perimeter -->
-  <path d="M 88 29 A 41 41 0 0 1 103 55" fill="none" stroke="#EF4444" stroke-width="3.5" stroke-linecap="round" />
-
-  <!-- Central coordinator hub -->
-  <circle cx="64" cy="64" r="15" fill="#2563EB" />
-  <circle cx="64" cy="64" r="10.5" fill="none" stroke="#FFFFFF" stroke-width="2.5" />
-  <circle cx="64" cy="64" r="4" fill="#FFFFFF" />
 </svg>

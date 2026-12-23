@@ -20,9 +20,9 @@ metadata:
 
 If `swarm_pane` is available, read and follow it before adding your first workers so the native Overview (`plan.json` + `Screenshot:` timeline) lights up cleanly from Turn 1.
 
-If the `superswarm_superswarm` MCP App server is available, automatically open both live visualizations on **Turn 1** (right after adding workers and writing `plan.json`) and refresh them on **final `[done]`**:
-- `call_mcp_tool(ServerName="superswarm_superswarm", ToolName="open_superswarm_observatory", Arguments={"swarm_id": "<conversation_id>"})` (opens/refreshes the right side-pane Observatory)
-- `call_mcp_tool(ServerName="superswarm_superswarm", ToolName="superswarm_live_card", Arguments={"swarm_id": "<conversation_id>"})` (renders the inline 4-state progress card in chat)
+**MCP App Panels (Default OFF — Opt-In Only):** Do **NOT** automatically call `superswarm_live_card` or `open_superswarm_observatory` during `/superswarm` or `/swarmpro`! Keep the default experience 100% native Antigravity Swarm (`plan.json` + `Screenshot:` timeline + native Swarm UI). **ONLY** call them when the user explicitly requests them (e.g., `"打开 SuperSwarm 面板"`, `"show live card"`, or flags `--panel` / `--card` / `--observatory`), OR when the user opens `SuperSwarm` manually from the sidebar / `+` menu. Whenever explicitly called from a conversation, invoke them **AFTER** `swarm{action:"add"}` + `plan.json` complete, and **ALWAYS pass the real current `Conversation ID` as `swarm_id`** (never `{}` and never a literal placeholder like `<conversation_id>` or `current`):
+- `call_mcp_tool(ServerName="superswarm_superswarm", ToolName="open_superswarm_observatory", Arguments={"swarm_id": "<ACTUAL_CONVERSATION_ID>"})` (opens/refreshes the right side-pane Observatory)
+- `call_mcp_tool(ServerName="superswarm_superswarm", ToolName="superswarm_live_card", Arguments={"swarm_id": "<ACTUAL_CONVERSATION_ID>"})` (renders the inline 4-state progress card in chat)
 
 ---
 

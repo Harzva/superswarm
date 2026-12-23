@@ -20,6 +20,10 @@ metadata:
 
 If `swarm_pane` is available, read and follow it before adding your first workers so the native Overview (`plan.json` + `Screenshot:` timeline) lights up cleanly from Turn 1.
 
+If the `superswarm_superswarm` MCP App server is available, automatically open both live visualizations on **Turn 1** (right after adding workers and writing `plan.json`) and refresh them on **final `[done]`**:
+- `call_mcp_tool(ServerName="superswarm_superswarm", ToolName="open_superswarm_observatory", Arguments={"swarm_id": "<conversation_id>"})` (opens/refreshes the right side-pane Observatory)
+- `call_mcp_tool(ServerName="superswarm_superswarm", ToolName="superswarm_live_card", Arguments={"swarm_id": "<conversation_id>"})` (renders the inline 4-state progress card in chat)
+
 ---
 
 ## 1. Tiered Concurrency Sizing (`+ / ++ / +++` — No Hard Software Cap!)

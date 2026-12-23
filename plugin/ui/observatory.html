@@ -1,0 +1,2770 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SuperSwarm Observatory</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%23181B1F'/%3E%3Ccircle cx='9' cy='10' r='3' fill='%232563EB'/%3E%3Ccircle cx='19' cy='10' r='3' fill='%230284C7'/%3E%3Ccircle cx='14' cy='19' r='3' fill='%23D97706'/%3E%3C/svg%3E" />
+  <!-- __EXT_APPS_BUNDLE__ -->
+  <style>
+    :root {
+      color-scheme: light;
+      --bg-page: var(--color-background-primary, #FFFFFF);
+      --bg-sidebar: var(--color-background-secondary, #F9F9F9);
+      --bg-surface: #F9F9F9;
+      --bg-hover: #F3F3F3;
+      --bg-selected: #EEEFEF;
+      --bg-input: #F3F3F3;
+      --text-heading: var(--color-text-primary, #202123);
+      --text-body: #4E5052;
+      --text-muted: var(--color-text-secondary, #646669);
+      --cta-bg: #191C1D;
+      --cta-hover: #343839;
+      --cta-text: #FFFFFF;
+      --hairline: rgba(32, 33, 35, 0.08);
+      --code-bg: #F3F3F3;
+
+      /* Semantic accents — ZERO dark/army/olive green */
+      --moving: #2563EB;
+      --moving-soft: rgba(37, 99, 235, 0.10);
+      --waiting: #D97706;
+      --waiting-soft: rgba(217, 119, 6, 0.12);
+      --stuck: #DC2626;
+      --stuck-soft: rgba(220, 38, 38, 0.10);
+      --not-started: #71717A;
+      --not-started-soft: rgba(113, 113, 122, 0.12);
+      --done: #0284C7;
+      --done-soft: rgba(2, 132, 199, 0.10);
+
+      --focus-ring: #2563EB;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      --sidebar-w: 236px;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-page: var(--color-background-primary, #111315);
+      --bg-sidebar: var(--color-background-secondary, #181B1F);
+      --bg-surface: #181B1F;
+      --bg-hover: #22262C;
+      --bg-selected: #2A2F36;
+      --bg-input: #1E2228;
+      --text-heading: var(--color-text-primary, #F3F4F6);
+      --text-body: #C9CDD2;
+      --text-muted: var(--color-text-secondary, #939AA2);
+      --cta-bg: #F3F4F6;
+      --cta-hover: #DCE0E5;
+      --cta-text: #111315;
+      --hairline: rgba(243, 244, 246, 0.09);
+      --code-bg: #1E2228;
+
+      --moving: #3B82F6;
+      --moving-soft: rgba(59, 130, 246, 0.18);
+      --waiting: #F59E0B;
+      --waiting-soft: rgba(245, 158, 11, 0.18);
+      --stuck: #EF4444;
+      --stuck-soft: rgba(239, 68, 68, 0.18);
+      --not-started: #A1A1AA;
+      --not-started-soft: rgba(161, 161, 170, 0.16);
+      --done: #38BDF8;
+      --done-soft: rgba(56, 189, 248, 0.18);
+
+      --focus-ring: #60A5FA;
+    }
+
+    @media (forced-colors: active) {
+      button, a, select, input, textarea {
+        outline: 1px solid CanvasText;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--text-body);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    /* Borderless controls by default */
+    button {
+      border: 0;
+      box-shadow: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 500;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--text-heading);
+    }
+
+    button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--cta-bg);
+      color: var(--cta-text);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--cta-hover);
+      color: var(--cta-text);
+    }
+
+    .btn-soft {
+      background: var(--bg-surface);
+      color: var(--text-heading);
+    }
+    .btn-soft:hover:not(:disabled) {
+      background: var(--bg-selected);
+    }
+
+    .btn-accent-blue {
+      background: var(--moving-soft);
+      color: var(--moving);
+      font-weight: 600;
+    }
+    .btn-accent-blue:hover:not(:disabled) {
+      background: var(--moving);
+      color: #FFFFFF;
+    }
+
+    .btn-accent-amber {
+      background: var(--waiting-soft);
+      color: var(--waiting);
+      font-weight: 600;
+    }
+    .btn-accent-amber:hover:not(:disabled) {
+      background: var(--waiting);
+      color: #FFFFFF;
+    }
+
+    .btn-accent-red {
+      background: var(--stuck-soft);
+      color: var(--stuck);
+      font-weight: 600;
+    }
+    .btn-accent-red:hover:not(:disabled) {
+      background: var(--stuck);
+      color: #FFFFFF;
+    }
+
+    /* App Shell */
+    .shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      align-items: start;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      min-height: 100vh;
+      background: var(--bg-sidebar);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-heading);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mode-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--done);
+      display: inline-block;
+    }
+    .mode-dot.demo { background: var(--waiting); }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .nav-item {
+      width: 100%;
+      justify-content: flex-start;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      color: var(--text-body);
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .nav-item .nav-label {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .nav-item[aria-current="page"] {
+      background: var(--bg-selected);
+      color: var(--text-heading);
+      font-weight: 600;
+    }
+
+    .nav-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .nav-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--stuck-soft);
+      color: var(--stuck);
+      flex-shrink: 0;
+    }
+
+    .nav-badge.neutral {
+      background: var(--bg-hover);
+      color: var(--text-muted);
+    }
+
+    .sidebar-spacer { flex: 1; }
+
+    .sidebar-tools {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .sidebar-tool-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .sidebar-tools button {
+      font-size: 12px;
+      padding: 6px 8px;
+      color: var(--text-muted);
+      background: transparent;
+    }
+    .sidebar-tools button:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--text-heading);
+    }
+
+    .btn-refresh {
+      width: 100%;
+      justify-content: center;
+      background: var(--bg-selected) !important;
+      color: var(--text-heading) !important;
+      font-weight: 600;
+    }
+
+    /* Main Content */
+    .main {
+      padding: 20px 28px 40px;
+      min-width: 0;
+      max-width: 1240px;
+      width: 100%;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .page-head-left { min-width: 0; flex: 1 1 260px; }
+
+    .page-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-heading);
+      overflow-wrap: anywhere;
+    }
+
+    .page-meta {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .page-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .mono { font-family: var(--font-mono); }
+
+    /* Pills & State Dots */
+    .state-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .state-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .state-moving { background: var(--moving-soft); color: var(--moving); }
+    .state-moving .state-dot { background: var(--moving); }
+
+    .state-waiting { background: var(--waiting-soft); color: var(--waiting); }
+    .state-waiting .state-dot { background: var(--waiting); }
+
+    .state-stuck { background: var(--stuck-soft); color: var(--stuck); }
+    .state-stuck .state-dot { background: var(--stuck); }
+
+    .state-not_started { background: var(--not-started-soft); color: var(--not-started); }
+    .state-not_started .state-dot { background: var(--not-started); }
+
+    .state-done { background: var(--done-soft); color: var(--done); }
+    .state-done .state-dot { background: var(--done); }
+
+    /* KPI / Rollup Grid (always 4 equal cols on desktop, 2 on narrow -> zero orphans) */
+    .rollup-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      align-items: start;
+      margin-bottom: 12px;
+    }
+
+    .kpi {
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      min-width: 0;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-heading);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      overflow-wrap: anywhere;
+    }
+
+    /* Segmented Progress Bar */
+    .seg-bar {
+      display: flex;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bg-selected);
+      margin-bottom: 20px;
+      gap: 2px;
+    }
+    .seg-part {
+      height: 100%;
+      min-width: 0;
+      transition: width 0.2s ease;
+    }
+    .seg-moving { background: var(--moving); }
+    .seg-waiting { background: var(--waiting); }
+    .seg-stuck { background: var(--stuck); }
+    .seg-done { background: var(--done); }
+    .seg-not_started { background: var(--not-started); }
+
+    /* Split Content Layout */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .section-block {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      min-width: 0;
+    }
+
+    .section-title {
+      margin: 0 0 10px 0;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    /* Swarm List */
+    .swarm-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .swarm-item {
+      width: 100%;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      padding: 10px 10px;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      gap: 4px;
+    }
+    .swarm-item:hover { background: var(--bg-hover); }
+    .swarm-item[aria-selected="true"] {
+      background: var(--bg-selected);
+    }
+
+    .swarm-item-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .swarm-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-heading);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .swarm-item-cap {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--done);
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .swarm-item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Threads */
+    .thread-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .thread-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .thread-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .thread-name {
+      font-weight: 600;
+      color: var(--text-heading);
+      overflow-wrap: anywhere;
+    }
+
+    .thread-pct {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .mini-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-selected);
+      overflow: hidden;
+    }
+
+    .mini-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--moving);
+    }
+
+    /* Worker Table / List */
+    .worker-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .worker-row {
+      background: var(--bg-page);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: minmax(140px, 1.1fr) auto minmax(0, 1.6fr);
+      gap: 12px;
+      align-items: start;
+      min-width: 0;
+    }
+
+    .worker-identity { min-width: 0; }
+    .worker-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-heading);
+      overflow-wrap: anywhere;
+    }
+    .worker-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .worker-excerpt {
+      font-size: 12px;
+      color: var(--text-body);
+      overflow-wrap: anywhere;
+      min-width: 0;
+    }
+
+    /* 12-Cap Matrix (3x4 desktop, 2x6 tablet, 1x12 mobile -> ZERO orphans) */
+    .cap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      align-items: start;
+    }
+
+    .cap-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .cap-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cap-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cap-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-heading);
+      margin-top: 2px;
+      overflow-wrap: anywhere;
+    }
+
+    .cap-status {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .cap-status.lit { background: var(--done-soft); color: var(--done); }
+    .cap-status.unlit { background: var(--waiting-soft); color: var(--waiting); }
+
+    .cap-evidence {
+      font-size: 12px;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+      margin: 0;
+    }
+
+    .cap-foot {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    /* Graph & Swimlane */
+    .graph-wrap {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 16px;
+      min-width: 0;
+    }
+
+    .graph-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .graph-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 340px;
+      background: var(--bg-page);
+      border-radius: var(--radius-md);
+    }
+
+    .graph-node { cursor: pointer; }
+    .graph-node:focus-visible circle { stroke: var(--focus-ring); stroke-width: 3; }
+
+    .swimlane-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      flex: 1 1 200px;
+      min-width: 0;
+      padding: 7px 11px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      color: var(--text-heading);
+      font-size: 13px;
+    }
+    .search-input::placeholder { color: var(--text-muted); }
+
+    .chip-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--bg-page);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+    }
+
+    .chip-btn {
+      font-size: 12px;
+      padding: 5px 9px;
+      color: var(--text-muted);
+      border-radius: 5px;
+    }
+    .chip-btn[aria-pressed="true"] {
+      background: var(--bg-selected);
+      color: var(--text-heading);
+      font-weight: 600;
+    }
+
+    .swimlane-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .seq-row {
+      background: var(--bg-page);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+      min-width: 0;
+    }
+
+    .seq-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .seq-body { min-width: 0; }
+    .seq-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 3px;
+      font-size: 12px;
+    }
+    .seq-agent { font-weight: 600; color: var(--text-heading); }
+    .seq-meta { color: var(--text-muted); font-size: 11px; }
+    .seq-text { font-size: 13px; color: var(--text-body); overflow-wrap: anywhere; }
+
+    .file-refs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .file-link {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      background: var(--moving-soft);
+      color: var(--moving);
+      border-radius: 4px;
+    }
+    .file-link:hover {
+      background: var(--moving);
+      color: #FFFFFF;
+    }
+
+    /* Launcher */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      align-items: start;
+      margin-bottom: 16px;
+    }
+
+    .preset-card {
+      width: 100%;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      background: var(--bg-surface);
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      gap: 5px;
+      min-width: 0;
+    }
+    .preset-card:hover { background: var(--bg-hover); }
+    .preset-card[aria-pressed="true"] {
+      background: var(--bg-selected);
+    }
+
+    .preset-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-heading);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 6px;
+    }
+
+    .preset-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 400;
+      overflow-wrap: anywhere;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-heading);
+    }
+
+    .tier-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--bg-page);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+    }
+
+    .tier-btn {
+      font-size: 12px;
+      padding: 6px 10px;
+      color: var(--text-muted);
+      flex: 1 1 auto;
+    }
+    .tier-btn[aria-pressed="true"] {
+      background: var(--bg-selected);
+      color: var(--text-heading);
+      font-weight: 600;
+    }
+
+    .text-input, .select-input, .prompt-area {
+      width: 100%;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      color: var(--text-heading);
+      font-size: 13px;
+      min-width: 0;
+    }
+
+    .prompt-area {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    .checkbox-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      margin: 6px 0 12px;
+      font-size: 13px;
+      color: var(--text-heading);
+    }
+    .checkbox-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+
+    .amber-warning {
+      background: var(--waiting-soft);
+      color: var(--waiting);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* Alerts / First-Aid */
+    .alert-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .alert-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .alert-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .alert-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-heading);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .alert-desc {
+      font-size: 13px;
+      color: var(--text-body);
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .alert-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .model-select {
+      width: auto;
+      min-width: 170px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .empty-state {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* Banner & Toast */
+    .status-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-surface);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      max-width: min(360px, calc(100vw - 36px));
+      background: var(--cta-bg);
+      color: var(--cta-text);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+      z-index: 1000;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .split-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .cap-grid, .preset-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      .shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .sidebar {
+        position: sticky;
+        top: 0;
+        min-height: auto;
+        z-index: 40;
+        padding: 10px 12px;
+        gap: 10px;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .sidebar-header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .nav-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding-bottom: 2px;
+      }
+      .nav-item {
+        width: auto;
+        flex: 0 0 auto;
+        padding: 6px 10px;
+      }
+      .sidebar-spacer { display: none; }
+      .sidebar-tools {
+        border-top: 0;
+        padding-top: 0;
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .sidebar-tool-row {
+        display: flex;
+        gap: 4px;
+      }
+      .btn-refresh {
+        width: auto;
+      }
+      .main {
+        padding: 16px 16px 36px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .rollup-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .cap-grid, .preset-grid, .form-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .worker-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+      }
+      .seq-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+      }
+      .page-title { font-size: 18px; }
+    }
+
+    @media (max-width: 360px) {
+      .main { padding: 12px 10px 28px; }
+      .brand-title { font-size: 13px; }
+      .kpi-value { font-size: 20px; }
+      .action-bar button, .alert-actions button { width: 100%; }
+      .model-select { width: 100%; min-width: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Observatory navigation">
+      <div class="sidebar-header-row">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect width="28" height="28" rx="7" fill="#181B1F" />
+            <circle cx="9" cy="10" r="3" fill="#2563EB" />
+            <circle cx="19" cy="10" r="3" fill="#0284C7" />
+            <circle cx="14" cy="19" r="3" fill="#D97706" />
+            <path d="M11.6 10h4.8M10.4 12.6l2.4 4.1M17.6 12.6l-2.4 4.1" stroke="#F3F4F6" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          <div class="brand-text">
+            <span class="brand-title">SuperSwarm</span>
+            <span class="brand-sub"><span id="modeDot" class="mode-dot demo"></span><span id="modeLabel">Demo</span></span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="navList" aria-label="Views">
+        <button type="button" class="nav-item" data-view="radar" aria-current="page">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="2.5"/><path d="M10 10l4.5-4.5"/></svg>
+          <span class="nav-label" data-i18n="nav_radar">Radar</span>
+        </button>
+        <button type="button" class="nav-item" data-view="caps">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="11" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="11" width="6" height="6" rx="1.2"/><rect x="11" y="11" width="6" height="6" rx="1.2"/></svg>
+          <span class="nav-label" data-i18n="nav_caps">12-Cap Audit</span>
+          <span class="nav-badge neutral" id="navCapBadge">9/12</span>
+        </button>
+        <button type="button" class="nav-item" data-view="graph">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="5" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="10" cy="15" r="2"/><path d="M7 5h6M6 7l3 6M14 7l-3 6"/></svg>
+          <span class="nav-label" data-i18n="nav_graph">Graph</span>
+        </button>
+        <button type="button" class="nav-item" data-view="launcher">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 3l2.2 5.2L17 10l-4.8 1.8L10 17l-2.2-5.2L3 10l4.8-1.8L10 3z"/></svg>
+          <span class="nav-label" data-i18n="nav_launcher">Launcher</span>
+        </button>
+        <button type="button" class="nav-item" data-view="aid">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>
+          <span class="nav-label" data-i18n="nav_aid">First-Aid</span>
+          <span class="nav-badge" id="navAlertBadge">2</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+
+      <div class="sidebar-tools">
+        <div class="sidebar-tool-row">
+          <button type="button" id="langToggle" aria-label="Toggle language">中文</button>
+          <button type="button" id="themeToggle" aria-label="Toggle theme">Dark</button>
+        </div>
+        <button type="button" id="refreshBtn" class="btn-refresh">
+          <span data-i18n="refresh">Live Refresh</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main" id="mainContent">
+      <!-- View 1: Radar & 4-State Cockpit -->
+      <section class="view-panel active" id="view-radar" aria-labelledby="radarTitle">
+        <div class="page-head">
+          <div class="page-head-left">
+            <h1 class="page-title" id="radarTitle">SuperSwarm Observatory</h1>
+            <div class="page-meta" id="radarMeta"></div>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="btn-primary" id="goLauncherBtn" data-i18n="launch_new">Launch Swarm</button>
+          </div>
+        </div>
+
+        <div class="rollup-grid" id="rollupGrid"></div>
+        <div class="seg-bar" id="segBar" role="img" aria-label="4-state progress distribution"></div>
+
+        <div class="split-grid">
+          <div class="section-block">
+            <h2 class="section-title">
+              <span data-i18n="swarms_heading">Swarms</span>
+              <span id="swarmCountLabel" class="mono">0</span>
+            </h2>
+            <div class="swarm-list" id="swarmList" role="listbox" aria-label="Swarm sessions"></div>
+          </div>
+
+          <div class="section-stack">
+            <div class="section-block">
+              <h2 class="section-title">
+                <span data-i18n="threads_heading">Threads Progress</span>
+                <span id="threadCountLabel" class="mono">0</span>
+              </h2>
+              <div class="thread-list" id="threadList"></div>
+            </div>
+
+            <div class="section-block">
+              <h2 class="section-title">
+                <span data-i18n="workers_heading">Workers</span>
+                <span id="workerCountLabel" class="mono">0</span>
+              </h2>
+              <div class="worker-list" id="workerList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 2: 12-Cap Live Audit -->
+      <section class="view-panel" id="view-caps" aria-labelledby="capsTitle">
+        <div class="page-head">
+          <div class="page-head-left">
+            <h1 class="page-title" id="capsTitle" data-i18n="caps_title">12-Capability Live Audit</h1>
+            <div class="page-meta" id="capsMeta"></div>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="btn-primary" id="enableAllCapsBtn" data-i18n="enable_missing_all">Enable Missing Caps</button>
+          </div>
+        </div>
+        <div id="capsHostNotice" class="status-note" style="display:none;"></div>
+        <div class="cap-grid" id="capGrid"></div>
+      </section>
+
+      <!-- View 3: Graph & Swimlane -->
+      <section class="view-panel" id="view-graph" aria-labelledby="graphTitle">
+        <div class="page-head">
+          <div class="page-head-left">
+            <h1 class="page-title" id="graphTitle" data-i18n="graph_title">Graph &amp; Swimlane</h1>
+            <div class="page-meta" id="graphMeta"></div>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="btn-soft" id="clearNodeFilterBtn" style="display:none;" data-i18n="clear_filter">Clear Node Filter</button>
+          </div>
+        </div>
+
+        <div class="rollup-grid" id="graphStatsGrid"></div>
+
+        <div class="graph-wrap">
+          <h2 class="section-title" data-i18n="collab_graph">Directed Collaboration Graph</h2>
+          <div class="graph-legend" id="graphLegend"></div>
+          <svg class="graph-svg" id="graphSvg" viewBox="0 0 820 320" role="img" aria-label="Directed swarm collaboration graph"></svg>
+        </div>
+
+        <div class="section-block">
+          <h2 class="section-title">
+            <span data-i18n="swimlane_heading">#seq Swimlane Timeline</span>
+            <span id="swimlaneCount" class="mono">0</span>
+          </h2>
+          <div class="swimlane-controls">
+            <input type="search" id="swimlaneSearch" class="search-input" placeholder="Filter by @agent, #seq, #channel, or keyword..." aria-label="Filter swimlane messages" />
+            <div class="chip-strip" id="kindFilterStrip" role="group" aria-label="Filter message kind">
+              <button type="button" class="chip-btn" data-kind="all" aria-pressed="true" data-i18n="kind_all">All</button>
+              <button type="button" class="chip-btn" data-kind="coord_to_worker" aria-pressed="false" data-i18n="kind_coord">Coord</button>
+              <button type="button" class="chip-btn" data-kind="peer_to_peer" aria-pressed="false" data-i18n="kind_peer">Peer</button>
+              <button type="button" class="chip-btn" data-kind="monitor_nudge" aria-pressed="false" data-i18n="kind_monitor">Monitor</button>
+              <button type="button" class="chip-btn" data-kind="verifier_reject" aria-pressed="false" data-i18n="kind_reject">Reject</button>
+            </div>
+          </div>
+          <div class="swimlane-list" id="swimlaneList"></div>
+        </div>
+      </section>
+
+      <!-- View 4: +/++/+++/Uncapped Launcher -->
+      <section class="view-panel" id="view-launcher" aria-labelledby="launcherTitle">
+        <div class="page-head">
+          <div class="page-head-left">
+            <h1 class="page-title" id="launcherTitle" data-i18n="launcher_title">Swarm Launcher</h1>
+            <div class="page-meta" data-i18n="launcher_sub">Compose native + / ++ / +++ / uncapped launch prompts with zero 16-worker ceiling.</div>
+          </div>
+        </div>
+
+        <h2 class="section-title" data-i18n="pick_preset">1. Preset</h2>
+        <div class="preset-grid" id="presetGrid"></div>
+
+        <div class="section-block">
+          <h2 class="section-title" data-i18n="configure_tier">2. Tier &amp; Options</h2>
+          <div class="form-grid">
+            <div class="field">
+              <span class="field-label" data-i18n="tier_label">Power Tier</span>
+              <div class="tier-strip" id="tierStrip" role="group" aria-label="Power tier">
+                <button type="button" class="tier-btn" data-tier="plus" aria-pressed="false">plus / +</button>
+                <button type="button" class="tier-btn" data-tier="pro" aria-pressed="true">pro / ++</button>
+                <button type="button" class="tier-btn" data-tier="ultra" aria-pressed="false">ultra / +++</button>
+                <button type="button" class="tier-btn" data-tier="uncapped" aria-pressed="false">uncapped</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="workerCountInput" data-i18n="workers_input_label">Workers Count</label>
+              <input type="number" id="workerCountInput" class="text-input mono" min="1" step="1" value="8" />
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="workspaceSelect" data-i18n="workspace_label">Workspace Isolation</label>
+              <select id="workspaceSelect" class="select-input">
+                <option value="share">share (isolated worktree)</option>
+                <option value="inherit">inherit (read-only / shared)</option>
+                <option value="branch">branch (isolated clone)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="goalInput" data-i18n="goal_label">Goal Summary</label>
+              <input type="text" id="goalInput" class="text-input" placeholder="Optional custom objective..." />
+            </div>
+          </div>
+
+          <div class="checkbox-row">
+            <label><input type="checkbox" id="goalCheckbox" checked /> <span data-i18n="use_goal_prefix">Include /goal autonomous loop</span></label>
+            <label><input type="checkbox" id="stackGoalCheckbox" /> <span data-i18n="stack_goal_opt">Append completion audit gate</span></label>
+          </div>
+
+          <div id="uncappedWarning" class="amber-warning" style="display:none;" role="status"></div>
+
+          <div class="field">
+            <label class="field-label" for="composedPrompt" data-i18n="prompt_preview_label">Composed Command Prompt</label>
+            <textarea id="composedPrompt" class="prompt-area" readonly></textarea>
+          </div>
+
+          <div class="action-bar">
+            <button type="button" class="btn-primary" id="launchConvoBtn" data-i18n="launch_convo">Launch in Conversation</button>
+            <button type="button" class="btn-accent-blue" id="launchBgBtn" data-i18n="launch_bg">Launch in Background</button>
+            <button type="button" class="btn-soft" id="copyPromptBtn" data-i18n="copy_cmd">Copy Command</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 5: Stuck / Waiting First-Aid -->
+      <section class="view-panel" id="view-aid" aria-labelledby="aidTitle">
+        <div class="page-head">
+          <div class="page-head-left">
+            <h1 class="page-title" id="aidTitle" data-i18n="aid_title">Stuck / Waiting First-Aid</h1>
+            <div class="page-meta" id="aidMeta"></div>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="btn-primary" id="attachAllContextBtn" data-i18n="attach_context">Attach Diagnostic Context</button>
+          </div>
+        </div>
+        <div id="aidHostNotice" class="status-note" style="display:none;"></div>
+        <div class="alert-list" id="alertList"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------- i18n ---------------- */
+      const I18N = {
+        en: {
+          nav_radar: 'Radar',
+          nav_caps: '12-Cap Audit',
+          nav_graph: 'Graph',
+          nav_launcher: 'Launcher',
+          nav_aid: 'First-Aid',
+          refresh: 'Live Refresh',
+          launch_new: 'Launch Swarm',
+          swarms_heading: 'Swarms',
+          threads_heading: 'Threads Progress',
+          workers_heading: 'Workers',
+          state_moving: 'Moving',
+          state_waiting: 'Waiting',
+          state_stuck: 'Stuck',
+          state_not_started: 'Not started',
+          state_done: 'Done',
+          caps_title: '12-Capability Live Audit',
+          enable_missing_all: 'Enable Missing Caps',
+          enable_one: 'Enable',
+          cap_lit: 'Lit',
+          cap_unlit: 'Unlit',
+          graph_title: 'Graph & Swimlane',
+          collab_graph: 'Directed Collaboration Graph',
+          swimlane_heading: '#seq Swimlane Timeline',
+          clear_filter: 'Clear Node Filter',
+          kind_all: 'All',
+          kind_coord: 'Coord',
+          kind_peer: 'Peer',
+          kind_monitor: 'Monitor',
+          kind_reject: 'Reject',
+          stat_peer_ratio: 'Peer-to-Peer',
+          stat_seq_ratio: '#seq Citations',
+          stat_at_all: '@all Broadcast',
+          stat_nudges: 'Reject / Nudge',
+          launcher_title: 'Swarm Launcher',
+          launcher_sub: 'Compose native + / ++ / +++ / uncapped launch prompts with zero 16-worker ceiling.',
+          pick_preset: '1. Preset',
+          configure_tier: '2. Tier & Options',
+          tier_label: 'Power Tier',
+          workers_input_label: 'Workers Count',
+          workspace_label: 'Workspace Isolation',
+          goal_label: 'Goal Summary',
+          use_goal_prefix: 'Include /goal autonomous loop',
+          stack_goal_opt: 'Append completion audit gate',
+          prompt_preview_label: 'Composed Command Prompt',
+          launch_convo: 'Launch in Conversation',
+          launch_bg: 'Launch in Background',
+          copy_cmd: 'Copy Command',
+          aid_title: 'Stuck / Waiting First-Aid',
+          attach_context: 'Attach Diagnostic Context',
+          hot_swap: 'In-Place Model Hot-Swap',
+          wake_worker: 'Wake @worker',
+          resume_monitor: 'Resume @monitor',
+          no_alerts: 'All active workers are moving cleanly. No Stuck or Waiting alerts.',
+          no_messages: 'No swimlane messages match the current filter.',
+          global_msg_notice: 'This surface has no owning conversation (global view). Actions fall back to copying ready-to-send prompts.',
+          uncapped_warn: 'High fan-out warning ({n} workers > 32). Allowed without hard cap — watch quota and verify workspace isolation.',
+          copied: 'Copied to clipboard',
+          sent_convo: 'Sent to conversation',
+          sent_bg: 'Launched background conversation',
+          context_attached: 'Diagnostic context attached to next message',
+          aux_fallback: 'aux_pane unavailable in this view — copied path: ',
+          theme_dark: 'Dark',
+          theme_light: 'Light',
+          live_mode: 'Live',
+          demo_mode: 'Demo',
+          refreshed: 'Refreshed',
+          search_ph: 'Filter by @agent, #seq, #channel, or keyword...',
+          goal_ph: 'Optional custom objective...'
+        },
+        zh: {
+          nav_radar: '雷达总览',
+          nav_caps: '12项能力审计',
+          nav_graph: '拓扑与泳道',
+          nav_launcher: '发射台',
+          nav_aid: '卡顿急救',
+          refresh: '实时刷新',
+          launch_new: '启动新蜂群',
+          swarms_heading: '蜂群会话',
+          threads_heading: '线程进度',
+          workers_heading: '成员列表',
+          state_moving: '推进中',
+          state_waiting: '等待中',
+          state_stuck: '卡顿阻塞',
+          state_not_started: '未启动',
+          state_done: '已完成',
+          caps_title: '12 项原生能力实时审计',
+          enable_missing_all: '一键启用缺失能力',
+          enable_one: '启用',
+          cap_lit: '已点亮',
+          cap_unlit: '未点亮',
+          graph_title: '协作拓扑与 #seq 泳道',
+          collab_graph: '有向协作关系图',
+          swimlane_heading: '#seq 消息泳道时间线',
+          clear_filter: '清除节点筛选',
+          kind_all: '全部',
+          kind_coord: '主控派单',
+          kind_peer: '点对点',
+          kind_monitor: '巡检催办',
+          kind_reject: '验收打回',
+          stat_peer_ratio: '点对点占比',
+          stat_seq_ratio: '#seq 引用率',
+          stat_at_all: '@all 广播率',
+          stat_nudges: '打回 / 催办',
+          launcher_title: '+ / ++ / +++ / 无上限发射台',
+          launcher_sub: '生成原生多智能体启动指令，无 16 席硬上限（超过 32 席给出琥珀色提示）。',
+          pick_preset: '1. 选择预设',
+          configure_tier: '2. 档位与参数',
+          tier_label: '功率档位',
+          workers_input_label: '成员数量',
+          workspace_label: '工作区隔离',
+          goal_label: '目标摘要',
+          use_goal_prefix: '包含 /goal 自主闭环指令',
+          stack_goal_opt: '追加收尾审计门禁',
+          prompt_preview_label: '实时生成指令',
+          launch_convo: '当前对话启动',
+          launch_bg: '后台新建启动',
+          copy_cmd: '复制指令',
+          aid_title: '卡顿 / 等待急救台',
+          attach_context: '附加诊断上下文',
+          hot_swap: '原地热切换模型',
+          wake_worker: '唤醒 @worker',
+          resume_monitor: '恢复 @monitor',
+          no_alerts: '当前无卡顿或长时间等待告警，所有活跃成员推进正常。',
+          no_messages: '当前筛选条件下暂无泳道消息。',
+          global_msg_notice: '当前视图无关联对话（Global 视图），动作将自动降级为复制就绪指令。',
+          uncapped_warn: '高并发提醒（{n} 个成员 > 32）。未做硬拦截，请注意额度和工作区隔离。',
+          copied: '已复制到剪贴板',
+          sent_convo: '已发送至当前对话',
+          sent_bg: '已在后台发起新会话',
+          context_attached: '已将诊断上下文附加至下一条消息',
+          aux_fallback: '当前视图不支持侧栏打开文件，已复制路径：',
+          theme_dark: '深色',
+          theme_light: '浅色',
+          live_mode: '实时',
+          demo_mode: '演示',
+          refreshed: '已刷新',
+          search_ph: '按 @agent、#seq、#channel 或关键词筛选...',
+          goal_ph: '可选自定义目标...'
+        }
+      };
+
+      const PRESETS = [
+        {
+          id: 'fullstack-feature',
+          name_zh: '全栈功能闪电战',
+          name_en: 'Full-Stack Feature Blitz',
+          mode: 'turbo',
+          default_workers: 8,
+          workspace: 'share',
+          goal_zh: '并行交付后端 API、前端界面、测试套件与独立验收',
+          goal_en: 'Ship backend APIs, frontend UI, test suite, and independent verification in parallel',
+          channels: ['core', 'ui', 'qa']
+        },
+        {
+          id: 'cross-platform-mobile',
+          name_zh: '跨端 Mobile 全栈升级',
+          name_en: 'Cross-Platform Mobile Upgrade',
+          mode: 'turbo',
+          default_workers: 10,
+          workspace: 'share',
+          goal_zh: '并行推进 Android/iOS 原生加速、Agent API、多宿主接入与双端 QA',
+          goal_en: 'Upgrade Android/iOS native runtime, Agent APIs, multi-host clients, and dual-platform QA',
+          channels: ['native', 'api', 'clients', 'qa']
+        },
+        {
+          id: 'deep-code-audit',
+          name_zh: '多维只读代码会诊',
+          name_en: 'Multi-Angle Read-Only Code Audit',
+          mode: 'turbo',
+          default_workers: 8,
+          workspace: 'inherit',
+          goal_zh: '8 席并行只读深挖安全、性能、并发、API 契约与测试盲区',
+          goal_en: 'Run 8 parallel read-only auditors across security, perf, concurrency, API contracts, and tests',
+          channels: ['security', 'quality']
+        },
+        {
+          id: 'large-refactor',
+          name_zh: '隔离工作树大重构',
+          name_en: 'Isolated Worktree Large Refactor',
+          mode: 'turbo',
+          default_workers: 10,
+          workspace: 'share',
+          goal_zh: '先锁接口契约，再在 share 隔离工作树并行迁移多模块并全量回归',
+          goal_en: 'Freeze interfaces first, migrate modules in parallel share worktrees, verify full regression',
+          channels: ['core', 'modules', 'qa']
+        },
+        {
+          id: 'research-experiment',
+          name_zh: '科研实验与论文冲刺',
+          name_en: 'Research Experiment & Paper Sprint',
+          mode: 'pro',
+          default_workers: 8,
+          workspace: 'inherit',
+          goal_zh: '并行跑文献核验、基线复现、消融脚本、制图与审稿人级挑刺',
+          goal_en: 'Parallelize literature verification, baselines, ablations, figures, and critic review',
+          channels: ['exp', 'paper']
+        },
+        {
+          id: 'media-promo-sprint',
+          name_zh: '开源爆款宣发工坊',
+          name_en: 'OSS Viral Launch Sprint',
+          mode: 'pro',
+          default_workers: 8,
+          workspace: 'inherit',
+          goal_zh: '同步产出 CLI、交互工作台、双语 README、宣发图卡与多平台文案',
+          goal_en: 'Build CLI, interactive workbench, bilingual README, promo cards, and multi-platform copy',
+          channels: ['product', 'promo']
+        }
+      ];
+
+      /* ---------------- Built-in Demo Dataset (Privacy-Safe) ---------------- */
+      const DEMO_SWARMS = [
+        {
+          id: 'demo-turbo-11',
+          title: 'SuperSwarm Observatory v1.0',
+          updated_at: '2m ago',
+          member_count: 10,
+          active_count: 4,
+          waiting_count: 1,
+          stuck_count: 1,
+          done_count: 3,
+          not_started_count: 1,
+          msg_count: 24,
+          cap_score: 9,
+          has_plan: true,
+          is_demo: true
+        },
+        {
+          id: 'demo-audit-8',
+          title: 'API Security & Perf Audit',
+          updated_at: '42m ago',
+          member_count: 8,
+          active_count: 2,
+          waiting_count: 0,
+          stuck_count: 0,
+          done_count: 6,
+          not_started_count: 0,
+          msg_count: 19,
+          cap_score: 11,
+          has_plan: true,
+          is_demo: true
+        }
+      ];
+
+      const DEMO_DETAILS = {
+        'demo-turbo-11': {
+          meta: {
+            id: 'demo-turbo-11',
+            title: 'SuperSwarm Observatory v1.0',
+            backend: 'native-swarm',
+            created_at: '2026-12-24 00:42',
+            updated_at: '2026-12-24 01:08',
+            is_demo: true
+          },
+          states: {
+            moving: 4,
+            waiting: 1,
+            stuck: 1,
+            not_started: 1,
+            done: 3,
+            members: [
+              { name: 'coordinator', role: 'Coordinator', phase: 'orchestrating', state_bucket: 'moving', model: 'gemini-2.5-pro', workspace_mode: 'inherit', channel: 'core', killed: false, last_seq: 24, last_msg_excerpt: 'Merged #19 checkpoint; waiting for @verifier-full pass.' },
+              { name: 'contract-manifest', role: 'Contract Lead', phase: 'done', state_bucket: 'done', model: 'gemini-2.5-flash', workspace_mode: 'inherit', channel: 'core', killed: false, last_seq: 9, last_msg_excerpt: '[done] Frozen plugin.json, mcp_config.json, and ext-apps bundle.' },
+              { name: 'scanner-core', role: 'Scanner Engine', phase: 'working', state_bucket: 'moving', model: 'gemini-2.5-pro', workspace_mode: 'share', channel: 'core', killed: false, last_seq: 16, last_msg_excerpt: 'Implementing 12-cap live audit & secret redaction in swarm_scanner.py.' },
+              { name: 'mcp-server', role: 'MCP Server', phase: 'working', state_bucket: 'moving', model: 'gemini-2.5-pro', workspace_mode: 'share', channel: 'core', killed: false, last_seq: 18, last_msg_excerpt: 'Wiring stdio JSON-RPC 2.0 resources and 6 tools.' },
+              { name: 'ui-observatory', role: 'Observatory UI', phase: 'working', state_bucket: 'moving', model: 'gemini-2.5-pro', workspace_mode: 'share', channel: 'ui', killed: false, last_seq: 21, last_msg_excerpt: 'Building 5 Codex-gray views and native SVG graph.' },
+              { name: 'ui-live-card', role: 'Inline Card UI', phase: 'done', state_bucket: 'done', model: 'gemini-2.5-flash', workspace_mode: 'share', channel: 'ui', killed: false, last_seq: 17, last_msg_excerpt: '[done] Compact inline card verified light & dark.' },
+              { name: 'cli-docs', role: 'CLI & Docs', phase: 'waiting', state_bucket: 'waiting', model: 'claude-sonnet-4-5', workspace_mode: 'inherit', channel: 'docs', killed: false, last_seq: 15, last_msg_excerpt: 'Waiting on #14 checkpoint before updating quickstart.' },
+              { name: 'qa-harness', role: 'QA Harness', phase: 'stuck', state_bucket: 'stuck', model: 'gemini-2.5-flash', workspace_mode: 'inherit', channel: 'qa', killed: false, last_seq: 22, last_msg_excerpt: 'Blocked: stdio handshake timed out twice on fixture scan.' },
+              { name: 'verifier-full', role: 'Verifier', phase: 'queued', state_bucket: 'not_started', model: 'claude-sonnet-4-5', workspace_mode: 'inherit', channel: 'qa', killed: false, last_seq: 11, last_msg_excerpt: 'Scheduled after builders and @qa-harness post [done].' },
+              { name: 'monitor', role: 'Stall Monitor', phase: 'done', state_bucket: 'done', model: 'gemini-2.5-flash', workspace_mode: 'inherit', channel: 'ops', killed: false, last_seq: 23, last_msg_excerpt: 'Nudged @qa-harness after 180s idle interval.' }
+            ]
+          },
+          threads: [
+            { id: 't-contract', title: 'Contract & Assets', channel: 'core', total: 2, done: 2, moving: 0, waiting: 0, stuck: 0 },
+            { id: 't-backend', title: 'Scanner & MCP Server', channel: 'core', total: 3, done: 1, moving: 2, waiting: 0, stuck: 0 },
+            { id: 't-ui', title: 'Observatory & Live Card', channel: 'ui', total: 2, done: 1, moving: 1, waiting: 0, stuck: 0 },
+            { id: 't-qa', title: 'QA Harness & Verification', channel: 'qa', total: 3, done: 1, moving: 0, waiting: 1, stuck: 1 }
+          ],
+          capabilities: [
+            { id: 1, key: 'title', title: 'Swarm Title', active: true, evidence: 'Set: "SuperSwarm Observatory v1.0"', fix_prompt: 'Set a clear swarm title with swarm{action:"title", title:"..."}.' },
+            { id: 2, key: 'plan_json', title: 'Structured plan.json', active: true, evidence: '4 threads tracked in plan.json', fix_prompt: 'Create plan.json summarizing threads, owners, and completion gates.' },
+            { id: 3, key: 'screenshot', title: 'Screenshot Evidence', active: true, evidence: 'Screenshot: tags posted on #17', fix_prompt: 'Capture full-window light & dark screenshots and post Screenshot: <path> | <caption>.' },
+            { id: 4, key: 'swarm_wait', title: 'Event-Driven swarm_wait', active: true, evidence: 'Zero spin-polling detected', fix_prompt: 'Use swarm_wait(since=<last_seq>) instead of polling read_board in a loop.' },
+            { id: 5, key: 'seq_cite', title: '#seq Citations', active: true, evidence: '71% of handoffs cite prior #seq', fix_prompt: 'Reference prior board posts by #seq instead of repeating long context.' },
+            { id: 6, key: 'mention', title: 'Scoped @mention', active: true, evidence: 'Targeted peer handoffs active', fix_prompt: 'Use targeted @member wakeups instead of broadcasting @all.' },
+            { id: 7, key: 'channel', title: '#channel Routing', active: true, evidence: 'Channels: #core, #ui, #qa, #docs', fix_prompt: 'Assign each worker a channel (#core, #ui, #qa) to scope updates.' },
+            { id: 8, key: 'workspace_share', title: 'workspace: "share"', active: true, evidence: '3 concurrent writers isolated', fix_prompt: 'Pass workspace:"share" when adding concurrent writers editing the repo.' },
+            { id: 9, key: 'sharding', title: 'tasks / n Sharding', active: false, evidence: 'No sharded group spawned yet', fix_prompt: 'Use swarm{action:"add", name:"slice", tasks:[...]} to shard homogeneous batches.' },
+            { id: 10, key: 'fork', title: 'Context fork', active: false, evidence: 'All workers started cold', fix_prompt: 'Pass fork:"coordinator" when a helper needs existing investigation history.' },
+            { id: 11, key: 'model_swap', title: 'In-Place Model Hot-Swap', active: false, evidence: 'No model switch recorded yet', fix_prompt: 'Use swarm{action:"model", name:"<worker>", model:"<alt>"} on quota/stall instead of kill+add.' },
+            { id: 12, key: 'monitor', title: '@monitor + Stuck/Waiting', active: true, evidence: 'Active stall monitor nudged #23', fix_prompt: 'Spawn a dedicated @monitor worker with swarm_monitor skill to break stalls.' }
+          ],
+          graph: {
+            nodes: [
+              { id: 'coordinator', label: 'coordinator', state: 'moving', channel: 'core' },
+              { id: 'contract-manifest', label: 'contract', state: 'done', channel: 'core' },
+              { id: 'scanner-core', label: 'scanner', state: 'moving', channel: 'core' },
+              { id: 'mcp-server', label: 'mcp-server', state: 'moving', channel: 'core' },
+              { id: 'ui-observatory', label: 'ui-obs', state: 'moving', channel: 'ui' },
+              { id: 'ui-live-card', label: 'live-card', state: 'done', channel: 'ui' },
+              { id: 'cli-docs', label: 'cli-docs', state: 'waiting', channel: 'docs' },
+              { id: 'qa-harness', label: 'qa-harness', state: 'stuck', channel: 'qa' },
+              { id: 'monitor', label: 'monitor', state: 'done', channel: 'ops' }
+            ],
+            edges: [
+              { from: 'coordinator', to: 'contract-manifest', count: 1, kind: 'coord_to_worker' },
+              { from: 'coordinator', to: 'scanner-core', count: 2, kind: 'coord_to_worker' },
+              { from: 'coordinator', to: 'mcp-server', count: 2, kind: 'coord_to_worker' },
+              { from: 'coordinator', to: 'ui-observatory', count: 1, kind: 'coord_to_worker' },
+              { from: 'contract-manifest', to: 'mcp-server', count: 2, kind: 'peer_to_peer' },
+              { from: 'contract-manifest', to: 'ui-observatory', count: 1, kind: 'peer_to_peer' },
+              { from: 'scanner-core', to: 'mcp-server', count: 3, kind: 'peer_to_peer' },
+              { from: 'mcp-server', to: 'qa-harness', count: 2, kind: 'peer_to_peer' },
+              { from: 'ui-live-card', to: 'coordinator', count: 1, kind: 'worker_to_coord' },
+              { from: 'cli-docs', to: 'coordinator', count: 1, kind: 'worker_to_coord' },
+              { from: 'monitor', to: 'qa-harness', count: 2, kind: 'monitor_nudge' },
+              { from: 'qa-harness', to: 'mcp-server', count: 1, kind: 'verifier_reject' }
+            ],
+            stats: {
+              peer_ratio: 0.42,
+              seq_cite_ratio: 0.71,
+              at_all_ratio: 0.08,
+              verifier_rejections: 1,
+              monitor_nudges: 2
+            }
+          },
+          swimlane: [
+            { seq: 24, time: '01:08', agent: 'coordinator', channel: 'core', kind: 'coord_to_worker', mentions: ['qa-harness', 'verifier-full'], excerpt: 'Tracking #22 timeout on @qa-harness; keep @verifier-full queued until green.', files: ['plugin/server/mcp_server.py'] },
+            { seq: 23, time: '01:07', agent: 'monitor', channel: 'ops', kind: 'monitor_nudge', mentions: ['qa-harness'], excerpt: 'Nudged @qa-harness — idle > 180s after #22. Check fixture env or request model hot-swap.', files: [] },
+            { seq: 22, time: '01:06', agent: 'qa-harness', channel: 'qa', kind: 'verifier_reject', mentions: ['mcp-server'], excerpt: 'Rejecting smoke handshake (#18): stdio ping waited > 5s when SUPERSWARM_BRAIN_ROOT unset.', files: ['tests/test_mcp_app.py', 'plugin/server/mcp_server.py'] },
+            { seq: 21, time: '01:05', agent: 'ui-observatory', channel: 'ui', kind: 'peer_to_peer', mentions: ['mcp-server'], excerpt: 'Aligned UI payload adapters with #8 & #10 contract (Codex-gray light/dark + 5 views).', files: ['plugin/ui/observatory.html'] },
+            { seq: 18, time: '01:03', agent: 'mcp-server', channel: 'core', kind: 'peer_to_peer', mentions: ['qa-harness'], excerpt: 'Implemented 6 tools + 2 ui:// resources; ready for stdio integration tests.', files: ['plugin/server/mcp_server.py'] },
+            { seq: 17, time: '01:02', agent: 'ui-live-card', channel: 'ui', kind: 'worker_to_coord', mentions: ['coordinator'], excerpt: '[done] Compact inline card renders 4-state bar & 6 worker chips cleanly.', files: ['plugin/ui/live-card.html'] },
+            { seq: 16, time: '01:01', agent: 'scanner-core', channel: 'core', kind: 'peer_to_peer', mentions: ['mcp-server'], excerpt: '[checkpoint] list_swarms() and get_swarm_detail() normalized with secret redaction.', files: ['plugin/server/swarm_scanner.py'] },
+            { seq: 15, time: '00:59', agent: 'cli-docs', channel: 'docs', kind: 'worker_to_coord', mentions: ['coordinator'], excerpt: 'Waiting for #14 final path confirmation before updating README.md quickstart.', files: ['superswarm.py', 'README.md'] },
+            { seq: 9, time: '00:54', agent: 'contract-manifest', channel: 'core', kind: 'coord_to_worker', mentions: ['all'], excerpt: '[checkpoint] Frozen URIs, 6 tool names, and window.__McpExtApps global contract.', files: ['plugin/plugin.json', 'plugin/mcp_config.json'] }
+          ],
+          alerts: [
+            {
+              member: 'qa-harness',
+              state_bucket: 'stuck',
+              model: 'gemini-2.5-flash',
+              last_seq: 22,
+              recommended_action: 'hot_swap_model',
+              reason: 'Stdio handshake test timed out twice (#22). Consider hot-swapping to gemini-2.5-pro or waking with explicit env.'
+            },
+            {
+              member: 'cli-docs',
+              state_bucket: 'waiting',
+              model: 'claude-sonnet-4-5',
+              last_seq: 15,
+              recommended_action: 'nudge_worker',
+              reason: 'Waiting on #14 checkpoint confirmation before finalizing quickstart docs.'
+            }
+          ]
+        },
+        'demo-audit-8': {
+          meta: {
+            id: 'demo-audit-8',
+            title: 'API Security & Perf Audit',
+            backend: 'native-swarm',
+            created_at: '2026-12-23 23:55',
+            updated_at: '2026-12-24 00:26',
+            is_demo: true
+          },
+          states: {
+            moving: 2,
+            waiting: 0,
+            stuck: 0,
+            not_started: 0,
+            done: 6,
+            members: [
+              { name: 'coordinator', role: 'Coordinator', phase: 'reviewing', state_bucket: 'moving', model: 'gemini-2.5-pro', workspace_mode: 'inherit', channel: 'security', killed: false, last_seq: 19, last_msg_excerpt: 'Compiling final P0/P1/P2 audit matrix from 6 completed slices.' },
+              { name: 'sec-auth', role: 'Auth Auditor', phase: 'done', state_bucket: 'done', model: 'claude-sonnet-4-5', workspace_mode: 'inherit', channel: 'security', killed: false, last_seq: 12, last_msg_excerpt: '[done] Verified JWT expiry and CSRF boundaries.' },
+              { name: 'sec-input', role: 'Input Auditor', phase: 'done', state_bucket: 'done', model: 'claude-sonnet-4-5', workspace_mode: 'inherit', channel: 'security', killed: false, last_seq: 14, last_msg_excerpt: '[done] No path traversal or raw SQL concatenation found.' },
+              { name: 'perf-hotpath', role: 'Perf Auditor', phase: 'done', state_bucket: 'done', model: 'gemini-2.5-pro', workspace_mode: 'inherit', channel: 'quality', killed: false, last_seq: 15, last_msg_excerpt: '[done] Flagged N+1 query in listSwarms fallback.' },
+              { name: 'synthesizer', role: 'Synthesizer', phase: 'working', state_bucket: 'moving', model: 'gemini-2.5-pro', workspace_mode: 'inherit', channel: 'security', killed: false, last_seq: 18, last_msg_excerpt: 'Deduplicating findings cited across #12-#15.' }
+            ]
+          },
+          threads: [
+            { id: 't-sec', title: 'Security Slices', channel: 'security', total: 4, done: 3, moving: 1, waiting: 0, stuck: 0 },
+            { id: 't-qual', title: 'Perf & Quality Slices', channel: 'quality', total: 4, done: 3, moving: 1, waiting: 0, stuck: 0 }
+          ],
+          capabilities: [
+            { id: 1, key: 'title', title: 'Swarm Title', active: true, evidence: 'Set: "API Security & Perf Audit"', fix_prompt: 'Set a clear swarm title.' },
+            { id: 2, key: 'plan_json', title: 'Structured plan.json', active: true, evidence: '2 threads tracked', fix_prompt: 'Create plan.json.' },
+            { id: 3, key: 'screenshot', title: 'Screenshot Evidence', active: true, evidence: '1 report capture attached', fix_prompt: 'Post Screenshot: lines.' },
+            { id: 4, key: 'swarm_wait', title: 'Event-Driven swarm_wait', active: true, evidence: 'Zero polling', fix_prompt: 'Use swarm_wait.' },
+            { id: 5, key: 'seq_cite', title: '#seq Citations', active: true, evidence: '88% citation ratio', fix_prompt: 'Cite #seq.' },
+            { id: 6, key: 'mention', title: 'Scoped @mention', active: true, evidence: '0 unnecessary @all', fix_prompt: 'Use scoped @mentions.' },
+            { id: 7, key: 'channel', title: '#channel Routing', active: true, evidence: '#security, #quality', fix_prompt: 'Use #channel routing.' },
+            { id: 8, key: 'workspace_share', title: 'workspace: "share"', active: true, evidence: 'Read-only inherit safe', fix_prompt: 'Use share for writers.' },
+            { id: 9, key: 'sharding', title: 'tasks / n Sharding', active: true, evidence: 'Sharded 4 read-only slices', fix_prompt: 'Use tasks/n.' },
+            { id: 10, key: 'fork', title: 'Context fork', active: true, evidence: 'synthesizer forked coordinator', fix_prompt: 'Use fork.' },
+            { id: 11, key: 'model_swap', title: 'In-Place Model Hot-Swap', active: false, evidence: 'Not needed this run', fix_prompt: 'Use hot-swap on quota.' },
+            { id: 12, key: 'monitor', title: '@monitor + Stuck/Waiting', active: true, evidence: 'Healthy completion', fix_prompt: 'Add @monitor.' }
+          ],
+          graph: {
+            nodes: [
+              { id: 'coordinator', label: 'coordinator', state: 'moving', channel: 'security' },
+              { id: 'sec-auth', label: 'sec-auth', state: 'done', channel: 'security' },
+              { id: 'sec-input', label: 'sec-input', state: 'done', channel: 'security' },
+              { id: 'perf-hotpath', label: 'perf', state: 'done', channel: 'quality' },
+              { id: 'synthesizer', label: 'synthesizer', state: 'moving', channel: 'security' }
+            ],
+            edges: [
+              { from: 'coordinator', to: 'sec-auth', count: 1, kind: 'coord_to_worker' },
+              { from: 'coordinator', to: 'sec-input', count: 1, kind: 'coord_to_worker' },
+              { from: 'coordinator', to: 'perf-hotpath', count: 1, kind: 'coord_to_worker' },
+              { from: 'sec-auth', to: 'synthesizer', count: 2, kind: 'peer_to_peer' },
+              { from: 'sec-input', to: 'synthesizer', count: 2, kind: 'peer_to_peer' },
+              { from: 'perf-hotpath', to: 'synthesizer', count: 1, kind: 'peer_to_peer' }
+            ],
+            stats: {
+              peer_ratio: 0.63,
+              seq_cite_ratio: 0.88,
+              at_all_ratio: 0.0,
+              verifier_rejections: 0,
+              monitor_nudges: 0
+            }
+          },
+          swimlane: [
+            { seq: 19, time: '00:26', agent: 'coordinator', channel: 'security', kind: 'coord_to_worker', mentions: ['synthesizer'], excerpt: 'Great progress across #12-#15; finalize P0/P1/P2 summary table.', files: ['docs/audit-report.md'] },
+            { seq: 18, time: '00:24', agent: 'synthesizer', channel: 'security', kind: 'peer_to_peer', mentions: ['sec-auth', 'perf-hotpath'], excerpt: 'Deduplicated 14 findings into 6 actionable items.', files: ['docs/audit-report.md'] }
+          ],
+          alerts: []
+        }
+      };
+
+      /* ---------------- Runtime State ---------------- */
+      const state = {
+        lang: 'en',
+        theme: 'light',
+        view: 'radar',
+        hosted: false,
+        canMessage: false,
+        canUpdateContext: false,
+        app: null,
+        swarms: DEMO_SWARMS.slice(),
+        selectedId: DEMO_SWARMS[0].id,
+        detail: DEMO_DETAILS[DEMO_SWARMS[0].id],
+        nodeFilter: null,
+        kindFilter: 'all',
+        searchQuery: '',
+        presetId: PRESETS[0].id,
+        tier: 'pro',
+        workersCount: 8,
+        workspaceMode: 'share',
+        goalText: '',
+        useGoalPrefix: true,
+        stackGoal: false,
+        composedPrompt: '',
+        toastTimer: null
+      };
+
+      /* ---------------- DOM Helpers ---------------- */
+      const $ = (id) => document.getElementById(id);
+      const t = (key) => (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+
+      function applyDocumentTheme(theme) {
+        const next = theme === 'dark' ? 'dark' : 'light';
+        state.theme = next;
+        document.documentElement.setAttribute('data-theme', next);
+        const btn = $('themeToggle');
+        if (btn) btn.textContent = next === 'dark' ? t('theme_light') : t('theme_dark');
+      }
+
+      async function copyText(text, successMsg) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          showToast(successMsg || t('copied'));
+        } catch (_) {
+          showToast(t('copied'));
+        }
+      }
+
+      /* ---------------- Host / Server Bridge ---------------- */
+      function normalizeDetail(raw) {
+        if (!raw || typeof raw !== 'object') return DEMO_DETAILS['demo-turbo-11'];
+        const meta = raw.meta || { id: raw.id || 'unknown', title: raw.title || 'Swarm', backend: 'native-swarm', is_demo: !!raw.is_demo };
+        const states = raw.states || { moving: 0, waiting: 0, stuck: 0, not_started: 0, done: 0, members: [] };
+        return {
+          meta,
+          states: {
+            moving: Number(states.moving || 0),
+            waiting: Number(states.waiting || 0),
+            stuck: Number(states.stuck || 0),
+            not_started: Number(states.not_started || 0),
+            done: Number(states.done || 0),
+            members: Array.isArray(states.members) ? states.members : []
+          },
+          threads: Array.isArray(raw.threads) ? raw.threads : [],
+          capabilities: Array.isArray(raw.capabilities) ? raw.capabilities : [],
+          graph: raw.graph || { nodes: [], edges: [], stats: {} },
+          swimlane: Array.isArray(raw.swimlane) ? raw.swimlane : [],
+          alerts: Array.isArray(raw.alerts) ? raw.alerts : []
+        };
+      }
+
+      async function callToolSafe(name, args) {
+        if (!state.app || !state.hosted) return null;
+        try {
+          const res = await state.app.callServerTool({ name, arguments: args || {} });
+          if (res && res.structuredContent) return res.structuredContent;
+          if (res && Array.isArray(res.content) && res.content[0] && res.content[0].text) {
+            return JSON.parse(res.content[0].text);
+          }
+          return null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function sendMessageSafe(text, options) {
+        const bg = options && options.target === 'new';
+        if (state.app && state.hosted && state.canMessage) {
+          try {
+            const payload = {
+              role: 'user',
+              content: [{ type: 'text', text }]
+            };
+            if (bg) {
+              payload._meta = { 'com.google.antigravity/message': { target: 'new' } };
+            }
+            await state.app.sendMessage(payload);
+            showToast(bg ? t('sent_bg') : t('sent_convo'));
+            return true;
+          } catch (_) {
+            // Fall through to copy fallback
+          }
+        }
+        await copyText(text, (state.lang === 'zh' ? '无法直发，已复制指令：' : 'Prompt copied (no message cap): ') + text.slice(0, 42));
+        return false;
+      }
+
+      async function updateModelContextSafe(text, label) {
+        if (state.app && state.hosted && state.canUpdateContext) {
+          try {
+            await state.app.updateModelContext({
+              content: [{
+                type: 'text',
+                text,
+                _meta: { 'com.google.antigravity/ui': { label: label || 'SuperSwarm Diagnostics' } }
+              }]
+            });
+            showToast(t('context_attached'));
+            return true;
+          } catch (_) {
+            // Fall through
+          }
+        }
+        await copyText(text, t('copied'));
+        return false;
+      }
+
+      async function openFileInAuxPane(relOrAbsPath) {
+        const path = String(relOrAbsPath || '').trim();
+        if (!path) return;
+        const uri = path.startsWith('file://') ? path : 'file:///' + path.replace(/^\/+/, '');
+        if (state.app && state.hosted && typeof state.app.request === 'function') {
+          try {
+            const res = await state.app.request({
+              method: 'com.google.antigravity/toggle-aux-pane',
+              params: { tabType: 'fileView', uri }
+            });
+            if (!res || !res.isError) {
+              showToast('Opened ' + path);
+              return;
+            }
+          } catch (_) {
+            // -32601 or unsupported host -> graceful fallback
+          }
+        }
+        await copyText(path, t('aux_fallback') + path);
+      }
+
+      async function refreshLive() {
+        if (state.hosted && state.app) {
+          const listRes = await callToolSafe('app_list_swarms', { limit: 50, include_demo: true });
+          const swarms = listRes && Array.isArray(listRes.swarms) ? listRes.swarms : (Array.isArray(listRes) ? listRes : null);
+          if (swarms && swarms.length > 0) {
+            state.swarms = swarms;
+            if (!swarms.some((s) => s.id === state.selectedId)) {
+              state.selectedId = swarms[0].id;
+            }
+          }
+          const detailRes = await callToolSafe('app_get_swarm', { swarm_id: state.selectedId });
+          if (detailRes) {
+            state.detail = normalizeDetail(detailRes);
+          }
+        }
+        renderAll();
+        showToast(t('refreshed'));
+      }
+
+      async function selectSwarm(id) {
+        state.selectedId = id;
+        state.nodeFilter = null;
+        if (state.hosted && state.app) {
+          const detailRes = await callToolSafe('app_get_swarm', { swarm_id: id });
+          if (detailRes) {
+            state.detail = normalizeDetail(detailRes);
+            renderAll();
+            return;
+          }
+        }
+        state.detail = DEMO_DETAILS[id] || DEMO_DETAILS['demo-turbo-11'];
+        renderAll();
+      }
+
+      /* ---------------- Renderers ---------------- */
+      function applyI18n() {
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          el.textContent = t(el.getAttribute('data-i18n'));
+        });
+        const searchEl = $('swimlaneSearch');
+        if (searchEl) searchEl.placeholder = t('search_ph');
+        const goalEl = $('goalInput');
+        if (goalEl) goalEl.placeholder = t('goal_ph');
+        $('langToggle').textContent = state.lang === 'en' ? '中文' : 'EN';
+        $('themeToggle').textContent = state.theme === 'dark' ? t('theme_light') : t('theme_dark');
+        $('modeLabel').textContent = state.hosted ? t('live_mode') : t('demo_mode');
+        $('modeDot').className = state.hosted ? 'mode-dot' : 'mode-dot demo';
+      }
+
+      function stateBadgeHtml(bucket) {
+        const key = bucket === 'moving' || bucket === 'waiting' || bucket === 'stuck' || bucket === 'done' ? bucket : 'not_started';
+        return `<span class="state-pill state-${key}"><span class="state-dot"></span>${esc(t('state_' + key))}</span>`;
+      }
+
+      function renderNavBadges() {
+        const caps = state.detail.capabilities || [];
+        const lit = caps.filter((c) => c.active).length;
+        $('navCapBadge').textContent = `${lit}/${caps.length || 12}`;
+        const alertCount = (state.detail.alerts || []).length;
+        const badge = $('navAlertBadge');
+        badge.textContent = String(alertCount);
+        badge.style.display = alertCount > 0 ? 'inline-flex' : 'none';
+      }
+
+      function renderRadar() {
+        const d = state.detail;
+        const st = d.states;
+        $('radarTitle').textContent = d.meta.title || 'SuperSwarm Observatory';
+        const lit = d.capabilities.filter((c) => c.active).length;
+        $('radarMeta').innerHTML = [
+          `<span class="mono">${esc(d.meta.id || '')}</span>`,
+          `<span>${esc(d.meta.backend || 'native-swarm')}</span>`,
+          `<span>${esc(d.meta.updated_at || '')}</span>`,
+          `<span class="mono">${lit}/12 caps</span>`,
+          d.meta.is_demo ? `<span class="state-pill state-waiting">${esc(t('demo_mode'))}</span>` : `<span class="state-pill state-done">${esc(t('live_mode'))}</span>`
+        ].join('');
+
+        const total = Math.max(1, st.moving + st.waiting + st.stuck + st.not_started + st.done);
+        $('rollupGrid').innerHTML = [
+          { key: 'moving', count: st.moving, color: 'var(--moving)', note: `${st.done} ${t('state_done')}` },
+          { key: 'waiting', count: st.waiting, color: 'var(--waiting)', note: state.lang === 'zh' ? '等待前置检查点' : 'Awaiting handoff' },
+          { key: 'stuck', count: st.stuck, color: 'var(--stuck)', note: state.lang === 'zh' ? '需要急救台处理' : 'Needs first-aid' },
+          { key: 'not_started', count: st.not_started, color: 'var(--not-started)', note: state.lang === 'zh' ? '排队待唤醒' : 'Queued to start' }
+        ].map((item) => `
+          <div class="kpi">
+            <div class="kpi-label"><span class="state-dot" style="background:${item.color}"></span>${esc(t('state_' + item.key))}</div>
+            <div class="kpi-value">${item.count}</div>
+            <div class="kpi-sub">${esc(item.note)}</div>
+          </div>
+        `).join('');
+
+        const segs = [
+          { cls: 'seg-moving', v: st.moving },
+          { cls: 'seg-done', v: st.done },
+          { cls: 'seg-waiting', v: st.waiting },
+          { cls: 'seg-stuck', v: st.stuck },
+          { cls: 'seg-not_started', v: st.not_started }
+        ].filter((s) => s.v > 0);
+        $('segBar').innerHTML = segs.map((s) => `<div class="seg-part ${s.cls}" style="width:${(s.v / total) * 100}%"></div>`).join('');
+
+        $('swarmCountLabel').textContent = String(state.swarms.length);
+        $('swarmList').innerHTML = state.swarms.map((sw) => `
+          <button type="button" class="swarm-item" role="option" data-swarm-id="${esc(sw.id)}" aria-selected="${sw.id === state.selectedId}">
+            <div class="swarm-item-top">
+              <span class="swarm-item-title">${esc(sw.title)}</span>
+              <span class="swarm-item-cap">${sw.cap_score || 0}/12</span>
+            </div>
+            <div class="swarm-item-meta">
+              <span>${sw.active_count || 0} ${esc(t('state_moving'))}</span>
+              <span>${sw.stuck_count || 0} ${esc(t('state_stuck'))}</span>
+              <span>${esc(sw.updated_at || '')}</span>
+            </div>
+          </button>
+        `).join('');
+
+        $('swarmList').querySelectorAll('[data-swarm-id]').forEach((btn) => {
+          btn.addEventListener('click', () => selectSwarm(btn.getAttribute('data-swarm-id')));
+        });
+
+        // Threads
+        const threads = d.threads || [];
+        $('threadCountLabel').textContent = String(threads.length);
+        $('threadList').innerHTML = threads.length ? threads.map((th) => {
+          const tot = Math.max(1, Number(th.total || 1));
+          const done = Number(th.done || 0);
+          const pct = Math.round((done / tot) * 100);
+          const fillColor = th.stuck > 0 ? 'var(--stuck)' : (th.waiting > 0 ? 'var(--waiting)' : (pct === 100 ? 'var(--done)' : 'var(--moving)'));
+          return `
+            <div class="thread-row">
+              <div class="thread-top">
+                <span class="thread-name">${esc(th.title)} <span class="mono" style="color:var(--text-muted);font-weight:400;">#${esc(th.channel || 'core')}</span></span>
+                <span class="thread-pct">${done}/${tot} (${pct}%)</span>
+              </div>
+              <div class="mini-bar"><div class="mini-fill" style="width:${pct}%;background:${fillColor}"></div></div>
+            </div>
+          `;
+        }).join('') : `<div class="empty-state">${state.lang === 'zh' ? '暂无 plan.json 线程' : 'No threads recorded in plan.json'}</div>`;
+
+        // Workers
+        const members = st.members || [];
+        $('workerCountLabel').textContent = String(members.length);
+        $('workerList').innerHTML = members.map((m) => `
+          <div class="worker-row">
+            <div class="worker-identity">
+              <div class="worker-name">@${esc(m.name)}</div>
+              <div class="worker-sub">
+                <span>${esc(m.role || '')}</span>
+                <span class="mono">#${esc(m.channel || 'core')}</span>
+                <span class="mono">${esc(m.workspace_mode || 'inherit')}</span>
+                <span class="mono">${esc(m.model || '')}</span>
+              </div>
+            </div>
+            <div>${stateBadgeHtml(m.state_bucket)}</div>
+            <div class="worker-excerpt"><span class="mono" style="color:var(--text-muted);">#${esc(m.last_seq || 0)}</span> ${esc(m.last_msg_excerpt || '')}</div>
+          </div>
+        `).join('');
+      }
+
+      function renderCaps() {
+        const caps = state.detail.capabilities || [];
+        const lit = caps.filter((c) => c.active).length;
+        const missing = caps.filter((c) => !c.active);
+        $('capsMeta').textContent = state.lang === 'zh'
+          ? `已点亮 ${lit} / ${caps.length} 项原生能力（待启用 ${missing.length} 项）`
+          : `${lit} / ${caps.length} native capabilities lit (${missing.length} missing)`;
+        $('enableAllCapsBtn').disabled = missing.length === 0;
+
+        const notice = $('capsHostNotice');
+        if (state.hosted && !state.canMessage) {
+          notice.textContent = t('global_msg_notice');
+          notice.style.display = 'flex';
+        } else {
+          notice.style.display = 'none';
+        }
+
+        $('capGrid').innerHTML = caps.map((c) => `
+          <div class="cap-card">
+            <div class="cap-top">
+              <div>
+                <div class="cap-num">#${String(c.id).padStart(2, '0')} · ${esc(c.key)}</div>
+                <div class="cap-title">${esc(c.title)}</div>
+              </div>
+              <span class="cap-status ${c.active ? 'lit' : 'unlit'}">${esc(c.active ? t('cap_lit') : t('cap_unlit'))}</span>
+            </div>
+            <p class="cap-evidence">${esc(c.evidence || '')}</p>
+            ${!c.active ? `<div class="cap-foot"><button type="button" class="btn-accent-amber" data-enable-cap="${esc(c.id)}">${esc(t('enable_one'))}</button></div>` : ''}
+          </div>
+        `).join('');
+
+        $('capGrid').querySelectorAll('[data-enable-cap]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.getAttribute('data-enable-cap'));
+            const cap = caps.find((x) => Number(x.id) === id);
+            if (!cap) return;
+            sendMessageSafe(cap.fix_prompt || `Enable capability ${cap.key} for this swarm.`);
+          });
+        });
+      }
+
+      function edgeColor(kind) {
+        if (kind === 'coord_to_worker') return 'var(--moving)';
+        if (kind === 'peer_to_peer') return 'var(--done)';
+        if (kind === 'monitor_nudge') return 'var(--waiting)';
+        if (kind === 'verifier_reject') return 'var(--stuck)';
+        return 'var(--not-started)';
+      }
+
+      function nodeColor(stateKey) {
+        if (stateKey === 'moving') return 'var(--moving)';
+        if (stateKey === 'waiting') return 'var(--waiting)';
+        if (stateKey === 'stuck') return 'var(--stuck)';
+        if (stateKey === 'done') return 'var(--done)';
+        return 'var(--not-started)';
+      }
+
+      function renderGraphAndSwimlane() {
+        const g = state.detail.graph || { nodes: [], edges: [], stats: {} };
+        const st = g.stats || {};
+        $('graphMeta').textContent = state.nodeFilter
+          ? (state.lang === 'zh' ? `当前筛选节点：@${state.nodeFilter}` : `Filtered by node: @${state.nodeFilter}`)
+          : (state.lang === 'zh' ? '点击任意节点筛选下方泳道消息' : 'Click any node to filter the swimlane below');
+        $('clearNodeFilterBtn').style.display = state.nodeFilter ? 'inline-flex' : 'none';
+
+        const pct = (v) => `${Math.round(Number(v || 0) * 100)}%`;
+        $('graphStatsGrid').innerHTML = [
+          { label: t('stat_peer_ratio'), val: pct(st.peer_ratio), sub: state.lang === 'zh' ? '成员间直连协作' : 'Direct peer handoffs' },
+          { label: t('stat_seq_ratio'), val: pct(st.seq_cite_ratio), sub: state.lang === 'zh' ? '引用历史序号' : 'Cite prior #seq' },
+          { label: t('stat_at_all'), val: pct(st.at_all_ratio), sub: state.lang === 'zh' ? '越低越精准' : 'Lower is cleaner' },
+          { label: t('stat_nudges'), val: `${st.verifier_rejections || 0} / ${st.monitor_nudges || 0}`, sub: state.lang === 'zh' ? '验收打回 / 巡检催办' : 'Rejections / Nudges' }
+        ].map((item) => `
+          <div class="kpi">
+            <div class="kpi-label">${esc(item.label)}</div>
+            <div class="kpi-value">${esc(item.val)}</div>
+            <div class="kpi-sub">${esc(item.sub)}</div>
+          </div>
+        `).join('');
+
+        $('graphLegend').innerHTML = [
+          ['coord_to_worker', t('kind_coord')],
+          ['peer_to_peer', t('kind_peer')],
+          ['monitor_nudge', t('kind_monitor')],
+          ['verifier_reject', t('kind_reject')]
+        ].map(([k, lbl]) => `<span class="legend-item"><span class="legend-swatch" style="background:${edgeColor(k)}"></span>${esc(lbl)}</span>`).join('');
+
+        // Native SVG Directed Graph
+        const nodes = g.nodes || [];
+        const edges = g.edges || [];
+        const W = 820, H = 320, cx = W / 2, cy = H / 2;
+        const pos = {};
+        if (nodes.length > 0) {
+          const coordIdx = nodes.findIndex((n) => n.id === 'coordinator');
+          const ordered = nodes.slice();
+          if (coordIdx >= 0) {
+            const [c] = ordered.splice(coordIdx, 1);
+            pos[c.id] = { x: cx, y: cy };
+            ordered.forEach((n, i) => {
+              const angle = (Math.PI * 2 * i) / Math.max(1, ordered.length) - Math.PI / 2;
+              pos[n.id] = { x: cx + Math.cos(angle) * 285, y: cy + Math.sin(angle) * 116 };
+            });
+          } else {
+            ordered.forEach((n, i) => {
+              const angle = (Math.PI * 2 * i) / Math.max(1, ordered.length) - Math.PI / 2;
+              pos[n.id] = { x: cx + Math.cos(angle) * 285, y: cy + Math.sin(angle) * 116 };
+            });
+          }
+        }
+
+        const defs = `
+          <defs>
+            ${['coord_to_worker', 'peer_to_peer', 'worker_to_coord', 'monitor_nudge', 'verifier_reject'].map((k) => `
+              <marker id="arr-${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="${edgeColor(k)}" />
+              </marker>
+            `).join('')}
+          </defs>
+        `;
+
+        const edgeSvg = edges.map((e) => {
+          const p1 = pos[e.from];
+          const p2 = pos[e.to];
+          if (!p1 || !p2) return '';
+          const dim = state.nodeFilter && e.from !== state.nodeFilter && e.to !== state.nodeFilter;
+          const dx = p2.x - p1.x;
+          const dy = p2.y - p1.y;
+          const dist = Math.max(1, Math.hypot(dx, dy));
+          const ux = dx / dist, uy = dy / dist;
+          const sx = p1.x + ux * 24, sy = p1.y + uy * 24;
+          const ex = p2.x - ux * 26, ey = p2.y - uy * 26;
+          const mx = (sx + ex) / 2 - uy * 18;
+          const my = (sy + ey) / 2 + ux * 18;
+          const sw = Math.min(3.4, 1.3 + Number(e.count || 1) * 0.5);
+          return `<path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${edgeColor(e.kind)}" stroke-width="${sw}" stroke-opacity="${dim ? 0.16 : 0.78}" marker-end="url(#arr-${e.kind})" />`;
+        }).join('');
+
+        const nodeSvg = nodes.map((n) => {
+          const p = pos[n.id];
+          if (!p) return '';
+          const active = state.nodeFilter === n.id;
+          const dim = state.nodeFilter && !active;
+          const fill = state.theme === 'dark' ? '#181B1F' : '#FFFFFF';
+          const textFill = state.theme === 'dark' ? '#F3F4F6' : '#202123';
+          return `
+            <g class="graph-node" tabindex="0" role="button" aria-label="Filter @${esc(n.id)}" data-node-id="${esc(n.id)}" opacity="${dim ? 0.42 : 1}">
+              <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${active ? 22 : 18}" fill="${fill}" stroke="${nodeColor(n.state)}" stroke-width="${active ? 3.5 : 2.5}" />
+              <text x="${p.x.toFixed(1)}" y="${(p.y + 34).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="600" fill="${textFill}">${esc(n.label || n.id)}</text>
+            </g>
+          `;
+        }).join('');
+
+        const svgEl = $('graphSvg');
+        svgEl.innerHTML = defs + edgeSvg + nodeSvg;
+        svgEl.querySelectorAll('[data-node-id]').forEach((el) => {
+          const toggle = () => {
+            const id = el.getAttribute('data-node-id');
+            state.nodeFilter = state.nodeFilter === id ? null : id;
+            renderGraphAndSwimlane();
+          };
+          el.addEventListener('click', toggle);
+          el.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              toggle();
+            }
+          });
+        });
+
+        // Swimlane filter
+        const q = state.searchQuery.trim().toLowerCase();
+        const msgs = (state.detail.swimlane || []).filter((m) => {
+          if (state.kindFilter !== 'all' && m.kind !== state.kindFilter) return false;
+          if (state.nodeFilter) {
+            const inMentions = Array.isArray(m.mentions) && m.mentions.includes(state.nodeFilter);
+            if (m.agent !== state.nodeFilter && !inMentions) return false;
+          }
+          if (q) {
+            const hay = `#${m.seq} ${m.agent} #${m.channel || ''} ${m.kind} ${m.excerpt || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        $('swimlaneCount').textContent = String(msgs.length);
+        $('swimlaneList').innerHTML = msgs.length ? msgs.map((m) => {
+          const refList = Array.isArray(m.file_refs) ? m.file_refs : (Array.isArray(m.files) ? m.files : []);
+          const filesHtml = refList.length
+            ? `<div class="file-refs">${refList.map((f) => `<button type="button" class="file-link" data-file-path="${esc(f)}">${esc(f)}</button>`).join('')}</div>`
+            : '';
+          return `
+            <div class="seq-row">
+              <div class="seq-num">#${esc(m.seq)}</div>
+              <div class="seq-body">
+                <div class="seq-head">
+                  <span class="seq-agent">@${esc(m.agent)}</span>
+                  <span class="seq-meta mono">#${esc(m.channel || 'core')} · ${esc(m.time || '')}</span>
+                  <span class="state-pill" style="background:${edgeColor(m.kind)}20;color:${edgeColor(m.kind)}">${esc(m.kind)}</span>
+                </div>
+                <div class="seq-text">${esc(m.excerpt)}</div>
+                ${filesHtml}
+              </div>
+            </div>
+          `;
+        }).join('') : `<div class="empty-state">${esc(t('no_messages'))}</div>`;
+
+        $('swimlaneList').querySelectorAll('[data-file-path]').forEach((btn) => {
+          btn.addEventListener('click', () => openFileInAuxPane(btn.getAttribute('data-file-path')));
+        });
+      }
+
+      function buildLocalPrompt() {
+        const preset = PRESETS.find((p) => p.id === state.presetId) || PRESETS[0];
+        const count = Math.max(1, parseInt(state.workersCount, 10) || preset.default_workers || 8);
+        const tierToken = state.tier === 'plus' ? '+' : (state.tier === 'pro' ? '++' : (state.tier === 'ultra' ? '+++' : `uncapped/${count}`));
+        const goalLine = state.goalText.trim() || (state.lang === 'zh' ? preset.goal_zh : preset.goal_en);
+        const lines = [];
+        lines.push(`${state.useGoalPrefix ? '/goal ' : ''}/swarm ${tierToken} preset=${preset.id} workers=${count} workspace=${state.workspaceMode}`);
+        lines.push(`Goal: ${goalLine}`);
+        lines.push(`Channels: ${preset.channels.map((c) => '#' + c).join(' ')}`);
+        lines.push(`Protocol: post [checkpoint] first, cite prior #seq, use swarm_wait (zero polling), keep @monitor active for Stuck/Waiting alerts.`);
+        if (state.stackGoal) {
+          lines.push(`Gate: require independent verifier [done] + full unit tests + visual/ui-kb audit before concluding.`);
+        }
+        return lines.join('\n');
+      }
+
+      async function updateLauncherPrompt() {
+        const count = Math.max(1, parseInt(state.workersCount, 10) || 1);
+        const warnEl = $('uncappedWarning');
+        if (count > 32) {
+          warnEl.textContent = t('uncapped_warn').replace('{n}', String(count));
+          warnEl.style.display = 'block';
+        } else {
+          warnEl.style.display = 'none';
+        }
+
+        // Local immediate preview
+        state.composedPrompt = buildLocalPrompt();
+        $('composedPrompt').value = state.composedPrompt;
+
+        // Upgrade via server app_compose_command when hosted
+        if (state.hosted && state.app) {
+          const res = await callToolSafe('app_compose_command', {
+            preset: state.presetId,
+            mode: state.tier,
+            workers: count,
+            goal: state.goalText.trim(),
+            workspace: state.workspaceMode,
+            stack_goal: state.stackGoal
+          });
+          if (res && typeof res.prompt === 'string' && res.prompt.trim()) {
+            state.composedPrompt = res.prompt;
+            $('composedPrompt').value = res.prompt;
+          }
+        }
+      }
+
+      function renderLauncher() {
+        $('presetGrid').innerHTML = PRESETS.map((p) => `
+          <button type="button" class="preset-card" data-preset-id="${esc(p.id)}" aria-pressed="${p.id === state.presetId}">
+            <div class="preset-title">
+              <span>${esc(state.lang === 'zh' ? p.name_zh : p.name_en)}</span>
+              <span class="mono" style="font-size:11px;color:var(--text-muted);">${p.default_workers}w</span>
+            </div>
+            <div class="preset-desc">${esc(state.lang === 'zh' ? p.goal_zh : p.goal_en)}</div>
+          </button>
+        `).join('');
+
+        $('presetGrid').querySelectorAll('[data-preset-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-preset-id');
+            const p = PRESETS.find((x) => x.id === id);
+            if (!p) return;
+            state.presetId = p.id;
+            if (state.tier !== 'uncapped') {
+              state.workersCount = p.default_workers;
+              $('workerCountInput').value = String(p.default_workers);
+            }
+            state.workspaceMode = p.workspace;
+            $('workspaceSelect').value = p.workspace;
+            renderLauncher();
+          });
+        });
+
+        $('tierStrip').querySelectorAll('[data-tier]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.getAttribute('data-tier') === state.tier));
+        });
+
+        updateLauncherPrompt();
+      }
+
+      function renderFirstAid() {
+        const alerts = state.detail.alerts || [];
+        $('aidMeta').textContent = state.lang === 'zh'
+          ? `当前活跃告警：${alerts.length} 条`
+          : `${alerts.length} active alert(s)`;
+
+        const notice = $('aidHostNotice');
+        if (state.hosted && !state.canMessage && !state.canUpdateContext) {
+          notice.textContent = t('global_msg_notice');
+          notice.style.display = 'flex';
+        } else {
+          notice.style.display = 'none';
+        }
+
+        $('attachAllContextBtn').disabled = alerts.length === 0;
+
+        if (alerts.length === 0) {
+          $('alertList').innerHTML = `<div class="empty-state">${esc(t('no_alerts'))}</div>`;
+          return;
+        }
+
+        $('alertList').innerHTML = alerts.map((a, idx) => `
+          <div class="alert-card">
+            <div class="alert-head">
+              <div class="alert-title">
+                <span>@${esc(a.member)}</span>
+                ${stateBadgeHtml(a.state_bucket)}
+              </div>
+              <span class="mono" style="font-size:12px;color:var(--text-muted);">#${esc(a.last_seq || 0)} · ${esc(a.model || '')}</span>
+            </div>
+            <p class="alert-desc">${esc(a.reason || '')}</p>
+            <div class="alert-actions">
+              <select class="select-input model-select" id="swapModel-${idx}" aria-label="Target model for ${esc(a.member)}">
+                <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                <option value="claude-sonnet-4-5">claude-sonnet-4-5</option>
+                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+              </select>
+              <button type="button" class="btn-accent-red" data-aid-action="hot_swap_model" data-idx="${idx}">${esc(t('hot_swap'))}</button>
+              <button type="button" class="btn-accent-amber" data-aid-action="nudge_worker" data-idx="${idx}">${esc(t('wake_worker'))}</button>
+              <button type="button" class="btn-soft" data-aid-action="resume_monitor" data-idx="${idx}">${esc(t('resume_monitor'))}</button>
+              <button type="button" class="btn-accent-blue" data-aid-action="context" data-idx="${idx}">${esc(t('attach_context'))}</button>
+            </div>
+          </div>
+        `).join('');
+
+        $('alertList').querySelectorAll('[data-aid-action]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const action = btn.getAttribute('data-aid-action');
+            const idx = Number(btn.getAttribute('data-idx'));
+            const alert = alerts[idx];
+            if (!alert) return;
+            const modelEl = document.getElementById(`swapModel-${idx}`);
+            const model = modelEl ? modelEl.value : 'gemini-2.5-pro';
+
+            let prompt = '';
+            let contextBlock = `SuperSwarm Alert: @${alert.member} is ${alert.state_bucket} (last #${alert.last_seq}, model ${alert.model}). Reason: ${alert.reason}`;
+
+            if (state.hosted && state.app) {
+              const res = await callToolSafe('app_first_aid_action', {
+                swarm_id: state.selectedId,
+                action: action === 'context' ? 'nudge_worker' : action,
+                member: alert.member,
+                model
+              });
+              if (res) {
+                if (res.prompt) prompt = res.prompt;
+                if (res.model_context) contextBlock = res.model_context;
+              }
+            }
+
+            if (action === 'context') {
+              await updateModelContextSafe(contextBlock, `First-Aid: @${alert.member}`);
+              return;
+            }
+
+            if (!prompt) {
+              if (action === 'hot_swap_model') {
+                prompt = `In-place hot-swap @${alert.member} to model "${model}" via swarm{action:"model", name:"${alert.member}", model:"${model}"} (preserving conversation; do not kill+add). Last seq #${alert.last_seq}.`;
+              } else if (action === 'resume_monitor') {
+                prompt = `Resume @monitor and audit stall conditions for @${alert.member} (state: ${alert.state_bucket}, last #${alert.last_seq}).`;
+              } else {
+                prompt = `@${alert.member} please report current status on your slice (last #${alert.last_seq}: ${alert.reason}) or call out any blocker clearly.`;
+              }
+            }
+            await sendMessageSafe(prompt);
+          });
+        });
+      }
+
+      function renderAll() {
+        applyI18n();
+        renderNavBadges();
+        renderRadar();
+        renderCaps();
+        renderGraphAndSwimlane();
+        renderLauncher();
+        renderFirstAid();
+      }
+
+      /* ---------------- Navigation & Events ---------------- */
+      function switchView(view) {
+        state.view = view;
+        document.querySelectorAll('.view-panel').forEach((p) => p.classList.remove('active'));
+        const panel = $(`view-${view}`);
+        if (panel) panel.classList.add('active');
+        document.querySelectorAll('#navList [data-view]').forEach((btn) => {
+          if (btn.getAttribute('data-view') === view) {
+            btn.setAttribute('aria-current', 'page');
+          } else {
+            btn.removeAttribute('aria-current');
+          }
+        });
+      }
+
+      document.querySelectorAll('#navList [data-view]').forEach((btn) => {
+        btn.addEventListener('click', () => switchView(btn.getAttribute('data-view')));
+      });
+
+      $('goLauncherBtn').addEventListener('click', () => switchView('launcher'));
+      $('langToggle').addEventListener('click', () => {
+        state.lang = state.lang === 'en' ? 'zh' : 'en';
+        renderAll();
+      });
+      $('themeToggle').addEventListener('click', () => {
+        applyDocumentTheme(state.theme === 'dark' ? 'light' : 'dark');
+        renderGraphAndSwimlane();
+      });
+      $('refreshBtn').addEventListener('click', () => refreshLive());
+
+      $('enableAllCapsBtn').addEventListener('click', () => {
+        const missing = (state.detail.capabilities || []).filter((c) => !c.active);
+        if (!missing.length) return;
+        const prompt = missing.map((c) => `- #${c.id} ${c.title}: ${c.fix_prompt || c.key}`).join('\n');
+        sendMessageSafe(`Please enable the missing SuperSwarm capabilities:\n${prompt}`);
+      });
+
+      $('clearNodeFilterBtn').addEventListener('click', () => {
+        state.nodeFilter = null;
+        renderGraphAndSwimlane();
+      });
+
+      $('swimlaneSearch').addEventListener('input', (ev) => {
+        state.searchQuery = ev.target.value || '';
+        renderGraphAndSwimlane();
+      });
+
+      $('kindFilterStrip').querySelectorAll('[data-kind]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.kindFilter = btn.getAttribute('data-kind');
+          $('kindFilterStrip').querySelectorAll('[data-kind]').forEach((b) => {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          renderGraphAndSwimlane();
+        });
+      });
+
+      $('tierStrip').querySelectorAll('[data-tier]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.tier = btn.getAttribute('data-tier');
+          if (state.tier === 'plus') state.workersCount = 4;
+          else if (state.tier === 'pro') state.workersCount = 8;
+          else if (state.tier === 'ultra') state.workersCount = 14;
+          else if (state.tier === 'uncapped' && state.workersCount < 16) state.workersCount = 24;
+          $('workerCountInput').value = String(state.workersCount);
+          renderLauncher();
+        });
+      });
+
+      $('workerCountInput').addEventListener('input', (ev) => {
+        const val = parseInt(ev.target.value, 10);
+        if (!Number.isNaN(val) && val >= 1) {
+          state.workersCount = val;
+          updateLauncherPrompt();
+        }
+      });
+
+      $('workspaceSelect').addEventListener('change', (ev) => {
+        state.workspaceMode = ev.target.value;
+        updateLauncherPrompt();
+      });
+
+      $('goalInput').addEventListener('input', (ev) => {
+        state.goalText = ev.target.value;
+        updateLauncherPrompt();
+      });
+
+      $('goalCheckbox').addEventListener('change', (ev) => {
+        state.useGoalPrefix = !!ev.target.checked;
+        updateLauncherPrompt();
+      });
+
+      $('stackGoalCheckbox').addEventListener('change', (ev) => {
+        state.stackGoal = !!ev.target.checked;
+        updateLauncherPrompt();
+      });
+
+      $('launchConvoBtn').addEventListener('click', () => sendMessageSafe(state.composedPrompt));
+      $('launchBgBtn').addEventListener('click', () => sendMessageSafe(state.composedPrompt, { target: 'new' }));
+      $('copyPromptBtn').addEventListener('click', () => copyText(state.composedPrompt, t('copied')));
+
+      $('attachAllContextBtn').addEventListener('click', () => {
+        const alerts = state.detail.alerts || [];
+        if (!alerts.length) return;
+        const lines = alerts.map((a) => `- @${a.member} [${a.state_bucket}] last #${a.last_seq}: ${a.reason}`);
+        updateModelContextSafe(`SuperSwarm "${state.detail.meta.title}" Active Alerts:\n${lines.join('\n')}`, 'SuperSwarm Alerts');
+      });
+
+      /* ---------------- Dual-Mode Boot ---------------- */
+      function applyHostContext(ctx) {
+        if (!ctx) return;
+        if (ctx.theme) applyDocumentTheme(ctx.theme);
+        if (ctx.styles && ctx.styles.variables && window.__McpExtApps && typeof window.__McpExtApps.applyHostStyleVariables === 'function') {
+          try {
+            window.__McpExtApps.applyHostStyleVariables(ctx.styles.variables);
+          } catch (_) {
+            // Ignore style token application errors
+          }
+        }
+      }
+
+      async function boot() {
+        const inFrame = window.parent && window.parent !== window;
+        if (inFrame && window.__McpExtApps && typeof window.__McpExtApps.App === 'function') {
+          try {
+            const app = new window.__McpExtApps.App({ name: 'SuperSwarm Observatory', version: '1.0.0' }, {});
+            app.ontoolresult = (result) => {
+              if (result && result.structuredContent) {
+                const sc = result.structuredContent;
+                if (Array.isArray(sc.swarms) && sc.swarms.length) state.swarms = sc.swarms;
+                if (sc.detail) state.detail = normalizeDetail(sc.detail);
+                else if (sc.meta && sc.states) state.detail = normalizeDetail(sc);
+                if (state.detail && state.detail.meta && state.detail.meta.id) state.selectedId = state.detail.meta.id;
+                renderAll();
+              }
+            };
+            app.onhostcontextchanged = (ctx) => {
+              applyHostContext(ctx);
+              renderGraphAndSwimlane();
+            };
+            await app.connect();
+            state.app = app;
+            state.hosted = true;
+            const caps = (typeof app.getHostCapabilities === 'function' && app.getHostCapabilities()) || {};
+            state.canMessage = !!caps.message;
+            state.canUpdateContext = !!caps.updateModelContext;
+            if (typeof app.getHostContext === 'function') applyHostContext(app.getHostContext());
+            await refreshLive();
+            return;
+          } catch (_) {
+            state.hosted = false;
+          }
+        }
+        // Standalone demo boot
+        renderAll();
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

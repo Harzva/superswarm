@@ -676,14 +676,23 @@
           </div>
         </div>
         <div class="recipe-grid">
-          <div class="recipe-card"><h3>1. 安装 /superswarm（含 /swarmpro 兼容别名）</h3><pre id="rec-1">git clone https://github.com/Harzva/superswarm
+          <div class="recipe-card"><h3>1. 安装 /superswarm + 原生 MCP App 插件</h3><pre id="rec-1">git clone https://github.com/Harzva/superswarm
 cd superswarm
-python3 superswarm.py install --target both</pre><button class="copy-mini" type="button" data-copy-target="rec-1" style="align-self:flex-start">复制</button></div>
-          <div class="recipe-card"><h3>2. 环境体检（只读计数）</h3><pre id="rec-2">python3 superswarm.py doctor</pre><button class="copy-mini" type="button" data-copy-target="rec-2" style="align-self:flex-start">复制</button></div>
+python3 superswarm.py install --target both --with-mcp-app</pre><button class="copy-mini" type="button" data-copy-target="rec-1" style="align-self:flex-start">复制</button></div>
+          <div class="recipe-card"><h3>2. 环境体检（含 plugin:superswarm 校验）</h3><pre id="rec-2">python3 superswarm.py doctor</pre><button class="copy-mini" type="button" data-copy-target="rec-2" style="align-self:flex-start">复制</button></div>
           <div class="recipe-card"><h3>3. 生成 +++ / 50 并发指令</h3><pre id="rec-3">python3 superswarm.py compose --mode +++ --workers 24 --stack-goal
 python3 superswarm.py compose --mode uncapped --workers 50 --preset deep-code-audit</pre><button class="copy-mini" type="button" data-copy-target="rec-3" style="align-self:flex-start">复制</button></div>
           <div class="recipe-card"><h3>4. 校验 plan.json &amp; 导出脱敏回放</h3><pre id="rec-4">python3 superswarm.py plan-check examples/sample-swarm-turbo-11/plan.json
 python3 superswarm.py inspect --dir examples/sample-swarm-channels-14 --export-sanitized replay.json</pre><button class="copy-mini" type="button" data-copy-target="rec-4" style="align-self:flex-start">复制</button></div>
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <h3>Native Antigravity MCP App Plugin · 3 Entrypoints</h3>
+          <p class="muted" style="margin:0">通过 <code>--with-mcp-app</code> 安装至 <code>~/.gemini/config/plugins/superswarm/</code>（自动附带独立运行所需的 <code>SKILL.md</code> 与 <code>presets.json</code>），提供 3 个原生入口：</p>
+          <div class="kv-list">
+            <div><strong>Inline Card</strong> (<code>superswarm_live_card</code> → <code>ui://superswarm/live-card.html</code>)：对话内紧凑 4 态进度卡、12/12 能力徽章与快捷动作。</div>
+            <div><strong>aux_pane</strong> (<code>open_superswarm_observatory</code> → <code>ui://superswarm/observatory.html</code>)：右侧栏停靠的完整 5 视图观测台（雷达、能力审计、图谱泳道、指令启动器、急救）。</div>
+            <div><strong>global</strong> (<code>open_superswarm_observatory</code>)：全局入口打开同一观测台，同步宿主明暗主题并支持中英切换。</div>
+          </div>
         </div>
       </section>
     </main>

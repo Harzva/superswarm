@@ -27,6 +27,7 @@ REPO_ROOT = Path(__file__).resolve().parent
 SKILL_SUPERSWARM = REPO_ROOT / ".agents" / "skills" / "superswarm" / "SKILL.md"
 SKILL_SWARMPRO = REPO_ROOT / ".agents" / "skills" / "swarmpro" / "SKILL.md"
 PRESETS_PATH = REPO_ROOT / "presets" / "presets.json"
+PLUGIN_SRC_DIR = REPO_ROOT / "plugin"
 DEFAULT_DEMO_DIR = REPO_ROOT / "examples" / "sample-swarm-turbo-11"
 
 RE_ABS_PATH = re.compile(r"(/Users/[^\s\"'`,;)]+|/home/[^\s\"'`,;)]+|/Volumes/[^\s\"'`,;)]+|[A-Za-z]:\\[^\s\"'`,;)]+)")
@@ -96,9 +97,22 @@ def _install_single(src: Path, dst: Path, dry_run: bool) -> Dict[str, str]:
     return {"target": str(dst), "status": "installed" if not dry_run else "would-install", "backup": ""}
 
 
+def _should_skip_plugin_file(rel: Path) -> bool:
+    parts = set(rel.parts)
+    if "__pycache__" in parts:
+        return True
+    name = rel.name
+    if name == ".DS_Store" or name.endswith((".pyc", ".pyo")) or ".bak." in name:
+        return True
+    return False
+
+
 def cmd_install(args: argparse.Namespace) -> int:
     if not SKILL_SUPERSWARM.exists():
         print(f"ERROR: Skill source missing: {SKILL_SUPERSWARM}", file=sys.stderr)
+        return 1
+    if args.with_mcp_app and not PLUGIN_SRC_DIR.exists():
+        print(f"ERROR: Plugin source missing: {PLUGIN_SRC_DIR}", file=sys.stderr)
         return 1
     home = Path(args.home).expanduser() if args.home else Path.home()
     roots: List[Path] = []
@@ -113,8 +127,21 @@ def cmd_install(args: argparse.Namespace) -> int:
         if not args.no_alias and SKILL_SWARMPRO.exists():
             results.append(_install_single(SKILL_SWARMPRO, r / "swarmpro" / "SKILL.md", args.dry_run))
 
+    if args.with_mcp_app:
+        plugin_dst = home / ".gemini" / "config" / "plugins" / "superswarm"
+        for src in sorted(PLUGIN_SRC_DIR.rglob("*")):
+            if not src.is_file():
+                continue
+            rel = src.relative_to(PLUGIN_SRC_DIR)
+            if _should_skip_plugin_file(rel):
+                continue
+            results.append(_install_single(src, plugin_dst / rel, args.dry_run))
+        results.append(_install_single(SKILL_SUPERSWARM, plugin_dst / "skills" / "superswarm" / "SKILL.md", args.dry_run))
+        if PRESETS_PATH.exists():
+            results.append(_install_single(PRESETS_PATH, plugin_dst / "presets" / "presets.json", args.dry_run))
+
     if args.json:
-        print(json.dumps({"ok": True, "dry_run": args.dry_run, "results": results}, indent=2))
+        print(json.dumps({"ok": True, "dry_run": args.dry_run, "with_mcp_app": bool(args.with_mcp_app), "results": results}, indent=2))
     else:
         for r in results:
             bkp = f" (backup: {r['backup']})" if r["backup"] else ""
@@ -156,6 +183,28 @@ def cmd_doctor(args: argparse.Namespace) -> int:
             "detail": ", ".join(found) if found else "not installed yet",
             "fix": "" if found else "Run: python3 superswarm.py install --target both",
         })
+
+    plugin_dir = home / ".gemini" / "config" / "plugins" / "superswarm"
+    plugin_req = ("plugin.json", "mcp_config.json", "server/mcp_server.py")
+    missing_plugin = [rel for rel in plugin_req if not (plugin_dir / rel).exists()]
+    if not missing_plugin:
+        plugin_status = "pass"
+        plugin_detail = f"{plugin_dir} ({', '.join(plugin_req)})"
+        plugin_fix = ""
+    elif not plugin_dir.exists():
+        plugin_status = "warn"
+        plugin_detail = "not installed yet"
+        plugin_fix = "Run: python3 superswarm.py install --target both --with-mcp-app"
+    else:
+        plugin_status = "warn"
+        plugin_detail = f"{plugin_dir} missing: {', '.join(missing_plugin)}"
+        plugin_fix = "Run: python3 superswarm.py install --target both --with-mcp-app"
+    checks.append({
+        "name": "plugin:superswarm",
+        "status": plugin_status,
+        "detail": plugin_detail,
+        "fix": plugin_fix,
+    })
 
     brain_dir = home / ".gemini" / "antigravity" / "brain"
     swarm_count = len(glob.glob(str(brain_dir / "*" / ".system_generated" / "swarm" / "swarm.json"))) if brain_dir.exists() else 0
@@ -620,6 +669,7 @@ def build_parser() -> argparse.ArgumentParser:
     pi.add_argument("--target", choices=("antigravity", "agents", "both"), default="both")
     pi.add_argument("--home", help="Override home directory")
     pi.add_argument("--no-alias", action="store_true", help="Skip installing /swarmpro compatibility alias")
+    pi.add_argument("--with-mcp-app", action="store_true", help="Also install Native Antigravity MCP App plugin into ~/.gemini/config/plugins/superswarm/")
     pi.add_argument("--dry-run", action="store_true")
     pi.add_argument("--json", action="store_true")
     pi.set_defaults(func=cmd_install)

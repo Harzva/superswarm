@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="SuperSwarm Observatory logo">
+  <title>SuperSwarm Observatory</title>
+  <!-- Slate geometric badge -->
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="#181B1F" />
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="none" stroke="#334155" stroke-width="2" />
+
+  <!-- Subtle outer orbital ring -->
+  <circle cx="64" cy="64" r="39" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="6 6" />
+
+  <!-- Directed collaboration spokes -->
+  <g stroke="#64748B" stroke-width="3" stroke-linecap="round">
+    <line x1="64" y1="64" x2="64" y2="25" />
+    <line x1="64" y1="64" x2="97.8" y2="44.5" />
+    <line x1="64" y1="64" x2="97.8" y2="83.5" />
+    <line x1="64" y1="64" x2="64" y2="103" />
+    <line x1="64" y1="64" x2="30.2" y2="83.5" />
+    <line x1="64" y1="64" x2="30.2" y2="44.5" />
+  </g>
+
+  <!-- Hexagonal perimeter edges -->
+  <polygon
+    points="64,25 97.8,44.5 97.8,83.5 64,103 30.2,83.5 30.2,44.5"
+    fill="none"
+    stroke="#334155"
+    stroke-width="2"
+    stroke-linejoin="round"
+  />
+
+  <!-- Outer swarm nodes: slate / blue / amber / coral -->
+  <circle cx="64" cy="25" r="8.5" fill="#2563EB" />
+  <circle cx="97.8" cy="44.5" r="8" fill="#3B82F6" />
+  <circle cx="97.8" cy="83.5" r="8" fill="#D97706" />
+  <circle cx="64" cy="103" r="8.5" fill="#64748B" />
+  <circle cx="30.2" cy="83.5" r="8" fill="#F97316" />
+  <circle cx="30.2" cy="44.5" r="8" fill="#0284C7" />
+
+  <!-- Coral alert accent arc on top-right perimeter -->
+  <path d="M 88 29 A 41 41 0 0 1 103 55" fill="none" stroke="#EF4444" stroke-width="3.5" stroke-linecap="round" />
+
+  <!-- Central coordinator hub -->
+  <circle cx="64" cy="64" r="15" fill="#2563EB" />
+  <circle cx="64" cy="64" r="10.5" fill="none" stroke="#FFFFFF" stroke-width="2.5" />
+  <circle cx="64" cy="64" r="4" fill="#FFFFFF" />
+</svg>

@@ -1,0 +1,1154 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SuperSwarm Live Card</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23181B1F'/%3E%3Ccircle cx='11' cy='11' r='3.5' fill='%232563EB'/%3E%3Ccircle cx='21' cy='11' r='3.5' fill='%23D97706'/%3E%3Ccircle cx='11' cy='21' r='3.5' fill='%23DC2626'/%3E%3Ccircle cx='21' cy='21' r='3.5' fill='%230284C7'/%3E%3C/svg%3E">
+<!-- __EXT_APPS_BUNDLE__ -->
+<style>
+  :root {
+    --bg: var(--color-background-primary, #FFFFFF);
+    --surface: var(--color-background-secondary, #F9F9F9);
+    --hover: var(--color-background-tertiary, #F3F3F3);
+    --selected: #EEEFEF;
+    --heading: var(--color-text-primary, #202123);
+    --text: var(--color-text-secondary, #4E5052);
+    --muted: var(--color-text-tertiary, #646669);
+    --cta-bg: #191C1D;
+    --cta-hover: #343839;
+    --cta-fg: #FFFFFF;
+    --focus: var(--color-ring-primary, #2563EB);
+    --divider: rgba(32, 33, 35, 0.08);
+    --track: #F3F3F3;
+
+    /* Semantic accents — strictly zero green/olive/army green */
+    --c-moving: #2563EB;
+    --c-moving-soft: #EFF6FF;
+    --c-moving-ink: #1D4ED8;
+    --c-waiting: #D97706;
+    --c-waiting-soft: #FFFBEB;
+    --c-waiting-ink: #B45309;
+    --c-stuck: #DC2626;
+    --c-stuck-soft: #FEF2F2;
+    --c-stuck-ink: #B91C1C;
+    --c-not-started: #71717A;
+    --c-not-started-soft: #F4F4F5;
+    --c-not-started-ink: #52525B;
+    --c-done: #0284C7;
+    --c-done-soft: #F0F9FF;
+    --c-done-ink: #0369A1;
+
+    --radius-card: 12px;
+    --radius-sm: 6px;
+    --radius-pill: 999px;
+    --font: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #111315;
+    --surface: #181B1F;
+    --hover: #22262C;
+    --selected: #2B3038;
+    --heading: #F4F4F5;
+    --text: #D4D4D8;
+    --muted: #A1A1AA;
+    --cta-bg: #F4F4F5;
+    --cta-hover: #E4E4E7;
+    --cta-fg: #111315;
+    --focus: #60A5FA;
+    --divider: rgba(244, 244, 245, 0.08);
+    --track: #22262C;
+
+    --c-moving: #3B82F6;
+    --c-moving-soft: rgba(59, 130, 246, 0.16);
+    --c-moving-ink: #93C5FD;
+    --c-waiting: #F59E0B;
+    --c-waiting-soft: rgba(245, 158, 11, 0.16);
+    --c-waiting-ink: #FCD34D;
+    --c-stuck: #EF4444;
+    --c-stuck-soft: rgba(239, 68, 68, 0.16);
+    --c-stuck-ink: #FCA5A5;
+    --c-not-started: #9CA3AF;
+    --c-not-started-soft: rgba(156, 163, 175, 0.14);
+    --c-not-started-ink: #D4D4D8;
+    --c-done: #38BDF8;
+    --c-done-soft: rgba(56, 189, 248, 0.16);
+    --c-done-ink: #7DD3FC;
+    color-scheme: dark;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 100%;
+    background: var(--bg);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+
+  .card-body {
+    padding: 14px 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .title-block {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .swarm-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--heading);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+
+  .meta-line {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+
+  .mono {
+    font-family: var(--mono);
+    font-size: 11.5px;
+  }
+
+  .badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: var(--radius-pill);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.25;
+    white-space: nowrap;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .badge-live {
+    background: var(--c-moving-soft);
+    color: var(--c-moving-ink);
+  }
+
+  .badge-idle {
+    background: var(--c-not-started-soft);
+    color: var(--c-not-started-ink);
+  }
+
+  .badge-cap {
+    background: var(--c-done-soft);
+    color: var(--c-done-ink);
+    cursor: pointer;
+    font-family: var(--font);
+  }
+
+  .badge-cap:hover {
+    filter: brightness(0.96);
+  }
+
+  .badge-cap.partial {
+    background: var(--c-waiting-soft);
+    color: var(--c-waiting-ink);
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-block;
+  }
+
+  .dot-live { background: var(--c-moving); }
+  .dot-idle { background: var(--c-not-started); }
+  .dot-moving { background: var(--c-moving); }
+  .dot-waiting { background: var(--c-waiting); }
+  .dot-stuck { background: var(--c-stuck); }
+  .dot-not_started { background: var(--c-not-started); }
+  .dot-done { background: var(--c-done); }
+
+  /* 4-State Segmented Progress Bar */
+  .progress-section {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .seg-bar {
+    width: 100%;
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background: var(--track);
+    overflow: hidden;
+    display: flex;
+    gap: 2px;
+  }
+
+  .seg {
+    height: 100%;
+    min-width: 0;
+    transition: width 220ms ease;
+  }
+
+  .seg-moving { background: var(--c-moving); }
+  .seg-waiting { background: var(--c-waiting); }
+  .seg-stuck { background: var(--c-stuck); }
+  .seg-not_started { background: var(--c-not-started); }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .legend-count {
+    font-weight: 600;
+    color: var(--heading);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .legend-item.is-stuck .legend-count {
+    color: var(--c-stuck-ink);
+  }
+
+  .legend-item.is-waiting .legend-count {
+    color: var(--c-waiting-ink);
+  }
+
+  .legend-item.is-done .legend-count {
+    color: var(--c-done-ink);
+  }
+
+  /* Worker Chips */
+  .workers-section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .chips {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 6px;
+    align-items: start;
+  }
+
+  .chip {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    min-width: 0;
+    border: 0;
+    box-shadow: none;
+    text-align: left;
+    font-family: var(--font);
+    cursor: default;
+    transition: background-color 140ms ease;
+  }
+
+  .chip.state-stuck {
+    background: var(--c-stuck-soft);
+  }
+
+  .chip.state-waiting {
+    background: var(--c-waiting-soft);
+  }
+
+  .chip.state-moving:hover {
+    background: var(--hover);
+  }
+
+  .chip-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .chip-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--heading);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .chip-state {
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
+    color: var(--muted);
+  }
+
+  .chip.state-moving .chip-state { color: var(--c-moving-ink); }
+  .chip.state-waiting .chip-state { color: var(--c-waiting-ink); }
+  .chip.state-stuck .chip-state { color: var(--c-stuck-ink); }
+  .chip.state-done .chip-state { color: var(--c-done-ink); }
+
+  .chip-detail {
+    font-size: 11.5px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .chip.state-stuck .chip-detail { color: var(--c-stuck-ink); }
+  .chip.state-waiting .chip-detail { color: var(--c-waiting-ink); }
+
+  .empty-workers {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  /* Compact Action Bar */
+  .action-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    padding: 8px 16px;
+    background: var(--surface);
+  }
+
+  .action-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: var(--radius-sm);
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--hover);
+    color: var(--heading);
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--cta-bg);
+    color: var(--cta-fg);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--cta-hover);
+    color: var(--cta-fg);
+  }
+
+  .btn-alert {
+    background: var(--c-stuck-soft);
+    color: var(--c-stuck-ink);
+  }
+
+  .btn-alert:hover:not(:disabled) {
+    background: var(--c-stuck-soft);
+    filter: brightness(0.95);
+    color: var(--c-stuck-ink);
+  }
+
+  .btn-warn {
+    background: var(--c-waiting-soft);
+    color: var(--c-waiting-ink);
+  }
+
+  .btn-warn:hover:not(:disabled) {
+    background: var(--c-waiting-soft);
+    filter: brightness(0.95);
+    color: var(--c-waiting-ink);
+  }
+
+  .btn-icon {
+    width: 30px;
+    padding: 0;
+  }
+
+  .btn svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  .status-msg {
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 240px;
+  }
+
+  /* Focus ring */
+  :is(button, a, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .seg, .chip, .btn {
+      transition: none !important;
+    }
+    .spin {
+      animation: none !important;
+    }
+  }
+
+  .spin {
+    animation: ss-spin 0.8s linear infinite;
+  }
+
+  @keyframes ss-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Narrow screens */
+  @media (max-width: 480px) {
+    .card-body {
+      padding: 12px 12px 10px;
+      gap: 10px;
+    }
+    .header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .chips {
+      grid-template-columns: 1fr;
+    }
+    .action-bar {
+      padding: 8px 12px;
+    }
+    .status-msg {
+      max-width: 100%;
+    }
+  }
+
+  /* Forced colors */
+  @media (forced-colors: active) {
+    .seg-bar, .chip, .badge, .btn-primary {
+      outline: 1px solid CanvasText;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="card" id="card" aria-label="SuperSwarm live status card">
+  <div class="card-body">
+    <header class="header">
+      <div class="title-block">
+        <div class="title-row">
+          <h1 class="swarm-title" id="swarmTitle">SuperSwarm</h1>
+        </div>
+        <div class="meta-line" id="metaLine">
+          <span class="mono" id="swarmId">—</span>
+          <span id="metaStats">Loading…</span>
+        </div>
+      </div>
+      <div class="badges" id="badges">
+        <span class="badge badge-idle" id="liveBadge">
+          <span class="dot dot-idle" id="liveDot" aria-hidden="true"></span>
+          <span id="liveLabel">Idle</span>
+        </span>
+        <button type="button" class="badge badge-cap" id="capBadge" title="Open 12-capability audit in Observatory">
+          <span id="capLabel">12/12 native</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="progress-section" aria-label="4-state worker progress">
+      <div class="seg-bar" id="segBar" role="img" aria-label="Worker state distribution"></div>
+      <div class="legend" id="legend"></div>
+    </section>
+
+    <section class="workers-section" aria-label="Active and alert workers">
+      <div class="section-label">
+        <span id="workersHeading">Active &amp; alert workers</span>
+        <span class="mono" id="workersCount">0</span>
+      </div>
+      <div class="chips" id="chips"></div>
+    </section>
+  </div>
+
+  <footer class="action-bar" aria-label="Swarm actions">
+    <div class="action-group">
+      <button type="button" class="btn btn-primary" id="btnObservatory">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="2" width="12" height="12" rx="2"></rect>
+          <path d="M6 2v12M9 6h2M9 9h2"></path>
+        </svg>
+        <span>Open Observatory</span>
+      </button>
+      <button type="button" class="btn" id="btnFirstAid" hidden>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3.5v9M3.5 8h9"></path>
+        </svg>
+        <span id="firstAidLabel">First-Aid</span>
+      </button>
+      <button type="button" class="btn" id="btnRefresh" title="Refresh swarm snapshot">
+        <svg id="refreshIcon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"></path>
+          <path d="M13.5 2.5v3h-3"></path>
+        </svg>
+        <span>Refresh</span>
+      </button>
+    </div>
+    <div class="action-group">
+      <span class="status-msg" id="statusMsg" role="status" aria-live="polite"></span>
+      <button type="button" class="btn btn-icon" id="btnTheme" title="Toggle light or dark theme" aria-label="Toggle light or dark theme">
+        <svg id="themeIcon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13.2 9.9A5.5 5.5 0 0 1 6.1 2.8a5.5 5.5 0 1 0 7.1 7.1Z"></path>
+        </svg>
+      </button>
+    </div>
+  </footer>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const STATE_META = {
+    moving:      { label: 'Moving',      order: 2 },
+    waiting:     { label: 'Waiting',     order: 1 },
+    stuck:       { label: 'Stuck',       order: 0 },
+    not_started: { label: 'Not started', order: 3 },
+    done:        { label: 'Done',        order: 4 },
+  };
+
+  const DEMO_SWARM = {
+    swarm_id: 'demo-superswarm-live',
+    title: 'SuperSwarm Observatory Release',
+    status: 'live',
+    updated_at: 'just now',
+    message_count: 14,
+    capabilities: { lit: 12, total: 12 },
+    counts: { moving: 4, waiting: 1, stuck: 1, not_started: 2, done: 3 },
+    workers: [
+      {
+        name: 'qa-harness',
+        state: 'stuck',
+        model: 'flash-3',
+        detail: 'Waiting on mcp_server fixture timeout',
+      },
+      {
+        name: 'verifier-full',
+        state: 'waiting',
+        model: 'opus-4',
+        detail: 'Queued behind @qa-harness [done]',
+      },
+      {
+        name: 'ui-observatory',
+        state: 'moving',
+        model: 'sonnet-4',
+        detail: 'Rendering SVG graph & swimlane',
+      },
+      {
+        name: 'ui-live-card',
+        state: 'moving',
+        model: 'sonnet-4',
+        detail: 'Building compact inline MCP card',
+      },
+      {
+        name: 'mcp-server',
+        state: 'moving',
+        model: 'opus-4',
+        detail: 'Wiring 6 JSON-RPC stdio tools',
+      },
+      {
+        name: 'scanner-core',
+        state: 'moving',
+        model: 'flash-3',
+        detail: 'Redacting secret tokens in logs',
+      },
+      {
+        name: 'cli-docs',
+        state: 'not_started',
+        model: 'sonnet-4',
+        detail: 'Pending contract checkpoint',
+      },
+      {
+        name: 'release-notes',
+        state: 'not_started',
+        model: 'flash-3',
+        detail: 'Scheduled after verification',
+      },
+      {
+        name: 'contract-manifest',
+        state: 'done',
+        model: 'sonnet-4',
+        detail: 'Froze URIs and tool names (#8)',
+      },
+    ],
+  };
+
+  let app = null;
+  let hostCaps = null;
+  let currentSwarm = null;
+  let isDemoMode = false;
+  let refreshTimer = null;
+  let statusTimer = null;
+  let isRefreshing = false;
+
+  const $ = (id) => document.getElementById(id);
+
+  function setTheme(theme) {
+    const t = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+    document.documentElement.style.colorScheme = t;
+    const icon = $('themeIcon');
+    if (icon) {
+      icon.innerHTML = t === 'dark'
+        ? '<circle cx="8" cy="8" r="3"></circle><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"></path>'
+        : '<path d="M13.2 9.9A5.5 5.5 0 0 1 6.1 2.8a5.5 5.5 0 1 0 7.1 7.1Z"></path>';
+    }
+  }
+
+  function applyHostContext(ctx) {
+    if (!ctx) return;
+    const sdk = window.__McpExtApps;
+    if (ctx.theme) {
+      if (sdk && typeof sdk.applyDocumentTheme === 'function') {
+        try { sdk.applyDocumentTheme(ctx.theme); } catch (_) {}
+      }
+      setTheme(ctx.theme);
+    }
+    if (ctx.styles && ctx.styles.variables && sdk && typeof sdk.applyHostStyleVariables === 'function') {
+      try { sdk.applyHostStyleVariables(ctx.styles.variables); } catch (_) {}
+    }
+  }
+
+  function showStatus(text, ttlMs = 3200) {
+    const el = $('statusMsg');
+    if (!el) return;
+    el.textContent = text || '';
+    if (statusTimer) clearTimeout(statusTimer);
+    if (text && ttlMs > 0) {
+      statusTimer = setTimeout(() => {
+        if (el.textContent === text) el.textContent = '';
+      }, ttlMs);
+    }
+  }
+
+  function normalizeState(raw) {
+    const s = String(raw || '').toLowerCase().replace(/[\s-]+/g, '_');
+    if (s === 'stuck' || s === 'error' || s === 'failed' || s === 'blocked' || s === 'alert' || s === 'stalled') return 'stuck';
+    if (s === 'waiting' || s === 'sleeping' || s === 'paused' || s === 'idle' || s === 'parked' || s === 'queued') return 'waiting';
+    if (s === 'moving' || s === 'working' || s === 'running' || s === 'active' || s === 'in_progress') return 'moving';
+    if (s === 'done' || s === 'completed' || s === 'finished' || s === 'killed' || s === 'stopped') return 'done';
+    if (s === 'not_started' || s === 'pending' || s === 'todo' || s === 'unstarted' || s === 'new') return 'not_started';
+    return 'not_started';
+  }
+
+  function normalizeSwarmPayload(payload) {
+    if (!payload || typeof payload !== 'object') return null;
+    const raw = payload.swarm && typeof payload.swarm === 'object'
+      ? payload.swarm
+      : (Array.isArray(payload.swarms) && payload.swarms.length > 0 ? payload.swarms[0] : payload);
+
+    const meta = raw.meta && typeof raw.meta === 'object' ? raw.meta : {};
+    const statesObj = raw.states && typeof raw.states === 'object' ? raw.states : {};
+
+    const id = String(meta.id || raw.swarm_id || raw.id || 'swarm').slice(0, 64);
+    const title = String(meta.title || raw.title || raw.name || id).slice(0, 120);
+
+    const workersSrc = Array.isArray(statesObj.members)
+      ? statesObj.members
+      : (Array.isArray(raw.workers)
+        ? raw.workers
+        : (Array.isArray(raw.members) ? raw.members : []));
+
+    const workers = workersSrc.map((w) => ({
+      name: String(w.name || w.id || w.agent || 'worker').replace(/^@/, ''),
+      state: normalizeState(w.state_bucket || w.bucket || w.state || w.status),
+      model: w.model ? String(w.model) : '',
+      detail: String(w.last_msg_excerpt || w.detail || w.last_note || w.summary || w.last_message || w.note || '').trim(),
+    }));
+
+    const countsSrc = (statesObj && (statesObj.moving !== undefined || statesObj.waiting !== undefined || statesObj.stuck !== undefined || statesObj.not_started !== undefined || statesObj.done !== undefined))
+      ? statesObj
+      : (raw.counts || raw.rollup || raw.four_state || raw.state_counts || null);
+    const counts = { moving: 0, waiting: 0, stuck: 0, not_started: 0, done: 0 };
+
+    if (countsSrc && typeof countsSrc === 'object') {
+      counts.moving = Number(countsSrc.moving ?? countsSrc.working ?? 0) || 0;
+      counts.waiting = Number(countsSrc.waiting ?? countsSrc.sleeping ?? 0) || 0;
+      counts.stuck = Number(countsSrc.stuck ?? countsSrc.blocked ?? countsSrc.error ?? 0) || 0;
+      counts.not_started = Number(countsSrc.not_started ?? countsSrc.pending ?? countsSrc.unstarted ?? 0) || 0;
+      counts.done = Number(countsSrc.done ?? countsSrc.completed ?? countsSrc.finished ?? 0) || 0;
+    } else {
+      for (const w of workers) {
+        counts[w.state] = (counts[w.state] || 0) + 1;
+      }
+    }
+
+    const capSrc = raw.capabilities || raw.caps || raw.native_caps || null;
+    let capLit = 12;
+    let capTotal = 12;
+    if (capSrc && typeof capSrc === 'object') {
+      if (Array.isArray(capSrc.items)) {
+        capTotal = capSrc.items.length || 12;
+        capLit = capSrc.items.filter((i) => i && (i.lit || i.enabled || i.active || i.ok)).length;
+      } else if (Array.isArray(capSrc)) {
+        capTotal = capSrc.length || 12;
+        capLit = capSrc.filter((i) => i && (i.lit || i.enabled || i.active || i.ok)).length;
+      } else {
+        capTotal = Number(capSrc.total ?? capSrc.count ?? 12) || 12;
+        capLit = Number(capSrc.lit ?? capSrc.enabled ?? capSrc.active ?? capSrc.passed ?? capTotal);
+        if (!Number.isFinite(capLit)) capLit = capTotal;
+      }
+    }
+
+    const statusStr = String(meta.status || raw.status || raw.state || '').toLowerCase();
+    const isLive = statusStr
+      ? (statusStr === 'live' || statusStr === 'active' || statusStr === 'running' || statusStr === 'working')
+      : (counts.moving > 0 || counts.stuck > 0);
+
+    const updatedAt = meta.updated_at || raw.updated_at || raw.last_activity || (isDemoMode ? 'demo data' : '');
+    const msgCount = Number(
+      raw.message_count ?? raw.seq ?? raw.messages_count ??
+      (Array.isArray(raw.swimlane) ? raw.swimlane.length : 0)
+    ) || 0;
+    const threads = raw.threads && typeof raw.threads === 'object' ? raw.threads : null;
+
+    return {
+      swarm_id: id,
+      title,
+      isLive,
+      updatedAt: String(updatedAt || ''),
+      msgCount,
+      threads,
+      capLit: Math.max(0, Math.min(capLit, capTotal)),
+      capTotal: Math.max(1, capTotal),
+      counts,
+      workers,
+    };
+  }
+
+  function hasHostCap(name) {
+    if (!hostCaps || typeof hostCaps !== 'object') return false;
+    return Boolean(hostCaps[name]);
+  }
+
+  function render(swarm) {
+    currentSwarm = swarm;
+    if (!swarm) return;
+
+    $('swarmTitle').textContent = swarm.title;
+    $('swarmId').textContent = swarm.swarm_id;
+
+    const metaParts = [];
+    if (swarm.msgCount > 0) metaParts.push(`${swarm.msgCount} board msgs`);
+    if (swarm.threads && Number(swarm.threads.total) > 0) {
+      metaParts.push(`${swarm.threads.done || 0}/${swarm.threads.total} threads`);
+    }
+    if (swarm.updatedAt) metaParts.push(swarm.updatedAt);
+    if (isDemoMode) metaParts.push('Demo preview');
+    $('metaStats').textContent = metaParts.join(' · ') || 'Ready';
+
+    // Live/Idle badge
+    const liveBadge = $('liveBadge');
+    const liveDot = $('liveDot');
+    const liveLabel = $('liveLabel');
+    if (swarm.isLive) {
+      liveBadge.className = 'badge badge-live';
+      liveDot.className = 'dot dot-live';
+      liveLabel.textContent = 'Live';
+    } else {
+      liveBadge.className = 'badge badge-idle';
+      liveDot.className = 'dot dot-idle';
+      liveLabel.textContent = 'Idle';
+    }
+
+    // 12/12 native capability badge
+    const capBadge = $('capBadge');
+    const isFull = swarm.capLit >= swarm.capTotal;
+    capBadge.className = isFull ? 'badge badge-cap' : 'badge badge-cap partial';
+    $('capLabel').textContent = `${swarm.capLit}/${swarm.capTotal} native`;
+
+    // 4-state segmented progress bar
+    const c = swarm.counts;
+    const barOrder = ['moving', 'waiting', 'stuck', 'not_started'];
+    const barTotal = barOrder.reduce((acc, k) => acc + (c[k] || 0), 0);
+    const segBar = $('segBar');
+    segBar.innerHTML = '';
+    const barDesc = [];
+
+    if (barTotal > 0) {
+      for (const k of barOrder) {
+        const val = c[k] || 0;
+        if (val <= 0) continue;
+        const pct = (val / barTotal) * 100;
+        const seg = document.createElement('div');
+        seg.className = `seg seg-${k}`;
+        seg.style.width = `${pct.toFixed(2)}%`;
+        seg.title = `${STATE_META[k].label}: ${val}`;
+        segBar.appendChild(seg);
+        barDesc.push(`${STATE_META[k].label} ${val}`);
+      }
+    }
+    segBar.setAttribute('aria-label', barDesc.length ? `4-state progress: ${barDesc.join(', ')}` : 'No active workers');
+
+    // Legend
+    const legend = $('legend');
+    legend.innerHTML = '';
+    const legendKeys = ['moving', 'waiting', 'stuck', 'not_started'];
+    if (c.done > 0) legendKeys.push('done');
+    for (const k of legendKeys) {
+      const item = document.createElement('span');
+      item.className = `legend-item is-${k}`;
+      const dot = document.createElement('span');
+      dot.className = `dot dot-${k}`;
+      dot.setAttribute('aria-hidden', 'true');
+      const count = document.createElement('span');
+      count.className = 'legend-count';
+      count.textContent = String(c[k] || 0);
+      const label = document.createElement('span');
+      label.textContent = STATE_META[k].label;
+      item.append(dot, count, label);
+      legend.appendChild(item);
+    }
+
+    // Up to 6 active/alert worker chips (prioritize stuck -> waiting -> moving -> not_started -> done)
+    const sorted = [...swarm.workers].sort((a, b) => {
+      const oa = STATE_META[a.state] ? STATE_META[a.state].order : 9;
+      const ob = STATE_META[b.state] ? STATE_META[b.state].order : 9;
+      return oa - ob;
+    });
+    const activeFirst = sorted.filter((w) => w.state !== 'done');
+    const shown = (activeFirst.length > 0 ? activeFirst : sorted).slice(0, 6);
+
+    const chipsEl = $('chips');
+    chipsEl.innerHTML = '';
+    $('workersCount').textContent = `${shown.length}/${swarm.workers.length}`;
+
+    if (shown.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-workers';
+      empty.textContent = 'No workers reported yet.';
+      chipsEl.appendChild(empty);
+    } else {
+      for (const w of shown) {
+        const chip = document.createElement('div');
+        chip.className = `chip state-${w.state}`;
+
+        const top = document.createElement('div');
+        top.className = 'chip-top';
+
+        const name = document.createElement('span');
+        name.className = 'chip-name';
+        const dot = document.createElement('span');
+        dot.className = `dot dot-${w.state}`;
+        dot.setAttribute('aria-hidden', 'true');
+        const nameText = document.createElement('span');
+        nameText.textContent = `@${w.name}`;
+        name.append(dot, nameText);
+
+        const stateEl = document.createElement('span');
+        stateEl.className = 'chip-state';
+        stateEl.textContent = STATE_META[w.state] ? STATE_META[w.state].label : w.state;
+
+        top.append(name, stateEl);
+        chip.appendChild(top);
+
+        const detailText = w.detail || (w.model ? `Model: ${w.model}` : '');
+        if (detailText) {
+          const detail = document.createElement('div');
+          detail.className = 'chip-detail';
+          detail.textContent = detailText;
+          detail.title = detailText;
+          chip.appendChild(detail);
+        }
+
+        chipsEl.appendChild(chip);
+      }
+    }
+
+    // Action bar state
+    const alertCount = (c.stuck || 0) + (c.waiting || 0);
+    const btnFirstAid = $('btnFirstAid');
+    if (alertCount > 0) {
+      btnFirstAid.hidden = false;
+      btnFirstAid.className = c.stuck > 0 ? 'btn btn-alert' : 'btn btn-warn';
+      $('firstAidLabel').textContent = c.stuck > 0 ? `First-Aid (${c.stuck} stuck)` : `First-Aid (${c.waiting} waiting)`;
+    } else {
+      btnFirstAid.hidden = true;
+    }
+
+    const canSend = isDemoMode || !app || hasHostCap('message');
+    $('btnObservatory').disabled = !canSend && Boolean(app);
+    $('capBadge').disabled = !canSend && Boolean(app);
+    if (app && !hasHostCap('message')) {
+      $('btnFirstAid').title = 'Messaging is unavailable in this view';
+    } else {
+      $('btnFirstAid').title = 'Send First-Aid triage prompt to conversation';
+    }
+  }
+
+  async function sendHostMessage(text, label) {
+    if (app && typeof app.sendMessage === 'function' && hasHostCap('message')) {
+      try {
+        await app.sendMessage({
+          role: 'user',
+          content: [{ type: 'text', text }],
+        });
+        showStatus(`${label} sent`);
+        return;
+      } catch (err) {
+        showStatus('Could not send message');
+        return;
+      }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        showStatus(`${label} copied`);
+        return;
+      }
+    } catch (_) {}
+    showStatus(`${label} ready`);
+  }
+
+  async function refreshSwarm(manual = false) {
+    if (isRefreshing) return;
+    isRefreshing = true;
+    const icon = $('refreshIcon');
+    if (icon) icon.classList.add('spin');
+
+    try {
+      if (app && typeof app.callServerTool === 'function') {
+        const args = currentSwarm && currentSwarm.swarm_id && !isDemoMode
+          ? { swarm_id: currentSwarm.swarm_id }
+          : {};
+        const res = await app.callServerTool({ name: 'app_get_swarm', arguments: args });
+        const sc = res && res.structuredContent;
+        const normalized = normalizeSwarmPayload(sc);
+        if (normalized) {
+          isDemoMode = false;
+          render(normalized);
+          if (manual) showStatus('Refreshed');
+        } else if (manual) {
+          showStatus('No swarm data returned');
+        }
+      } else {
+        // Standalone demo refresh
+        render(normalizeSwarmPayload({ ...DEMO_SWARM, updated_at: 'refreshed just now' }));
+        if (manual) showStatus('Demo refreshed');
+      }
+    } catch (_) {
+      if (manual) showStatus('Refresh failed');
+    } finally {
+      isRefreshing = false;
+      if (icon) icon.classList.remove('spin');
+    }
+  }
+
+  function openObservatory() {
+    const id = currentSwarm ? currentSwarm.swarm_id : '';
+    const prompt = id && !isDemoMode
+      ? `Open the SuperSwarm Observatory for swarm "${id}" using open_superswarm_observatory.`
+      : 'Open the SuperSwarm Observatory using open_superswarm_observatory.';
+    sendHostMessage(prompt, 'Observatory request');
+  }
+
+  function triggerFirstAid() {
+    if (!currentSwarm) return;
+    const stuckWorkers = currentSwarm.workers.filter((w) => w.state === 'stuck').map((w) => `@${w.name}`);
+    const waitingWorkers = currentSwarm.workers.filter((w) => w.state === 'waiting').map((w) => `@${w.name}`);
+    const targetList = stuckWorkers.length ? stuckWorkers.join(', ') : waitingWorkers.join(', ');
+    const prompt = `Run SuperSwarm First-Aid on swarm "${currentSwarm.swarm_id}". Inspect ${targetList || 'alert workers'} and recommend recovery actions (hot-swap model, wake worker, or resume monitor).`;
+    sendHostMessage(prompt, 'First-Aid request');
+  }
+
+  function wireControls() {
+    $('btnRefresh').addEventListener('click', () => refreshSwarm(true));
+    $('btnObservatory').addEventListener('click', openObservatory);
+    $('capBadge').addEventListener('click', openObservatory);
+    $('btnFirstAid').addEventListener('click', triggerFirstAid);
+    $('btnTheme').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      setTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+  }
+
+  async function boot() {
+    wireControls();
+
+    // Match system theme initially for standalone preview
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    setTheme(prefersDark ? 'dark' : 'light');
+
+    const sdk = window.__McpExtApps;
+    const inIframe = (() => {
+      try { return window.self !== window.top; } catch (_) { return true; }
+    })();
+
+    if (!sdk || !sdk.App || !inIframe) {
+      isDemoMode = true;
+      render(normalizeSwarmPayload(DEMO_SWARM));
+      return;
+    }
+
+    try {
+      app = new sdk.App({ name: 'SuperSwarm Live Card', version: '1.0.0' }, {});
+
+      app.ontoolresult = (result) => {
+        const sc = result && result.structuredContent;
+        const normalized = normalizeSwarmPayload(sc);
+        if (normalized) {
+          isDemoMode = false;
+          render(normalized);
+        }
+      };
+
+      app.onhostcontextchanged = (ctx) => applyHostContext(ctx);
+
+      await app.connect();
+      hostCaps = typeof app.getHostCapabilities === 'function' ? app.getHostCapabilities() : {};
+      const ctx = typeof app.getHostContext === 'function' ? app.getHostContext() : null;
+      applyHostContext(ctx);
+
+      if (!currentSwarm) {
+        await refreshSwarm(false);
+      }
+      if (!currentSwarm) {
+        isDemoMode = true;
+        render(normalizeSwarmPayload(DEMO_SWARM));
+      }
+
+      refreshTimer = setInterval(() => {
+        if (!document.hidden && currentSwarm && currentSwarm.isLive && !isDemoMode) {
+          refreshSwarm(false);
+        }
+      }, 4500);
+    } catch (_) {
+      app = null;
+      isDemoMode = true;
+      render(normalizeSwarmPayload(DEMO_SWARM));
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

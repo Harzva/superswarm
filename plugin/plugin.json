@@ -1,0 +1,27 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "superswarm",
+  "displayName": "SuperSwarm Observatory",
+  "version": "1.0.0",
+  "description": "Local-first Antigravity MCP App observatory for native Swarm orchestration: 4-state live radar, 12-capability audit, directed collaboration graph, +/++/+++/uncapped launcher, and stuck-worker first aid.",
+  "logo": "assets/logo.svg",
+  "license": "MIT",
+  "homepage": "https://github.com/Harzva/superswarm",
+  "repository": "https://github.com/Harzva/superswarm",
+  "keywords": [
+    "superswarm",
+    "swarm",
+    "multi-agent",
+    "mcp-app",
+    "observatory",
+    "radar",
+    "orchestration",
+    "antigravity"
+  ],
+  "suggestedPrompts": [
+    "在侧边栏打开 SuperSwarm 观测台",
+    "展示当前最近一次 Swarm 的实时进度卡片",
+    "Open SuperSwarm Observatory in the side pane",
+    "Show the live SuperSwarm progress card for the latest swarm"
+  ]
+}

@@ -16,6 +16,20 @@ A deep engineering teardown of Antigravity's native `/swarm` architecture (4 too
 
 ---
 
+## Native Antigravity vs SwarmPower (All 12 Native Features Maxed Out)
+
+To be crystal clear: **the entire right-panel cockpit (`Overview / Board / Members / Graph`, `GOAL`, live `Running` tool activity, `Threads` progress bars, red `Stuck` cards, and `Zzz` sleeping avatars) is built natively into Google Antigravity.**
+
+Vanilla `/swarm` simply leaves most of it untapped. **SwarmPower (`/swarmpro`) doesn't reinvent the runtime — it maxes out all 12 native capabilities by default:**
+
+1. `swarm{action:"title"}` · 2. Mandatory Turn-1 + live-refreshed `plan.json` · 3. Native UI `Screenshot:` timeline · 4. `swarm_wait` zero-token parking · 5. `#seq` citation ledger · 6. Strict doorbell `@mention` protocol · 7. `#channel` partitioning (`>= 8` workers) · 8. `workspace:"share"` / `"branch"` isolation · 9. Batch sharding (`tasks` / `n`) · 10. Warm `fork:"<member>"` · 11. In-place `swarm{action:"model"}` hot-swap · 12. Turn-1 `monitor` (`*/3 * * * *`) + `Stuck` card recovery (stackable with `/goal`).
+
+![Live Running Cockpit: plan.json 1-to-1 mapping to native Swarm UI](docs/screens/viz-plan-json-live-mapping.png)
+
+![Native Swarm UI: Moving 3/4 progress vs red Stuck 1 alert](docs/screens/viz-live-states-progress-and-stuck.png)
+
+---
+
 ## Inside the Right-Panel Swarm UI: Real 11-Worker Collaboration Trace (33m 34s · 44 Posts)
 
 ### 1. Right-Panel Cockpit Anatomy (`Overview | Board | Members | Graph`)

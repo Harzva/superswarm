@@ -116,3 +116,37 @@ Do **not** stop early after partial progress, unverified edits, or a first draft
   - Wait if it is still `working`, inspect `swarm{action:"models"}`, and hot-swap in-place with `swarm{action:"model", name:"<worker>", model:"<model>"}` (or omit `model` to inherit yours).
   - Report to the user which model hit quota and what it switched to.
   - After a server restart, post `@monitor resume` so its 3-minute cron watchdog restarts.
+
+---
+
+## 6. Native UI Screenshot Timeline & `Stuck` Recovery (100% Native Swarm UI)
+
+- **Native UI Screenshot Timeline (`swarm_pane`):** Whenever a task involves visible UI, layout, or visual changes, instruct every UI worker in its startup brief to save full-window screenshots under its own `<appData>/brain/<conv-id>/` (same screen, size, and theme; no crops or diffs) and flag each meaningful step on its own line:
+  ```text
+  Screenshot: <absolute path> | <what changed, at most 10 words>
+  ```
+  Antigravity renders these automatically as a live visual timeline inside Overview. Skip this for pure backend, infra, data, or docs slices.
+- **`plan.json` Live Refresh:** Rewrite `.system_generated/swarm/plan.json` whenever you add workers, shift ownership, or change the goal so Overview's `GOAL`, `Threads`, and progress bars stay accurate. Never put live status/blockers in `plan.json` — the board drives those.
+- **Native `Stuck` Card Recovery:** When Overview raises a red `Stuck` card (`@worker hit an error` / `last step failed`):
+  1. Inspect `swarm{action:"status"}` and `read_board{since:<last_seen_seq>}`.
+  2. If quota/rate-limit related, hot-swap in-place via `swarm{action:"model"}` (zero context loss).
+  3. Otherwise re-brief `@worker` with exact error context (`#<seq>`) — only `kill` (and `fork`/`add` replacement) if the worker is unrecoverably wedged, and always land `share`/`branch` edits first.
+
+---
+
+## 7. Checklist: All 12 Native Antigravity Swarm Features Maxed Out
+
+| # | Native Antigravity Capability | How `/swarmpro` Unlocks & Enforces It |
+| :--- | :--- | :--- |
+| 1 | `swarm{action:"title"}` | Named immediately on Turn 1 for clear Overview header |
+| 2 | `plan.json` (`swarm_pane`) | Mandatory Turn-1 write + live refresh → lights up `GOAL`, `Threads`, and progress bars |
+| 3 | `Screenshot:` Visual Timeline | Auto-enabled on UI/layout tasks for native Overview reel |
+| 4 | `swarm_wait` Zero-Token Park | Idle `waiting` workers cost `$0` and stay warm for reuse |
+| 5 | `board.jsonl` `#seq` Ledger | Mandatory `#seq` citations (57.4% observed) instead of copy-pasted logs |
+| 6 | Doorbell `@mention` Protocol | Zero CC spam; `@all` reserved strictly for swarm-wide decisions |
+| 7 | `#channel` Partitioning | Auto-created at `>= 8` workers (`#core`, `#ui`, `#qa`) + `@#channel` asks |
+| 8 | `workspace:"share"` / `"branch"` | Parallel build isolation for writers + Land-Before-Kill safety |
+| 9 | Batch Sharding (`tasks` / `n`) | One-call fan-out across homogeneous files/slices |
+| 10 | Warm Context `fork:"<member>"` | Preserves loaded context when splitting investigations |
+| 11 | In-Place `swarm{action:"model"}` | Hot-swaps rate-limited workers with zero lost memory |
+| 12 | `monitor` (`*/3 * * * *` cron) + `Stuck` Recovery | Turn-1 autonomous stall watchdog + structured recovery + stackable `/goal` |

@@ -139,7 +139,9 @@ Across **32 real local Swarm sessions** (`558` cumulative members, `2,658` board
 | `Author → Verifier` | `586` | — | Independent read-only review submissions |
 | `Verifier → Author` | `283` | **`48.3%`** | Real defect bounce-back & full-suite re-run rate |
 
-Visual captures: [`swarm-ui-right-panel-anatomy.png`](screens/swarm-ui-right-panel-anatomy.png), [`viz-collaboration-graph.png`](screens/viz-collaboration-graph.png), [`viz-33min-swimlane.png`](screens/viz-33min-swimlane.png), and [`viz-macro-32-swarms.png`](screens/viz-macro-32-swarms.png).
+Visual captures: [`viz-plan-json-live-mapping.png`](screens/viz-plan-json-live-mapping.png), [`viz-live-states-progress-and-stuck.png`](screens/viz-live-states-progress-and-stuck.png), [`swarm-ui-right-panel-anatomy.png`](screens/swarm-ui-right-panel-anatomy.png), [`viz-collaboration-graph.png`](screens/viz-collaboration-graph.png), [`viz-33min-swimlane.png`](screens/viz-33min-swimlane.png), and [`viz-macro-32-swarms.png`](screens/viz-macro-32-swarms.png).
+
+> **Ownership boundary:** The right-panel UI (`Overview / Board / Members / Graph`, `GOAL`, `Running`, `Threads`, `Stuck`, `Zzz`) is 100% native Google Antigravity. `/swarmpro` unlocks and maxes out all 12 native capabilities by enforcing `plan.json`, `Screenshot:` timeline posts, `#channel` routing, `workspace:"share"`, `fork`, `model` hot-swaps, `monitor`, and structured `Stuck` recovery.
 
 ---
 

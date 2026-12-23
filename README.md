@@ -16,6 +16,25 @@
 
 ---
 
+## 原生自带 vs SwarmPower 补充（把 Antigravity 原生 12 项能力全部拉满）
+
+先说清事实边界：**右侧那套实时可视化驾驶舱（`Overview / Board / Members / Graph`、`GOAL`、`Running` 工具流、`Stuck` 告警、`Zzz` 休眠头像）100% 是 Google Antigravity 原生内置的**——不是第三方插件。
+
+但普通 `/swarm` 默认策略太保守，经常不写 `plan.json`、不开 `Screenshot:` 时间线、不拆 `#channel`、不配 `monitor`、限流直接 `kill` 丢上下文。**SwarmPower（`/swarmpro`）不做冗余轮子，而是把原生 12 项能力全部拉满：**
+
+| 归属 | 能力 | 说明 |
+| :--- | :--- | :--- |
+| **Antigravity 原生底座** | 右侧 4 标签 UI、`GOAL`、`Running` 工具流、`Threads` 进度条、`Stuck` 告警、`0-Token` `Zzz` 休眠 | 只要提供合规的 `plan.json` 与消息流，原生客户端自动实时渲染 |
+| **SwarmPower `/swarmpro` 拉满** | **12 项原生能力全开启** | ① `title` 命名 · ② Turn 1 强写 + 刷新 `plan.json` · ③ UI `Screenshot:` 时间线 · ④ `waiting` 0-Token 保活 · ⑤ `#seq` 引用 · ⑥ 门铃 `@mention` · ⑦ `#channel` 分频 · ⑧ `workspace:"share"` 隔离 · ⑨ `tasks`/`n` 批量分片 · ⑩ `fork` 上下文分叉 · ⑪ 原地 `model` 热切换 · ⑫ `monitor` 3 分钟哨兵 + `Stuck` 恢复（可叠加 `/goal`） |
+
+### 满载运行态：`plan.json` 如何 1:1 点亮右侧原生看板
+![满载运行态实录：plan.json 1:1 驱动 Swarm UI 实时看板](docs/screens/viz-plan-json-live-mapping.png)
+
+### 原生驾驶舱的两面：正常并行推进 (`Moving 3/4`) vs 红色 `Stuck` 故障熔断
+![原生驾驶舱两面：Moving 3/4 vs Stuck 1 故障熔断](docs/screens/viz-live-states-progress-and-stuck.png)
+
+---
+
 ## 解剖右侧 Swarm UI：11 并发真实多智能体协作全景（33 分钟 · 44 条实测轨迹）
 
 很多朋友盯着截图问：**“右边那一栏多智能体到底是怎么协作的？”** 我们把同一个真实完成的 MobileCore 跨端升级会话（`08:03:21 → 08:36:55`，耗时 **33 分 34 秒**、12 个角色、44 条留言板事件）连同 32 场本地蜂群（558 个成员、6,243 条有向边）一起画了出来：

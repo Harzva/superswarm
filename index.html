@@ -3,23 +3,23 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SwarmPower — 为你的 Antigravity Swarm 开启狂暴模式</title>
-  <meta name="description" content="Deep internals teardown, /swarmpro high-concurrency skill (6-16 parallel agents), collision-free roster composer, and offline board replay studio for Google Antigravity native Swarm." />
+  <title>SuperSwarm — 为你的 Antigravity Swarm 开启 + / ++ / +++ 狂暴模式</title>
+  <meta name="description" content="Max out all 12 native Google Antigravity Swarm capabilities with plus (+), pro (++), ultra (+++), and uncapped tiers. Interactive 4-state cockpit, native 33m swimlane, and real screenshot evidence gallery." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://harzva.github.io/swarm-power/" />
-  <meta property="og:title" content="SwarmPower — 为你的 Antigravity Swarm 开启狂暴模式" />
-  <meta property="og:description" content="Deep internals teardown, /swarmpro 6-16x high-concurrency skill, roster composer & local board replay studio." />
-  <meta property="og:image" content="https://harzva.github.io/swarm-power/docs/screens/social-preview.png" />
+  <meta property="og:url" content="https://harzva.github.io/superswarm/" />
+  <meta property="og:title" content="SuperSwarm — 为你的 Antigravity Swarm 开启 + / ++ / +++ 狂暴模式" />
+  <meta property="og:description" content="All 12 native Swarm capabilities maxed out, plus/pro/ultra/uncapped tiers, native interactive 4-state cockpit & local board replay." />
+  <meta property="og:image" content="https://harzva.github.io/superswarm/docs/screens/social-preview.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://harzva.github.io/swarm-power/docs/screens/social-preview.png" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23191c1d'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-size='14' font-weight='700' text-anchor='middle' fill='%23ffffff'%3ESP%3C/text%3E%3C/svg%3E" />
+  <meta name="twitter:image" content="https://harzva.github.io/superswarm/docs/screens/social-preview.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23191c1d'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-size='13' font-weight='800' text-anchor='middle' fill='%23ffffff'%3ESS%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #ffffff;
       --surface: #f9f9f9;
       --surface-alt: #f3f3f3;
       --surface-active: #eeefef;
-      --hairline: rgba(32, 33, 35, 0.08);
+      --hairline: rgba(32, 33, 35, 0.09);
       --text: #202123;
       --text-body: #4e5052;
       --text-muted: #646669;
@@ -30,10 +30,14 @@
       --violet: #7c3aed;
       --violet-soft: rgba(124, 58, 237, 0.10);
       --amber: #b45309;
-      --amber-soft: rgba(217, 119, 6, 0.11);
+      --amber-soft: rgba(217, 119, 6, 0.12);
       --crimson: #b91c1c;
       --crimson-soft: rgba(220, 38, 38, 0.10);
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --slate: #64748b;
+      --cockpit-bg: #111315;
+      --cockpit-card: #181b1f;
+      --cockpit-line: rgba(255, 255, 255, 0.10);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     }
 
@@ -56,880 +60,286 @@
       --amber-soft: rgba(251, 191, 36, 0.14);
       --crimson: #f87171;
       --crimson-soft: rgba(248, 113, 113, 0.15);
+      --slate: #94a3b8;
     }
 
     @media (prefers-color-scheme: dark) {
       html:not([data-theme="light"]) {
-        --bg: #111315;
-        --surface: #181b1f;
-        --surface-alt: #21252b;
-        --surface-active: #2a2f37;
-        --hairline: rgba(255, 255, 255, 0.10);
-        --text: #f4f5f7;
-        --text-body: #c9cdd4;
-        --text-muted: #98a0ac;
-        --cta: #f4f5f7;
-        --cta-text: #111315;
-        --accent: #60a5fa;
-        --accent-soft: rgba(96, 165, 250, 0.15);
-        --amber: #fbbf24;
-        --amber-soft: rgba(251, 191, 36, 0.14);
-        --crimson: #f87171;
-        --crimson-soft: rgba(248, 113, 113, 0.15);
+        --bg: #111315; --surface: #181b1f; --surface-alt: #21252b; --surface-active: #2a2f37;
+        --hairline: rgba(255, 255, 255, 0.10); --text: #f4f5f7; --text-body: #c9cdd4; --text-muted: #98a0ac;
+        --cta: #f4f5f7; --cta-text: #111315; --accent: #60a5fa; --accent-soft: rgba(96,165,250,0.15);
+        --violet: #a78bfa; --violet-soft: rgba(167,139,250,0.16); --amber: #fbbf24; --amber-soft: rgba(251,191,36,0.14);
+        --crimson: #f87171; --crimson-soft: rgba(248,113,113,0.15); --slate: #94a3b8;
       }
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-
-      html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--text-body);
-      font-family: var(--sans);
-      font-size: 14px;
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: clip;
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--text-body);
+      font-family: var(--sans); font-size: 14px; line-height: 1.55;
+      -webkit-font-smoothing: antialiased; overflow-x: clip;
     }
-
-    @media (forced-colors: active) {
-      button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-        outline: 2px solid Highlight;
-      }
-    }
-
-    button, a, input, select, textarea {
-      font: inherit;
-      color: inherit;
-    }
-
-    button, .nav-btn, .tab-btn, .chip-btn {
-      border: 0;
-      box-shadow: none;
-      background: transparent;
-      cursor: pointer;
-    }
-
+    button, a, input, select, textarea { font: inherit; color: inherit; }
+    button, .nav-btn { border: 0; box-shadow: none; background: transparent; cursor: pointer; }
     button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
+      outline: 2px solid var(--accent); outline-offset: 2px;
     }
-
-    a {
-      color: var(--accent);
-      text-decoration: none;
-    }
+    a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
 
-    /* Shell */
-    .shell {
-      display: grid;
-      grid-template-columns: 236px minmax(0, 1fr);
-      min-height: 100vh;
-      align-items: start;
-    }
-
-    /* Sticky Sidebar */
+    .shell { display: grid; grid-template-columns: 238px minmax(0, 1fr); min-height: 100vh; align-items: start; }
     .sidebar {
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow-y: auto;
-      background: var(--surface);
-      padding: 20px 14px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+      background: var(--surface); padding: 20px 14px; display: flex; flex-direction: column; gap: 18px;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 2px 8px;
-    }
-
+    .brand { display: flex; align-items: center; gap: 10px; padding: 2px 8px; }
     .brand-mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      background: var(--cta);
-      color: var(--cta-text);
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 13px;
-      letter-spacing: -0.02em;
-      flex: 0 0 auto;
+      width: 28px; height: 28px; border-radius: 6px; background: var(--cta); color: var(--cta-text);
+      display: grid; place-items: center; font-weight: 800; font-size: 12px; letter-spacing: -0.02em; flex: 0 0 auto;
     }
-
-    .brand-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.2;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      line-height: 1.25;
-    }
-
-    .nav-list {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
+    .brand-title { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.2; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); line-height: 1.25; }
+    .nav-list { display: flex; flex-direction: column; gap: 2px; }
     .nav-btn {
-      width: 100%;
-      text-align: left;
-      padding: 8px 10px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-body);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      transition: background 120ms ease;
+      width: 100%; text-align: left; padding: 8px 10px; border-radius: 6px; font-size: 13px;
+      font-weight: 500; color: var(--text-body); display: flex; align-items: center; justify-content: space-between;
     }
     .nav-btn:hover { background: var(--surface-alt); color: var(--text); }
-    .nav-btn[aria-current="page"] {
-      background: var(--surface-active);
-      color: var(--text);
-      font-weight: 600;
-    }
+    .nav-btn[aria-current="page"] { background: var(--surface-active); color: var(--text); font-weight: 600; }
+    .nav-hint { font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+    .sidebar-section { padding: 0 8px; display: flex; flex-direction: column; gap: 8px; }
+    .sidebar-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .toggle-strip { display: flex; background: var(--surface-alt); padding: 2px; border-radius: 6px; gap: 2px; }
+    .toggle-strip button { flex: 1; padding: 5px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; color: var(--text-muted); }
+    .toggle-strip button[aria-pressed="true"] { background: var(--bg); color: var(--text); font-weight: 600; }
+    .sidebar-footer { margin-top: auto; padding: 10px 8px 0; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--text-muted); }
 
-    .nav-hint {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .sidebar-section {
-      padding: 0 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .sidebar-label {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-    }
-
-    .toggle-strip {
-      display: flex;
-      background: var(--surface-alt);
-      padding: 2px;
-      border-radius: 6px;
-      gap: 2px;
-    }
-
-    .toggle-strip button {
-      flex: 1;
-      padding: 5px 8px;
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-    .toggle-strip button[aria-pressed="true"] {
-      background: var(--bg);
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    .sidebar-footer {
-      margin-top: auto;
-      padding: 10px 8px 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    /* Main Content */
-    .main {
-      min-width: 0;
-      padding: 24px 36px 48px;
-      max-width: 1140px;
-      width: 100%;
-    }
-
+    .main { min-width: 0; padding: 24px 36px 52px; max-width: 1180px; width: 100%; }
     .view { display: none; }
     .view.active { display: block; }
+    .hero > *, .two-col > *, .composer-grid > *, .replay-grid > *, .evidence-grid > * { min-width: 0; max-width: 100%; }
 
-    /* Hero */
-    .hero > *, .arch-grid > *, .composer-grid > *, .replay-grid > * {
-      min-width: 0;
-      max-width: 100%;
-    }
+    .eyebrow { font-family: var(--mono); font-size: 12px; color: var(--accent); font-weight: 600; margin: 0 0 8px; }
+    h1 { margin: 0 0 10px; font-size: 32px; line-height: 1.14; letter-spacing: -0.025em; color: var(--text); font-weight: 800; }
+    h2 { margin: 0; font-size: 19px; letter-spacing: -0.015em; color: var(--text); font-weight: 700; }
+    h3 { margin: 0 0 6px; font-size: 14px; color: var(--text); font-weight: 650; }
+    .lead { margin: 0 0 16px; font-size: 14.5px; color: var(--text-body); max-width: 56ch; }
+    .muted { color: var(--text-muted); font-size: 12.5px; }
 
-    .hero {
-      display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-      gap: 28px;
-      align-items: start;
-      padding-bottom: 24px;
-    }
-
-    .eyebrow {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--accent);
-      font-weight: 600;
-      margin: 0 0 8px;
-    }
-
-    h1 {
-      margin: 0 0 10px;
-      font-size: 32px;
-      line-height: 1.15;
-      letter-spacing: -0.025em;
-      color: var(--text);
-      font-weight: 700;
-    }
-
-    .lead {
-      margin: 0 0 16px;
-      font-size: 15px;
-      color: var(--text-body);
-      max-width: 56ch;
-    }
-
-    .cta-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 28px; align-items: start; margin-bottom: 24px; }
+    .cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
     .btn-primary {
-      background: var(--cta);
-      color: var(--cta-text);
-      padding: 9px 16px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      background: var(--cta); color: var(--cta-text); padding: 9px 15px; border-radius: 6px;
+      font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
     }
     .btn-primary:hover { opacity: 0.9; text-decoration: none; }
-
     .btn-secondary {
-      background: var(--surface-alt);
-      color: var(--text);
-      padding: 9px 14px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      background: var(--surface-alt); color: var(--text); padding: 9px 13px; border-radius: 6px;
+      font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;
     }
     .btn-secondary:hover { background: var(--surface-active); text-decoration: none; }
 
     .install-bar {
-      background: var(--surface);
-      padding: 10px 12px;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--text);
-      max-width: 100%;
-      min-width: 0;
+      background: var(--surface); padding: 9px 12px; border-radius: 6px;
+      display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 11.5px; color: var(--text);
     }
-
-    .install-bar code {
-      flex: 1 1 auto;
-      min-width: 0;
-      overflow-x: auto;
-      white-space: nowrap;
-      scrollbar-width: thin;
-    }
-
+    .install-bar code { flex: 1 1 auto; min-width: 0; overflow-x: auto; white-space: nowrap; }
     .copy-mini {
-      flex: 0 0 auto;
-      padding: 4px 10px;
-      border-radius: 4px;
-      font-family: var(--sans);
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text);
-      background: var(--surface-active);
-    }
-    .copy-mini:hover { background: var(--hairline); }
-
-    .hero-shot-wrap {
-      background: var(--surface);
-      border-radius: 8px;
-      overflow: hidden;
+      flex: 0 0 auto; padding: 4px 10px; border-radius: 4px; font-family: var(--sans);
+      font-size: 12px; font-weight: 500; color: var(--text); background: var(--surface-active);
     }
 
-    .hero-shot {
-      width: 100%;
-      height: auto;
-      display: block;
+    /* Native 4-State Interactive Cockpit */
+    .cockpit {
+      background: var(--cockpit-bg); color: #f4f5f7; border-radius: 10px; padding: 14px;
+      font-size: 12px; display: flex; flex-direction: column; gap: 10px;
     }
-
-    .shot-caption {
-      padding: 8px 12px;
-      font-size: 12px;
-      color: var(--text-muted);
-      background: var(--surface);
+    .ck-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--cockpit-line); }
+    .ck-title { font-weight: 700; font-size: 13px; color: #fff; }
+    .ck-tabs { display: flex; gap: 10px; font-size: 11px; color: #98a0ac; font-family: var(--mono); }
+    .ck-tabs .on { color: #fff; font-weight: 700; }
+    .ck-state-bar { display: flex; flex-wrap: wrap; gap: 4px; background: rgba(255,255,255,0.06); padding: 3px; border-radius: 6px; }
+    .ck-state-bar button {
+      flex: 1 1 auto; padding: 4px 8px; border-radius: 4px; font-size: 11px; color: #b5bcc7; font-weight: 500;
     }
+    .ck-state-bar button[aria-pressed="true"] { background: rgba(255,255,255,0.14); color: #fff; font-weight: 600; }
+    .ck-card { background: var(--cockpit-card); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; }
+    .ck-goal-lbl { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; color: #98a0ac; }
+    .ck-run-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; }
+    .ck-run-row span.sub { display: block; font-family: var(--mono); font-size: 10.5px; color: #98a0ac; }
+    .ck-chip {
+      font-family: var(--mono); font-size: 10px; padding: 2px 7px; border-radius: 999px;
+      background: rgba(255,255,255,0.08); color: #e5e7eb; white-space: nowrap;
+    }
+    .ck-thread {
+      border-radius: 8px; padding: 10px 12px; background: var(--cockpit-card);
+      border: 1px solid var(--cockpit-line); cursor: pointer; text-align: left; width: 100%; color: #f4f5f7;
+    }
+    .ck-thread.st-moving { border-color: rgba(96,165,250,0.45); }
+    .ck-thread.st-waiting { border-color: rgba(251,191,36,0.45); }
+    .ck-thread.st-stuck { border-color: rgba(248,113,113,0.55); background: rgba(127,29,29,0.22); }
+    .ck-t-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; font-size: 12px; }
+    .ck-t-badge { font-family: var(--mono); font-size: 10.5px; font-weight: 700; }
+    .ck-t-badge.moving { color: #60a5fa; }
+    .ck-t-badge.waiting { color: #fbbf24; }
+    .ck-t-badge.stuck { color: #f87171; }
+    .ck-t-badge.idle { color: #94a3b8; }
+    .ck-prog { height: 4px; background: rgba(255,255,255,0.10); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+    .ck-prog > div { height: 100%; border-radius: 3px; }
+    .ck-team { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 4px; font-size: 11px; color: #98a0ac; }
+    .ck-avatars { display: flex; gap: 6px; flex-wrap: wrap; }
+    .ck-av {
+      padding: 2px 7px; border-radius: 5px; font-family: var(--mono); font-size: 10px;
+      background: rgba(255,255,255,0.08); color: #e5e7eb;
+    }
+    .ck-av.active { color: #60a5fa; background: rgba(96,165,250,0.15); }
+    .ck-av.zzz { color: #94a3b8; }
 
-    /* Telemetry Strip */
+    /* Stats & Section */
     .stats-strip {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      background: var(--surface);
-      padding: 16px 20px;
-      border-radius: 8px;
-      margin-bottom: 28px;
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+      background: var(--surface); padding: 15px 18px; border-radius: 8px; margin-bottom: 24px;
     }
+    .stat-num { font-size: 22px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 26px 0 12px; }
 
-    .stat-num {
-      font-size: 22px;
-      font-weight: 700;
-      color: var(--text);
-      font-variant-numeric: tabular-nums;
-      line-height: 1.2;
+    .filter-strip { display: inline-flex; flex-wrap: wrap; gap: 3px; background: var(--surface-alt); padding: 3px; border-radius: 6px; }
+    .filter-strip button { padding: 5px 11px; border-radius: 4px; font-size: 12px; font-weight: 500; color: var(--text-muted); }
+    .filter-strip button[aria-pressed="true"] { background: var(--bg); color: var(--text); font-weight: 600; }
+
+    /* 12-Capability Matrix */
+    .two-col { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.85fr); gap: 16px; align-items: start; }
+    .cap-list { display: flex; flex-direction: column; gap: 4px; background: var(--surface); padding: 8px; border-radius: 8px; }
+    .cap-row {
+      width: 100%; text-align: left; padding: 9px 11px; border-radius: 6px;
+      display: flex; gap: 10px; align-items: center;
+      font-size: 12.5px; color: var(--text-body);
     }
+    .cap-row:hover { background: var(--surface-alt); }
+    .cap-row[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); }
+    .cap-idx { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--accent); width: 24px; flex: 0 0 auto; }
+    .cap-name { font-weight: 600; color: var(--text); flex: 1 1 auto; min-width: 0; }
+    .cap-cat { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); flex: 0 0 auto; }
 
-    .stat-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 2px;
+    .detail-panel { background: var(--surface); border-radius: 8px; padding: 18px; }
+    .detail-panel pre {
+      margin: 12px 0 0; padding: 10px 12px; background: var(--bg); border-radius: 6px;
+      font-family: var(--mono); font-size: 11.5px; line-height: 1.5; color: var(--text);
+      overflow-x: auto; white-space: pre-wrap;
     }
+    .kv-list { display: grid; gap: 7px; margin-top: 10px; font-size: 12.5px; }
+    .kv-list strong { color: var(--text); }
 
-    /* Sections */
-    .section-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-      margin: 28px 0 12px;
+    /* Tier Strip */
+    .table-wrap { overflow-x: auto; background: var(--surface); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 14px; vertical-align: top; }
+    thead th { color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; background: var(--surface-alt); }
+    tbody tr + tr td { border-top: 1px solid var(--hairline); }
+    td.mono { font-family: var(--mono); font-weight: 700; color: var(--text); white-space: nowrap; }
+
+    /* Graph & Native Swimlane & Bars */
+    .svg-wrap { background: var(--surface); border-radius: 8px; padding: 14px; overflow-x: auto; }
+    .svg-wrap svg { width: 100%; height: auto; display: block; min-width: 560px; }
+    .collab-node { cursor: pointer; }
+    .collab-node rect { fill: var(--bg); stroke: var(--hairline); stroke-width: 1.4; }
+    .collab-node:hover rect { stroke: var(--accent); fill: var(--surface-alt); }
+    .collab-node.selected rect { stroke: var(--accent); stroke-width: 2; fill: var(--accent-soft); }
+    .collab-node text.cn-title { fill: var(--text); font-family: var(--mono); font-size: 11px; font-weight: 700; }
+    .collab-node text.cn-sub { fill: var(--text-muted); font-size: 9.5px; }
+    .swim-dot { cursor: pointer; transition: r 120ms ease; }
+    .swim-dot:hover { r: 8; }
+
+    .bar-card { background: var(--surface); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 13px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+    .bar-track { height: 14px; background: var(--surface-active); border-radius: 5px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 5px; }
+
+    /* Evidence Gallery (1 full-width + 2x2 grid = zero orphans) */
+    .ev-featured {
+      display: block; width: 100%; text-align: left; background: var(--surface);
+      border-radius: 8px; overflow: hidden; margin-bottom: 14px;
     }
-
-    h2 {
-      margin: 0;
-      font-size: 19px;
-      letter-spacing: -0.015em;
-      color: var(--text);
-      font-weight: 650;
+    .ev-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+    .ev-card {
+      display: block; width: 100%; text-align: left; background: var(--surface);
+      border-radius: 8px; overflow: hidden;
     }
+    .ev-card img, .ev-featured img { width: 100%; height: auto; display: block; }
+    .ev-cap { padding: 9px 12px; font-size: 12px; color: var(--text-body); }
+    .ev-cap strong { color: var(--text); display: block; }
 
-    h3 {
-      margin: 0 0 8px;
-      font-size: 14px;
-      color: var(--text);
-      font-weight: 600;
+    dialog.lightbox {
+      max-width: min(94vw, 1280px); max-height: 92vh; padding: 12px;
+      border: 1px solid var(--hairline); border-radius: 10px;
+      background: var(--bg); color: var(--text);
     }
-
-    .muted { color: var(--text-muted); font-size: 13px; }
-
-    /* Interactive Architecture Diagram */
-    .arch-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
-      gap: 16px;
-      align-items: start;
-      margin-bottom: 28px;
-    }
-
-    .arch-canvas-wrap {
-      background: var(--surface);
-      border-radius: 8px;
-      padding: 14px;
-    }
-
-    .arch-svg {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    .arch-node {
-      cursor: pointer;
-    }
-
-    .arch-node rect {
-      fill: var(--bg);
-      stroke: var(--hairline);
-      stroke-width: 1.2;
-      transition: fill 120ms ease, stroke 120ms ease;
-    }
-
-    .arch-node:hover rect {
-      fill: var(--surface-alt);
-      stroke: var(--accent);
-    }
-
-    .arch-node.selected rect {
-      fill: var(--accent-soft);
-      stroke: var(--accent);
-      stroke-width: 1.8;
-    }
-
-    .arch-node text.n-title {
-      fill: var(--text);
-      font-family: var(--sans);
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .arch-node text.n-sub {
-      fill: var(--text-muted);
-      font-family: var(--mono);
-      font-size: 10px;
-    }
-
-    .arch-detail {
-      background: var(--surface);
-      border-radius: 8px;
-      padding: 18px;
-    }
-
-    .arch-detail pre {
-      margin: 12px 0 0;
-      padding: 10px 12px;
-      background: var(--bg);
-      border-radius: 6px;
-      font-family: var(--mono);
-      font-size: 11.5px;
-      line-height: 1.5;
-      color: var(--text);
-      overflow-x: auto;
-      white-space: pre-wrap;
-    }
-
-    .kv-list {
-      display: grid;
-      gap: 8px;
-      margin-top: 10px;
-      font-size: 13px;
-    }
-
-    .kv-row strong { color: var(--text); }
-
-    /* Comparison Table */
-    .table-wrap {
-      overflow-x: auto;
-      background: var(--surface);
-      border-radius: 8px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 10px 14px;
-      vertical-align: top;
-    }
-
-    thead th {
-      color: var(--text-muted);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      font-weight: 600;
-      background: var(--surface-alt);
-    }
-
-    tbody tr + tr td {
-      border-top: 1px solid var(--hairline);
-    }
-
-    td.col-dim { color: var(--text); font-weight: 600; white-space: nowrap; }
-    td.col-berserk { color: var(--text); font-weight: 500; }
+    dialog.lightbox::backdrop { background: rgba(17, 19, 21, 0.72); }
+    dialog.lightbox img { max-width: 100%; max-height: 80vh; display: block; margin: 0 auto; border-radius: 6px; }
+    .lb-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; font-size: 13px; font-weight: 600; }
 
     /* Composer */
-    .composer-grid {
-      display: grid;
-      grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.3fr);
-      gap: 20px;
-      align-items: start;
+    .composer-grid { display: grid; grid-template-columns: minmax(280px, 0.92fr) minmax(0, 1.28fr); gap: 18px; align-items: start; }
+    .panel { background: var(--surface); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 13px; }
+    .field-label { font-size: 12px; font-weight: 600; color: var(--text); display: block; margin-bottom: 6px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    select, input[type="number"], textarea {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--hairline);
+      border-radius: 6px; padding: 8px 10px; font-size: 13px;
     }
-
-    .panel {
-      background: var(--surface);
-      border-radius: 8px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .field-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text);
-      display: block;
-      margin-bottom: 6px;
-    }
-
-    .field-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    select, input[type="text"], input[type="number"], textarea {
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--hairline);
-      border-radius: 6px;
-      padding: 8px 10px;
-      font-size: 13px;
-    }
-
-    textarea {
-      resize: vertical;
-      min-height: 68px;
-    }
-
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      color: var(--text-body);
-    }
-
-    .check-row input { width: auto; }
-
-    .preset-strip {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-
-    .preset-btn {
-      text-align: left;
-      padding: 8px 10px;
-      border-radius: 6px;
-      background: var(--bg);
-      color: var(--text-body);
-      font-size: 12.5px;
-      font-weight: 500;
-    }
-    .preset-btn:hover { background: var(--surface-alt); color: var(--text); }
-    .preset-btn[aria-pressed="true"] {
-      background: var(--accent-soft);
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    .output-tabs {
-      display: flex;
-      gap: 4px;
-      background: var(--surface-alt);
-      padding: 3px;
-      border-radius: 6px;
-    }
-
-    .output-tabs button {
-      padding: 5px 12px;
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-    .output-tabs button[aria-selected="true"] {
-      background: var(--bg);
-      color: var(--text);
-      font-weight: 600;
-    }
-
+    textarea { resize: vertical; min-height: 64px; }
+    .preset-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .preset-btn { text-align: left; padding: 8px 10px; border-radius: 6px; background: var(--bg); color: var(--text-body); font-size: 12.5px; font-weight: 500; }
+    .preset-btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); font-weight: 600; }
+    .warn-note { padding: 8px 10px; border-radius: 6px; background: var(--amber-soft); color: var(--amber); font-size: 12px; font-weight: 500; }
     .code-box {
-      background: var(--bg);
-      border-radius: 6px;
-      padding: 14px;
-      font-family: var(--mono);
-      font-size: 12px;
-      line-height: 1.55;
-      color: var(--text);
-      overflow-x: auto;
-      white-space: pre-wrap;
-      margin: 0;
-      max-height: 360px;
-      overflow-y: auto;
+      background: var(--bg); border-radius: 6px; padding: 14px; font-family: var(--mono); font-size: 12px;
+      line-height: 1.55; color: var(--text); overflow-x: auto; white-space: pre-wrap; margin: 0; max-height: 360px; overflow-y: auto;
     }
 
-    /* Replay Inspector */
+    /* Replay */
     .replay-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--surface);
-      padding: 10px 14px;
-      border-radius: 8px;
-      margin-bottom: 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; background: var(--surface); padding: 10px 14px; border-radius: 8px; margin-bottom: 14px;
     }
+    .replay-grid { display: grid; grid-template-columns: minmax(220px, 0.7fr) minmax(0, 1.5fr); gap: 16px; align-items: start; }
+    .worker-list, .msg-feed { display: flex; flex-direction: column; gap: 5px; max-height: 440px; overflow-y: auto; }
+    .worker-row { display: flex; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 6px; background: var(--bg); font-size: 12px; }
+    .worker-row.is-active { background: var(--accent-soft); }
+    .msg-item { background: var(--bg); border-radius: 6px; padding: 9px 11px; font-size: 12.5px; }
+    .msg-item.is-current { background: var(--accent-soft); }
+    .msg-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 3px; font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+    .scrubber { width: 100%; accent-color: var(--accent); }
 
-    .replay-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .replay-grid {
-      display: grid;
-      grid-template-columns: minmax(230px, 0.7fr) minmax(0, 1.5fr);
-      gap: 16px;
-      align-items: start;
-    }
-
-    .worker-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .worker-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 7px 10px;
-      border-radius: 6px;
-      background: var(--bg);
-      font-size: 12px;
-    }
-
-    .worker-name {
-      font-family: var(--mono);
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .worker-state {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-family: var(--mono);
-    }
-
-    .worker-row.is-active {
-      background: var(--accent-soft);
-    }
-    .worker-row.is-active .worker-state { color: var(--accent); font-weight: 600; }
-
-    .worker-row.is-quota {
-      background: var(--amber-soft);
-    }
-    .worker-row.is-quota .worker-state { color: var(--amber); font-weight: 600; }
-
-    .worker-row.is-stall {
-      background: var(--crimson-soft);
-    }
-    .worker-row.is-stall .worker-state { color: var(--crimson); font-weight: 600; }
-
-    .msg-feed {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 460px;
-      overflow-y: auto;
-    }
-
-    .msg-item {
-      background: var(--bg);
-      border-radius: 6px;
-      padding: 10px 12px;
-      font-size: 12.5px;
-    }
-    .msg-item.is-current {
-      background: var(--accent-soft);
-    }
-
-    .msg-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 4px;
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .msg-agent { color: var(--text); font-weight: 600; }
-    .msg-seq { color: var(--accent); font-weight: 600; }
-
-    .scrubber {
-      width: 100%;
-      accent-color: var(--accent);
-      margin-top: 6px;
-    }
-
-    /* Install Recipes */
-    .recipe-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-      align-items: start;
-    }
-
-    .recipe-card {
-      background: var(--surface);
-      border-radius: 8px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .recipe-card pre {
-      margin: 0;
-      background: var(--bg);
-      padding: 10px 12px;
-      border-radius: 6px;
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--text);
-      overflow-x: auto;
-    }
+    /* Recipes */
+    .recipe-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+    .recipe-card { background: var(--surface); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .recipe-card pre { margin: 0; background: var(--bg); padding: 10px 12px; border-radius: 6px; font-family: var(--mono); font-size: 12px; color: var(--text); overflow-x: auto; }
 
     .toast {
-      position: fixed;
-      bottom: 18px;
-      right: 18px;
-      background: var(--cta);
-      color: var(--cta-text);
-      padding: 8px 14px;
-      border-radius: 6px;
-      font-size: 12.5px;
-      font-weight: 500;
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(6px);
-      transition: opacity 150ms ease, transform 150ms ease;
+      position: fixed; bottom: 18px; right: 18px; background: var(--cta); color: var(--cta-text);
+      padding: 8px 14px; border-radius: 6px; font-size: 12.5px; font-weight: 500;
+      opacity: 0; pointer-events: none; transform: translateY(6px); transition: opacity 140ms ease, transform 140ms ease;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; }
     }
-
-    /* Responsive */
     @media (max-width: 1024px) {
-      .hero, .arch-grid, .composer-grid, .replay-grid {
-        grid-template-columns: 1fr;
-      }
-      .main { padding: 20px 20px 40px; }
+      .hero, .two-col, .composer-grid, .replay-grid { grid-template-columns: 1fr; }
+      .main { padding: 20px 20px 44px; }
     }
-
     @media (max-width: 768px) {
-      .shell {
-        grid-template-columns: 1fr;
-      }
-      .sidebar {
-        position: static;
-        height: auto;
-        padding: 14px 16px;
-        gap: 12px;
-      }
-      .nav-list {
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 4px;
-      }
-      .nav-btn {
-        width: auto;
-        padding: 6px 10px;
-      }
-      .nav-hint { display: none; }
-      .sidebar-footer { display: none; }
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; padding: 14px 16px; gap: 12px; }
+      .nav-list { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+      .nav-btn { width: auto; padding: 6px 10px; }
+      .nav-hint, .sidebar-footer { display: none; }
       .stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .recipe-grid, .viz-pair { grid-template-columns: 1fr; }
-      .field-row, .preset-strip { grid-template-columns: 1fr; }
+      .ev-grid, .recipe-grid, .field-row, .preset-strip { grid-template-columns: 1fr; }
       h1 { font-size: 25px; }
-    }
-
-    /* Collaboration Graph View */
-    .viz-card {
-      background: var(--surface);
-      border-radius: 8px;
-      overflow: hidden;
-    }
-    .viz-card img {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-    .viz-pair {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-      align-items: start;
-      margin-top: 20px;
-    }
-    .filter-strip {
-      display: inline-flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      background: var(--surface-alt);
-      padding: 3px;
-      border-radius: 6px;
-    }
-    .filter-strip button {
-      padding: 5px 11px;
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-    .filter-strip button[aria-pressed="true"] {
-      background: var(--bg);
-      color: var(--text);
-      font-weight: 600;
-    }
-    .collab-edge { transition: opacity 150ms ease; }
-    .collab-edge.dim { opacity: 0.08; }
-    .collab-node { cursor: pointer; }
-    .collab-node rect {
-      fill: var(--bg);
-      stroke: var(--hairline);
-      stroke-width: 1.4;
-      transition: fill 120ms ease, stroke 120ms ease;
-    }
-    .collab-node:hover rect { stroke: var(--accent); fill: var(--surface-alt); }
-    .collab-node.selected rect { stroke: var(--accent); stroke-width: 2; fill: var(--accent-soft); }
-    .collab-node text.cn-title {
-      fill: var(--text);
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 700;
-    }
-    .collab-node text.cn-sub {
-      fill: var(--text-muted);
-      font-family: var(--sans);
-      font-size: 9.5px;
     }
   </style>
 </head>
@@ -937,34 +347,19 @@
   <div class="shell">
     <aside class="sidebar" aria-label="Primary navigation">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">SP</div>
+        <div class="brand-mark" aria-hidden="true">SS</div>
         <div>
-          <div class="brand-title">SwarmPower</div>
-          <div class="brand-sub" data-i18n="brandSub">Antigravity 蜂群狂暴模式</div>
+          <div class="brand-title">SuperSwarm</div>
+          <div class="brand-sub" data-i18n="brandSub">+ / ++ / +++ 原生能力全拉满</div>
         </div>
       </div>
 
       <nav class="nav-list">
-        <button class="nav-btn" data-view="overview" aria-current="page">
-          <span data-i18n="navOverview">机制与总览</span>
-          <span class="nav-hint">01</span>
-        </button>
-        <button class="nav-btn" data-view="collab">
-          <span data-i18n="navCollab">协作图谱与实录</span>
-          <span class="nav-hint">02</span>
-        </button>
-        <button class="nav-btn" data-view="composer">
-          <span data-i18n="navComposer">狂暴指令生成器</span>
-          <span class="nav-hint">03</span>
-        </button>
-        <button class="nav-btn" data-view="inspector">
-          <span data-i18n="navInspector">留言板回放器</span>
-          <span class="nav-hint">04</span>
-        </button>
-        <button class="nav-btn" data-view="install">
-          <span data-i18n="navInstall">30 秒上手</span>
-          <span class="nav-hint">05</span>
-        </button>
+        <button class="nav-btn" data-view="overview" aria-current="page"><span data-i18n="navOverview">12 项原生矩阵</span><span class="nav-hint">01</span></button>
+        <button class="nav-btn" data-view="collab"><span data-i18n="navCollab">协作图谱与证据</span><span class="nav-hint">02</span></button>
+        <button class="nav-btn" data-view="composer"><span data-i18n="navComposer">+/++/+++ 生成器</span><span class="nav-hint">03</span></button>
+        <button class="nav-btn" data-view="inspector"><span data-i18n="navInspector">留言板回放器</span><span class="nav-hint">04</span></button>
+        <button class="nav-btn" data-view="install"><span data-i18n="navInstall">30 秒上手</span><span class="nav-hint">05</span></button>
       </nav>
 
       <div class="sidebar-section">
@@ -984,199 +379,126 @@
       </div>
 
       <div class="sidebar-footer">
-        <a href="https://github.com/Harzva/swarm-power" target="_blank" rel="noreferrer">GitHub · Harzva/swarm-power</a>
+        <a href="https://github.com/Harzva/superswarm" target="_blank" rel="noreferrer">GitHub · Harzva/superswarm</a>
         <span data-i18n="footerNote">MIT 开源 · 100% 离线零上传</span>
       </div>
     </aside>
 
     <main class="main" id="main">
-      <!-- VIEW 1: OVERVIEW & INTERNALS -->
+      <!-- VIEW 1: OVERVIEW + NATIVE 12-CAPABILITY MATRIX + NATIVE 4-STATE COCKPIT -->
       <section class="view active" id="view-overview" aria-labelledby="hero-title">
         <div class="hero">
           <div>
-            <p class="eyebrow" data-i18n="heroEyebrow">ANTIGRAVITY NATIVE SWARM · 深度机制拆解</p>
-            <h1 id="hero-title" data-i18n="heroTitle">为你的 Swarm 开启狂暴模式</h1>
+            <p class="eyebrow" data-i18n="heroEyebrow">ANTIGRAVITY NATIVE SWARM · + / ++ / +++ / UNCAPPED</p>
+            <h1 id="hero-title" data-i18n="heroTitle">SuperSwarm：把原生 12 项蜂群能力全部拉满</h1>
             <p class="lead" data-i18n="heroLead">
-              Google Antigravity 原生 /swarm 已经把 0 Token 休眠、隔离工作树、#channel 频道路由、模型热切换和 3 分钟防停滞哨兵都做好了——只是默认太保守。SwarmPower 把它的底层彻底挖清楚，并给你一套开箱即用的 6–16 并发 /swarmpro 狂暴套件。
+              Google Antigravity 原生 /swarm 已经内置了 0 Token 休眠、4 态实时看板、隔离工作树、#channel 频道路由与原地模型热切换——没有硬性水平人数上限。本页全部使用原生 HTML/CSS/SVG 清晰渲染；真实实机截图保留在「协作图谱与证据」库供点击放大核验。
             </p>
             <div class="cta-row">
-              <button class="btn-primary" type="button" data-goto="composer" data-i18n="ctaCompose">生成狂暴指令</button>
-              <button class="btn-secondary" type="button" data-goto="inspector" data-i18n="ctaReplay">查看实机回放</button>
-              <a class="btn-secondary" href="https://github.com/Harzva/swarm-power" target="_blank" rel="noreferrer" data-i18n="ctaRepo">打开 GitHub 仓库</a>
+              <button class="btn-primary" type="button" data-goto="composer" data-i18n="ctaCompose">生成 +/++/+++ 指令</button>
+              <button class="btn-secondary" type="button" data-goto="collab" data-i18n="ctaEvidence">查看 5 张实机证据</button>
+              <a class="btn-secondary" href="https://github.com/Harzva/superswarm" target="_blank" rel="noreferrer" data-i18n="ctaRepo">GitHub 仓库</a>
             </div>
             <div class="install-bar">
-              <code id="quick-install-cmd">git clone https://github.com/Harzva/swarm-power &amp;&amp; python3 swarm-power/swarmpower.py install</code>
+              <code id="quick-install-cmd">git clone https://github.com/Harzva/superswarm &amp;&amp; python3 superswarm/superswarm.py install</code>
               <button class="copy-mini" type="button" data-copy-target="quick-install-cmd" data-i18n="btnCopy">复制</button>
             </div>
           </div>
 
-          <div class="hero-shot-wrap">
-            <img class="hero-shot" src="docs/screens/swarm-live-turbo-11workers.png" alt="Antigravity SwarmPro Turbo live screenshot showing 11 parallel workers running MobileCore P0-P3 & iOS Upgrade" width="2000" height="1161" />
-            <div class="shot-caption" data-i18n="heroCaption">实机截图：SwarmPro 狂暴模式同时拉起 10 个并行任务智能体 + 1 个 monitor（隐私浮层与路径已脱敏）。</div>
-          </div>
-        </div>
-
-        <div class="stats-strip" aria-label="Anonymized telemetry benchmarks">
-          <div>
-            <div class="stat-num">32</div>
-            <div class="stat-label" data-i18n="statSessions">真实本地 Swarm 会话统计</div>
-          </div>
-          <div>
-            <div class="stat-num">2,658</div>
-            <div class="stat-label" data-i18n="statMsgs">共享留言板消息总量</div>
-          </div>
-          <div>
-            <div class="stat-num">57.4%</div>
-            <div class="stat-label" data-i18n="statSeq">#seq 引用替代粘贴日志</div>
-          </div>
-          <div>
-            <div class="stat-num">0.5%</div>
-            <div class="stat-label" data-i18n="statAll">@all 广播极克制 (13/2658)</div>
-          </div>
-        </div>
-
-        <div class="section-head">
-          <h2 data-i18n="archTitle">交互式底层架构图（点击任意节点拆解机制）</h2>
-          <span class="muted" data-i18n="archSub">4 个工具 · 4 个本地文件 · 零 Token 休眠调度</span>
-        </div>
-
-        <div class="arch-grid">
-          <div class="arch-canvas-wrap">
-            <svg class="arch-svg" viewBox="0 0 620 310" role="img" aria-label="Interactive Antigravity Swarm Architecture Diagram">
-              <defs>
-                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" opacity="0.45"></path>
-                </marker>
-              </defs>
-              <!-- Edges -->
-              <g stroke="currentColor" stroke-opacity="0.28" stroke-width="1.4" fill="none" marker-end="url(#arrow)">
-                <path d="M 150 62 L 228 62" />
-                <path d="M 392 62 L 458 62" />
-                <path d="M 310 92 L 310 128" />
-                <path d="M 228 160 L 160 160" />
-                <path d="M 392 160 L 458 160" />
-                <path d="M 310 190 L 310 226" />
-                <path d="M 150 256 L 228 256" />
-                <path d="M 392 256 L 458 256" />
-              </g>
-
-              <g class="arch-node selected" data-node="coordinator" tabindex="0" role="button">
-                <rect x="20" y="32" width="130" height="60" rx="6" />
-                <text class="n-title" x="34" y="57">Coordinator</text>
-                <text class="n-sub" x="34" y="75">4-tool control</text>
-              </g>
-
-              <g class="arch-node" data-node="board" tabindex="0" role="button">
-                <rect x="228" y="32" width="164" height="60" rx="6" />
-                <text class="n-title" x="242" y="57">board.jsonl</text>
-                <text class="n-sub" x="242" y="75">#seq append-only ledger</text>
-              </g>
-
-              <g class="arch-node" data-node="plan" tabindex="0" role="button">
-                <rect x="458" y="32" width="142" height="60" rx="6" />
-                <text class="n-title" x="472" y="57">plan.json</text>
-                <text class="n-sub" x="472" y="75">Swarm UI Overview</text>
-              </g>
-
-              <g class="arch-node" data-node="channels" tabindex="0" role="button">
-                <rect x="20" y="130" width="140" height="60" rx="6" />
-                <text class="n-title" x="34" y="155">#channel Router</text>
-                <text class="n-sub" x="34" y="173">@#area &amp; doorbell</text>
-              </g>
-
-              <g class="arch-node" data-node="members" tabindex="0" role="button">
-                <rect x="228" y="130" width="164" height="60" rx="6" />
-                <text class="n-title" x="242" y="155">members.json</text>
-                <text class="n-sub" x="242" y="173">0-token waiting park</text>
-              </g>
-
-              <g class="arch-node" data-node="monitor" tabindex="0" role="button">
-                <rect x="458" y="130" width="142" height="60" rx="6" />
-                <text class="n-title" x="472" y="155">monitor</text>
-                <text class="n-sub" x="472" y="173">*/3 * * * * cron</text>
-              </g>
-
-              <g class="arch-node" data-node="share" tabindex="0" role="button">
-                <rect x="20" y="226" width="130" height="60" rx="6" />
-                <text class="n-title" x="34" y="251">workspace:share</text>
-                <text class="n-sub" x="34" y="269">isolated worktrees</text>
-              </g>
-
-              <g class="arch-node" data-node="hotswap" tabindex="0" role="button">
-                <rect x="228" y="226" width="164" height="60" rx="6" />
-                <text class="n-title" x="242" y="251">model hot-swap</text>
-                <text class="n-sub" x="242" y="269">zero context loss</text>
-              </g>
-
-              <g class="arch-node" data-node="verifier" tabindex="0" role="button">
-                <rect x="458" y="226" width="142" height="60" rx="6" />
-                <text class="n-title" x="472" y="251">verifier (1:3-4)</text>
-                <text class="n-sub" x="472" y="269">read-only full gate</text>
-              </g>
-            </svg>
-          </div>
-
-          <div class="arch-detail" id="arch-detail">
-            <h3 id="ad-title">Coordinator</h3>
-            <p id="ad-desc" class="muted" style="margin:0"></p>
-            <div class="kv-list">
-              <div class="kv-row"><strong data-i18n="adVanillaLbl">原生默认：</strong><span id="ad-vanilla"></span></div>
-              <div class="kv-row"><strong data-i18n="adBerserkLbl">狂暴模式：</strong><span id="ad-berserk"></span></div>
+          <!-- Native Crisp Interactive 4-State Cockpit (NOT a screenshot!) -->
+          <div class="cockpit" aria-label="Interactive native 4-state Swarm UI simulation">
+            <div class="ck-top">
+              <div>
+                <div class="ck-title" data-i18n="ckTitle">原生 4 态 Swarm UI 交互预览（非截图）</div>
+              </div>
+              <div class="ck-tabs"><span class="on">Overview</span><span>Board 12</span><span>Members 9</span><span>Graph</span></div>
             </div>
-            <pre id="ad-snippet"></pre>
+            <div class="ck-state-bar" role="group" aria-label="Switch native UI state">
+              <button type="button" data-ck="moving" aria-pressed="true">Moving (蓝)</button>
+              <button type="button" data-ck="waiting" aria-pressed="false">Waiting (黄)</button>
+              <button type="button" data-ck="stuck" aria-pressed="false">Stuck (红)</button>
+              <button type="button" data-ck="idle" aria-pressed="false">Not started (灰)</button>
+            </div>
+            <div class="ck-card">
+              <div class="ck-goal-lbl">GOAL ← plan.json</div>
+              <div style="font-weight:700;color:#fff;font-size:13px" data-i18n="ckGoalTitle">小模书暖纸感改版与年报分包</div>
+              <div class="ck-run-row"><div>Edit format.js<span class="sub">Running 4 · live tool stream</span></div><span class="ck-chip">tokens-shell</span></div>
+              <div class="ck-run-row"><div>Verify WrappedExample stats<span class="sub">read-only subpkg check</span></div><span class="ck-chip">wrapped-subpkg</span></div>
+            </div>
+            <div id="ck-threads"></div>
+            <div class="ck-team">
+              <span>The team</span>
+              <div class="ck-avatars">
+                <span class="ck-av active">● discover</span>
+                <span class="ck-av active">● server</span>
+                <span class="ck-av zzz">Zzz ranking</span>
+                <span class="ck-av zzz">Zzz audit (0 tok)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-strip">
+          <div><div class="stat-num">99</div><div class="stat-label" data-i18n="stMax">本机单场实测最高累计成员</div></div>
+          <div><div class="stat-num" style="color:var(--violet)">2,157</div><div class="stat-label" data-i18n="stPeer">点对点直连协作边 (34.5%)</div></div>
+          <div><div class="stat-num" style="color:var(--crimson)">283</div><div class="stat-label" data-i18n="stRej">Verifier 打回返修 (48.3%)</div></div>
+          <div><div class="stat-num" style="color:var(--accent)">190</div><div class="stat-label" data-i18n="stMon">monitor 哨兵停滞救场</div></div>
+        </div>
+
+        <div class="section-head">
+          <h2 data-i18n="capTitle">12 项原生 Antigravity Swarm 能力全拉满矩阵</h2>
+          <div class="filter-strip" role="group" aria-label="Capability filter">
+            <button type="button" data-capf="all" aria-pressed="true" data-i18n="cfAll">全部 (12)</button>
+            <button type="button" data-capf="ui" aria-pressed="false" data-i18n="capUi">UI 可视化</button>
+            <button type="button" data-capf="scale" aria-pressed="false" data-i18n="capScale">并发隔离</button>
+            <button type="button" data-capf="resilience" aria-pressed="false" data-i18n="capRes">容错闭环</button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="cap-list" id="cap-list"></div>
+          <div class="detail-panel" id="cap-detail">
+            <h3 id="capd-title"></h3>
+            <p class="muted" id="capd-desc" style="margin:0"></p>
+            <div class="kv-list">
+              <div><strong data-i18n="lblVanilla">原生默认：</strong><span id="capd-van"></span></div>
+              <div><strong data-i18n="lblMaxed">SuperSwarm 拉满：</strong><span id="capd-max"></span></div>
+            </div>
+            <pre id="capd-code"></pre>
           </div>
         </div>
 
         <div class="section-head">
-          <h2 data-i18n="matrixTitle">7 大未开发潜力：原生 /swarm vs /swarmpro 狂暴模式</h2>
+          <h2 data-i18n="tierTitle">4 档并发体系（+ / ++ / +++ / 不设限）</h2>
         </div>
-
         <div class="table-wrap">
           <table>
             <thead>
-              <tr>
-                <th data-i18n="thDim">机制维度</th>
-                <th data-i18n="thVanilla">原生 /swarm 默认</th>
-                <th data-i18n="thBerserk">SwarmPower /swarmpro 狂暴模式</th>
-              </tr>
+              <tr><th data-i18n="thTier">档位 / 快捷符号</th><th data-i18n="thWorkers">活跃并发</th><th data-i18n="thScene">适用场景</th><th data-i18n="thAuto">自动拉满机制</th></tr>
             </thead>
-            <tbody id="matrix-body"></tbody>
+            <tbody>
+              <tr><td class="mono">plus / +</td><td>6–8</td><td data-i18n="trPlusS">日常中型功能、单仓前后端 + QA</td><td data-i18n="trPlusA">plan.json + 单文件归属 + 只读 verifier + monitor</td></tr>
+              <tr><td class="mono">pro / ++ / 狂暴</td><td>8–16</td><td data-i18n="trProS">跨端全栈、多模块重构（甜点主力）</td><td data-i18n="trProA">+ #channel 自动分频 + workspace:share + Screenshot: 时间线</td></tr>
+              <tr><td class="mono">ultra / +++ / 超载</td><td>16–32 (波次 50–100+)</td><td data-i18n="trUltS">大仓迁移、多维深研、大规模批处理</td><td data-i18n="trUltA">+ tasks/n 分片 + 分层助手 (≤10层) + fork + -j2 + 热切模型</td></tr>
+              <tr><td class="mono">&lt;N&gt; / uncapped</td><td data-i18n="trUncW">不设硬上限</td><td data-i18n="trUncS">只读审稿 / 文献 / 全量资产扫描</td><td data-i18n="trUncA">&gt;32 仅提示资源风险；写代码建议波次池 ≤24</td></tr>
+            </tbody>
           </table>
         </div>
       </section>
 
-      <!-- VIEW 2: COLLABORATION GRAPH & ANATOMY -->
+      <!-- VIEW 2: NATIVE COLLABORATION GRAPH, SWIMLANE, MACRO BARS & EVIDENCE GALLERY -->
       <section class="view" id="view-collab" aria-labelledby="collab-title">
         <div class="section-head" style="margin-top:0">
           <div>
-            <h2 id="collab-title" data-i18n="collabTitle">右侧 Swarm UI 解剖 &amp; 真实多智能体协作图谱</h2>
-            <p class="muted" style="margin:4px 0 0" data-i18n="collabSub">基于真实完成的 33 分 34 秒 MobileCore 跨端升级（12 角色 · 44 条留言）与 32 场本地蜂群宏观统计（558 成员 · 6,243 条协作边）。</p>
+            <h2 id="collab-title" data-i18n="collabTitle">原生矢量协作图谱、33 分钟泳道 &amp; 5 张实机证据库</h2>
+            <p class="muted" style="margin:4px 0 0" data-i18n="collabSub">图谱、泳道和宏观柱图均由 SVG/CSS 原生高清渲染（放大不糊）；底部保留 5 张脱敏实机原图供点击放大留证。</p>
           </div>
         </div>
 
-        <div class="stats-strip" style="margin-bottom:20px">
-          <div>
-            <div class="stat-num">33m 34s</div>
-            <div class="stat-label" data-i18n="cstatDur">实录端到端耗时 (#1→#44)</div>
-          </div>
-          <div>
-            <div class="stat-num" style="color:var(--violet)">2,157</div>
-            <div class="stat-label" data-i18n="cstatPeer">点对点直连边 (34.5%)</div>
-          </div>
-          <div>
-            <div class="stat-num" style="color:var(--crimson)">283</div>
-            <div class="stat-label" data-i18n="cstatReject">Verifier 打回返修 (48.3%)</div>
-          </div>
-          <div>
-            <div class="stat-num" style="color:var(--accent)">190</div>
-            <div class="stat-label" data-i18n="cstatRescue">monitor 哨兵停滞救场</div>
-          </div>
-        </div>
-
-        <div class="section-head" style="margin-top:8px">
-          <h2 data-i18n="cgTitle">交互式有向协作图谱（筛选边类型 · 点击节点查看实录）</h2>
+        <div class="section-head" style="margin-top:12px">
+          <h2 data-i18n="cgTitle">1. 有向协作拓扑（12 角色 · 44 条实测留言）</h2>
           <div class="filter-strip" role="group" aria-label="Edge filter">
-            <button type="button" data-cfilter="all" aria-pressed="true" data-i18n="cfAll">全部</button>
+            <button type="button" data-cfilter="all" aria-pressed="true" data-i18n="cfAll2">全部</button>
             <button type="button" data-cfilter="peer" aria-pressed="false" data-i18n="cfPeer">Peer 互答</button>
             <button type="button" data-cfilter="verifier" aria-pressed="false" data-i18n="cfVerifier">验收回环</button>
             <button type="button" data-cfilter="monitor" aria-pressed="false" data-i18n="cfMonitor">哨兵救场</button>
@@ -1184,9 +506,9 @@
           </div>
         </div>
 
-        <div class="arch-grid">
-          <div class="arch-canvas-wrap">
-            <svg class="arch-svg" id="collab-svg" viewBox="0 0 700 350" role="img" aria-label="Interactive 12-agent directed collaboration graph">
+        <div class="two-col">
+          <div class="svg-wrap">
+            <svg viewBox="0 0 700 330" role="img" aria-label="Interactive 12-agent directed collaboration graph">
               <defs>
                 <marker id="cm-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#2563eb"/></marker>
                 <marker id="cm-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#7c3aed"/></marker>
@@ -1197,106 +519,117 @@
               <g id="collab-nodes"></g>
             </svg>
           </div>
-          <div class="arch-detail" id="collab-detail">
+          <div class="detail-panel">
             <h3 id="cd-title">coordinator</h3>
-            <p id="cd-desc" class="muted" style="margin:0"></p>
+            <p class="muted" id="cd-desc" style="margin:0"></p>
             <div class="kv-list">
-              <div class="kv-row"><strong data-i18n="cdPostsLbl">真实发言数：</strong><span id="cd-posts"></span></div>
-              <div class="kv-row"><strong data-i18n="cdPeersLbl">主要协作对象：</strong><span id="cd-peers"></span></div>
-              <div class="kv-row"><strong data-i18n="cdKeyLbl">关键里程碑：</strong><span id="cd-key"></span></div>
+              <div><strong data-i18n="cdPosts">发言数：</strong><span id="cd-posts"></span></div>
+              <div><strong data-i18n="cdPeers">主要协作：</strong><span id="cd-peers"></span></div>
+              <div><strong data-i18n="cdKey">关键节点：</strong><span id="cd-key"></span></div>
             </div>
             <pre id="cd-log"></pre>
           </div>
         </div>
 
         <div class="section-head">
-          <h2 data-i18n="liveUiTitle">原生 12 项能力全拉满：plan.json 实时看板 &amp; Stuck 熔断实录</h2>
+          <h2 data-i18n="swTitle">2. 原生交互式 33 分钟泳道（点击任意 #seq 圆点看详情）</h2>
+          <span class="muted" id="swim-readout">Click any dot to inspect timestamp &amp; event</span>
         </div>
-        <div class="viz-card" style="margin-bottom:16px">
-          <img src="docs/screens/viz-plan-json-live-mapping.png" alt="1-to-1 mapping from plan.json to live Antigravity Swarm UI showing Running 4, 1 of 8 tasks done, 3 Threads, and Zzz 0-token sleeping avatars" width="1600" height="1040" />
-        </div>
-        <div class="viz-card" style="margin-bottom:20px">
-          <img src="docs/screens/viz-live-states-progress-and-stuck.png" alt="Side-by-side live native Swarm UI captures showing normal Moving 3/4 progress and red Stuck 1 error recovery card" width="1600" height="980" />
+        <div class="svg-wrap">
+          <svg id="swim-svg" viewBox="0 0 920 350" role="img" aria-label="Interactive 33-minute 12-agent execution swimlane"></svg>
         </div>
 
         <div class="section-head">
-          <h2 data-i18n="anatTitle">右侧 Swarm UI 解剖截图</h2>
+          <h2 data-i18n="macTitle">3. 32 场真实蜂群宏观分布（原生 CSS 条形图）</h2>
         </div>
-        <div class="viz-card">
-          <img src="docs/screens/swarm-ui-right-panel-anatomy.png" alt="Annotated right-panel anatomy of Antigravity Swarm UI showing Overview, Board, Members, Graph, Subagents 11, and Background Tasks 4" width="1600" height="980" />
+        <div class="ev-grid">
+          <div class="bar-card">
+            <h3>有向协作边分布（6,243 条）</h3>
+            <div><div class="bar-head"><span>Coordinator → Worker</span><span class="mono">3,303 (52.9%)</span></div><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--accent)"></div></div></div>
+            <div><div class="bar-head"><span>Peer ↔ Peer 直连</span><span class="mono">2,157 (34.5%)</span></div><div class="bar-track"><div class="bar-fill" style="width:65.3%;background:var(--violet)"></div></div></div>
+            <div><div class="bar-head"><span>Worker → Coordinator</span><span class="mono">593 (9.5%)</span></div><div class="bar-track"><div class="bar-fill" style="width:18%;background:var(--slate)"></div></div></div>
+            <div><div class="bar-head"><span>Monitor → Worker 救场</span><span class="mono">190 (3.0%)</span></div><div class="bar-track"><div class="bar-fill" style="width:5.8%;background:var(--crimson)"></div></div></div>
+          </div>
+          <div class="bar-card">
+            <h3>对抗式验收与收尾退役</h3>
+            <div><div class="bar-head"><span>Author → Verifier 送审</span><span class="mono">586</span></div><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--accent)"></div></div></div>
+            <div><div class="bar-head"><span>Verifier → Author 打回返修</span><span class="mono">283 (48.3%)</span></div><div class="bar-track"><div class="bar-fill" style="width:48.3%;background:var(--crimson)"></div></div></div>
+            <div><div class="bar-head"><span>优雅退役成员 (415 / 558)</span><span class="mono">74.4%</span></div><div class="bar-track"><div class="bar-fill" style="width:74.4%;background:var(--amber)"></div></div></div>
+          </div>
         </div>
 
-        <div class="viz-pair">
-          <div class="viz-card">
-            <img src="docs/screens/viz-33min-swimlane.png" alt="33-minute 12-agent execution swimlane timeline of 44 real board messages" width="1600" height="960" />
-          </div>
-          <div class="viz-card">
-            <img src="docs/screens/viz-macro-32-swarms.png" alt="Macro collaboration telemetry across 32 local swarms: 558 members and 6,243 directed edges" width="1600" height="860" />
-          </div>
+        <div class="section-head">
+          <h2 data-i18n="evTitle">4. 实机证据留存库（5 张脱敏原图 · 点击放大）</h2>
+        </div>
+        <button type="button" class="ev-featured" data-lightbox="docs/screens/swarm-live-running-9workers.png" data-caption="实机满载运行态：Running 4 实时工具流 · 1 of 8 done · 3 Threads · Zzz 0-Token 休眠（已裁去顶栏与 Hash）">
+          <img src="docs/screens/swarm-live-running-9workers.png" alt="Live running 9-worker Antigravity Swarm UI capture" width="1385" height="1275" />
+          <div class="ev-cap"><strong>证据 01（主图）· 满载运行态 9 并发</strong>Running 4 · 1 of 8 done · Threads · The team (active + Zzz)</div>
+        </button>
+        <div class="ev-grid">
+          <button type="button" class="ev-card" data-lightbox="docs/screens/swarm-live-progress-3of8.png" data-caption="实机进度态：GOAL · 3 of 8 tasks done · Moving 3/4（本地路径已脱敏）">
+            <img src="docs/screens/swarm-live-progress-3of8.png" alt="Swarm UI 3 of 8 tasks done Moving 3/4" width="894" height="1054" />
+            <div class="ev-cap"><strong>证据 02 · GOAL 与 Moving 3/4 推进态</strong>3 of 8 done · UP NEXT 排队中</div>
+          </button>
+          <button type="button" class="ev-card" data-lightbox="docs/screens/swarm-live-waiting-4states.png" data-caption="实机 4 态完整展开：黄色 Waiting on @coordinator · 蓝色 Moving · 灰色 Not started">
+            <img src="docs/screens/swarm-live-waiting-4states.png" alt="Swarm UI Waiting on @coordinator state capture" width="929" height="905" />
+            <div class="ev-cap"><strong>证据 03 · 黄色 Waiting on @coordinator</strong>4 态面板完整齐集（蓝/黄/红/灰）</div>
+          </button>
+          <button type="button" class="ev-card" data-lightbox="docs/screens/swarm-live-stuck-alert.png" data-caption="实机故障态：红色 Stuck 1 告警 (@discover-page hit an error)">
+            <img src="docs/screens/swarm-live-stuck-alert.png" alt="Swarm UI red Stuck 1 alert" width="820" height="640" />
+            <div class="ev-cap"><strong>证据 04 · 红色 Stuck 1 熔断告警</strong>精准定位失败工人，不丢上下文恢复</div>
+          </button>
+          <button type="button" class="ev-card" data-lightbox="docs/screens/swarm-live-turbo-11workers.png" data-caption="实机 11 并发启动态：MobileCore P0-P3 &amp; iOS Upgrade（隐私浮层已脱敏）">
+            <img src="docs/screens/swarm-live-turbo-11workers.png" alt="11-worker MobileCore launch capture" width="2000" height="1161" />
+            <div class="ev-cap"><strong>证据 05 · 11 并发 MobileCore 启动实录</strong>24s Turn-1 扇出 · 33m34s 闭环</div>
+          </button>
         </div>
       </section>
 
-      <!-- VIEW 3: BERSERK COMPOSER -->
+      <!-- VIEW 3: +/++/+++ COMPOSER -->
       <section class="view" id="view-composer" aria-labelledby="composer-title">
         <div class="section-head" style="margin-top:0">
           <div>
-            <h2 id="composer-title" data-i18n="compTitle">狂暴指令与 plan.json 生成器</h2>
-            <p class="muted" style="margin:4px 0 0" data-i18n="compSub">选一个场景模板，自动分配零冲突文件归属、1:3–4 只读验收员和合法的 Swarm UI plan.json。</p>
+            <h2 id="composer-title" data-i18n="compTitle">/superswarm (+ / ++ / +++ / 不设限) 指令生成器</h2>
+            <p class="muted" style="margin:4px 0 0" data-i18n="compSub">取消 16 人硬封顶：按档位自动生成单文件归属矩阵、分层规则与合法 plan.json。</p>
           </div>
         </div>
-
         <div class="composer-grid">
           <div class="panel">
             <div>
-              <span class="field-label" data-i18n="lblPreset">场景模板（6 套实战架构）</span>
+              <span class="field-label" data-i18n="lblPreset">场景模板（6 套）</span>
               <div class="preset-strip" id="preset-strip"></div>
             </div>
-
             <div class="field-row">
               <div>
-                <label class="field-label" for="mode-select" data-i18n="lblMode">并发模式</label>
+                <label class="field-label" for="mode-select" data-i18n="lblMode">档位（+ / ++ / +++）</label>
                 <select id="mode-select">
-                  <option value="pro">Standard Pro (6+)</option>
-                  <option value="turbo" selected>Turbo / 狂暴 (8–16)</option>
-                  <option value="custom">Custom N</option>
+                  <option value="plus">plus / + (6–8)</option>
+                  <option value="pro" selected>pro / ++ / 狂暴 (8–16)</option>
+                  <option value="ultra">ultra / +++ / 超载 (16–32)</option>
+                  <option value="uncapped">uncapped / 不设限 (&lt;N&gt;)</option>
                 </select>
               </div>
               <div>
-                <label class="field-label" for="workers-input" data-i18n="lblWorkers">任务人数 (1–16)</label>
-                <input id="workers-input" type="number" min="1" max="16" value="8" />
+                <label class="field-label" for="workers-input" data-i18n="lblWorkers">任务人数（无硬上限）</label>
+                <input id="workers-input" type="number" min="1" max="100" value="12" />
               </div>
             </div>
-
-            <div>
-              <label class="field-label" for="workspace-select" data-i18n="lblWorkspace">工作区隔离策略</label>
-              <select id="workspace-select">
-                <option value="auto" selected>auto (authors share, verifiers inherit)</option>
-                <option value="share">share (isolated worktree for writers)</option>
-                <option value="inherit">inherit (strictly disjoint paths)</option>
-              </select>
-            </div>
-
+            <div id="composer-warn" class="warn-note" style="display:none"></div>
             <div>
               <label class="field-label" for="goal-input" data-i18n="lblGoal">任务目标</label>
               <textarea id="goal-input"></textarea>
             </div>
-
-            <label class="check-row">
-              <input type="checkbox" id="stack-goal-chk" checked />
-              <span data-i18n="lblStackGoal">叠加 /goal 宿主机防早停（过夜无人值守）</span>
-            </label>
-
-            <button class="btn-primary" type="button" id="copy-composed-btn" data-i18n="btnCopyCmd">复制完整 /swarmpro 指令</button>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px"><input type="checkbox" id="stack-goal-chk" checked style="width:auto" /><span data-i18n="lblStackGoal">叠加 /goal 宿主机防早停（过夜）</span></label>
+            <button class="btn-primary" type="button" id="copy-composed-btn" data-i18n="btnCopyCmd">复制完整 /superswarm 指令</button>
           </div>
-
           <div class="panel">
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
-              <div class="output-tabs" role="tablist">
-                <button type="button" role="tab" data-ctab="command" aria-selected="true" data-i18n="tabPrompt">启动指令</button>
-                <button type="button" role="tab" data-ctab="plan" aria-selected="false">plan.json</button>
-                <button type="button" role="tab" data-ctab="roster" aria-selected="false" data-i18n="tabRoster">分工矩阵</button>
+              <div class="filter-strip" role="tablist">
+                <button type="button" role="tab" data-ctab="command" aria-pressed="true" data-i18n="tabPrompt">启动指令</button>
+                <button type="button" role="tab" data-ctab="plan" aria-pressed="false">plan.json</button>
+                <button type="button" role="tab" data-ctab="roster" aria-pressed="false" data-i18n="tabRoster">分工矩阵</button>
               </div>
-              <button class="copy-mini" type="button" id="download-plan-btn" data-i18n="btnDownloadPlan">下载 plan.json</button>
+              <button class="copy-mini" type="button" id="download-plan-btn">plan.json ↓</button>
             </div>
             <pre class="code-box" id="composer-output"></pre>
             <div class="muted" id="composer-meta"></div>
@@ -1304,1068 +637,497 @@
         </div>
       </section>
 
-      <!-- VIEW 3: BOARD REPLAY INSPECTOR -->
+      <!-- VIEW 4: BOARD REPLAY -->
       <section class="view" id="view-inspector" aria-labelledby="inspector-title">
         <div class="section-head" style="margin-top:0">
           <div>
             <h2 id="inspector-title" data-i18n="inspTitle">留言板回放与门铃效率检查器</h2>
-            <p class="muted" style="margin:4px 0 0" data-i18n="inspSub">内置 2 份脱敏实构样例；也可直接拖入/选择你本机的 JSON 导出文件，纯浏览器离线回放零上传。</p>
+            <p class="muted" style="margin:4px 0 0" data-i18n="inspSub">纯浏览器离线回放零上传，支持直接导入你的脱敏 JSON。</p>
           </div>
         </div>
-
         <div class="replay-toolbar">
-          <div class="replay-controls">
-            <select id="fixture-select" aria-label="Select sample fixture" style="width:auto">
-              <option value="turbo11">MobileCore Turbo · 11 Workers</option>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+            <select id="fixture-select" aria-label="Fixture" style="width:auto">
+              <option value="turbo11">MobileCore · 11 Workers</option>
               <option value="channels14">Multi-Channel · 14 Workers + Hot-Swap</option>
-            </select>
-            <select id="channel-filter" aria-label="Filter channel" style="width:auto">
-              <option value="all">all channels</option>
             </select>
             <button class="btn-secondary" type="button" id="replay-prev">← Prev</button>
             <button class="btn-primary" type="button" id="replay-play">Play</button>
             <button class="btn-secondary" type="button" id="replay-next">Next →</button>
           </div>
-          <label class="btn-secondary" style="cursor:pointer">
-            <span data-i18n="btnLoadLocal">导入本地脱敏 JSON</span>
-            <input type="file" id="load-json-input" accept=".json,application/json" style="display:none" />
-          </label>
+          <label class="btn-secondary" style="cursor:pointer"><span data-i18n="btnLoadLocal">导入本地脱敏 JSON</span><input type="file" id="load-json-input" accept=".json" style="display:none" /></label>
         </div>
-
-        <div class="stats-strip" id="replay-stats" style="margin-bottom:16px"></div>
-
-        <div style="margin-bottom:14px">
-          <label class="muted" for="seq-scrubber" id="scrubber-label">#seq 1 / 18</label>
-          <input class="scrubber" id="seq-scrubber" type="range" min="1" max="18" value="18" />
+        <div style="margin-bottom:12px">
+          <label class="muted" for="seq-scrubber" id="scrubber-label">#seq</label>
+          <input class="scrubber" id="seq-scrubber" type="range" min="1" max="13" value="13" />
         </div>
-
         <div class="replay-grid">
-          <div class="panel">
-            <h3 data-i18n="lblWorkersState">成员状态与模型</h3>
-            <div class="worker-list" id="worker-list"></div>
-          </div>
-          <div class="panel">
-            <h3 data-i18n="lblBoardFeed">留言板事件流（#seq）</h3>
-            <div class="msg-feed" id="msg-feed"></div>
-          </div>
+          <div class="panel"><h3>Members</h3><div class="worker-list" id="worker-list"></div></div>
+          <div class="panel"><h3>Board (#seq)</h3><div class="msg-feed" id="msg-feed"></div></div>
         </div>
       </section>
 
-      <!-- VIEW 4: INSTALL & RECIPES -->
+      <!-- VIEW 5: INSTALL -->
       <section class="view" id="view-install" aria-labelledby="install-title">
         <div class="section-head" style="margin-top:0">
           <div>
             <h2 id="install-title" data-i18n="instTitle">30 秒安装与常用 CLI 命令</h2>
-            <p class="muted" style="margin:4px 0 0" data-i18n="instSub">零第三方依赖（Python 3.9+ 标准库），自动备份旧文件，幂等可重复执行。</p>
+            <p class="muted" style="margin:4px 0 0" data-i18n="instSub">零第三方依赖（Python 3.9+），自动备份并兼容 /superswarm 与 /swarmpro 两个命令。</p>
           </div>
         </div>
-
         <div class="recipe-grid">
-          <div class="recipe-card">
-            <h3 data-i18n="rec1Title">1. 一键安装 /swarmpro 技能</h3>
-            <pre id="rec-1">git clone https://github.com/Harzva/swarm-power
-cd swarm-power
-python3 swarmpower.py install --target both</pre>
-            <button class="copy-mini" type="button" data-copy-target="rec-1" data-i18n="btnCopy" style="align-self:flex-start">复制</button>
-          </div>
-
-          <div class="recipe-card">
-            <h3 data-i18n="rec2Title">2. 环境体检（只读计数，不读内容）</h3>
-            <pre id="rec-2">python3 swarmpower.py doctor</pre>
-            <button class="copy-mini" type="button" data-copy-target="rec-2" data-i18n="btnCopy" style="align-self:flex-start">复制</button>
-          </div>
-
-          <div class="recipe-card">
-            <h3 data-i18n="rec3Title">3. 终端生成狂暴指令与 plan.json</h3>
-            <pre id="rec-3">python3 swarmpower.py compose \
-  --preset fullstack-feature \
-  --mode turbo --stack-goal</pre>
-            <button class="copy-mini" type="button" data-copy-target="rec-3" data-i18n="btnCopy" style="align-self:flex-start">复制</button>
-          </div>
-
-          <div class="recipe-card">
-            <h3 data-i18n="rec4Title">4. 校验 plan.json 与脱敏导出回放</h3>
-            <pre id="rec-4">python3 swarmpower.py plan-check examples/sample-swarm-turbo-11/plan.json
-python3 swarmpower.py inspect --dir examples/sample-swarm-channels-14 \
-  --export-sanitized replay.json</pre>
-            <button class="copy-mini" type="button" data-copy-target="rec-4" data-i18n="btnCopy" style="align-self:flex-start">复制</button>
-          </div>
+          <div class="recipe-card"><h3>1. 安装 /superswarm（含 /swarmpro 兼容别名）</h3><pre id="rec-1">git clone https://github.com/Harzva/superswarm
+cd superswarm
+python3 superswarm.py install --target both</pre><button class="copy-mini" type="button" data-copy-target="rec-1" style="align-self:flex-start">复制</button></div>
+          <div class="recipe-card"><h3>2. 环境体检（只读计数）</h3><pre id="rec-2">python3 superswarm.py doctor</pre><button class="copy-mini" type="button" data-copy-target="rec-2" style="align-self:flex-start">复制</button></div>
+          <div class="recipe-card"><h3>3. 生成 +++ / 50 并发指令</h3><pre id="rec-3">python3 superswarm.py compose --mode +++ --workers 24 --stack-goal
+python3 superswarm.py compose --mode uncapped --workers 50 --preset deep-code-audit</pre><button class="copy-mini" type="button" data-copy-target="rec-3" style="align-self:flex-start">复制</button></div>
+          <div class="recipe-card"><h3>4. 校验 plan.json &amp; 导出脱敏回放</h3><pre id="rec-4">python3 superswarm.py plan-check examples/sample-swarm-turbo-11/plan.json
+python3 superswarm.py inspect --dir examples/sample-swarm-channels-14 --export-sanitized replay.json</pre><button class="copy-mini" type="button" data-copy-target="rec-4" style="align-self:flex-start">复制</button></div>
         </div>
       </section>
     </main>
   </div>
 
+  <dialog class="lightbox" id="lightbox">
+    <div class="lb-head"><span id="lb-cap"></span><button type="button" class="copy-mini" id="lb-close">Esc ✕</button></div>
+    <img id="lb-img" alt="Full resolution evidence capture" />
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite">Copied</div>
 
   <script>
     const I18N = {
       zh: {
-        brandSub: "Antigravity 蜂群狂暴模式",
-        navOverview: "机制与总览",
-        navCollab: "协作图谱与实录",
-        navComposer: "狂暴指令生成器",
-        navInspector: "留言板回放器",
-        navInstall: "30 秒上手",
-        collabTitle: "右侧 Swarm UI 解剖 & 真实多智能体协作图谱",
-        collabSub: "基于真实完成的 33 分 34 秒 MobileCore 跨端升级（12 角色 · 44 条留言）与 32 场本地蜂群宏观统计（558 成员 · 6,243 条协作边）。",
-        cstatDur: "实录端到端耗时 (#1→#44)",
-        cstatPeer: "点对点直连边 (34.5%)",
-        cstatReject: "Verifier 打回返修 (48.3%)",
-        cstatRescue: "monitor 哨兵停滞救场",
-        cgTitle: "交互式有向协作图谱（筛选边类型 · 点击节点查看实录）",
-        cfAll: "全部",
-        cfPeer: "Peer 互答",
-        cfVerifier: "验收回环",
-        cfMonitor: "哨兵救场",
-        cfCoord: "总控扇出",
-        cdPostsLbl: "真实发言数：",
-        cdPeersLbl: "主要协作对象：",
-        cdKeyLbl: "关键里程碑：",
-        liveUiTitle: "原生 12 项能力全拉满：plan.json 实时看板 & Stuck 熔断实录",
-        anatTitle: "右侧 Swarm UI 解剖截图",
-        lblLang: "语言 / Language",
-        lblTheme: "外观 / Theme",
-        themeLight: "浅色",
-        themeDark: "深色",
-        footerNote: "MIT 开源 · 100% 离线零上传",
-        heroEyebrow: "ANTIGRAVITY NATIVE SWARM · 深度机制拆解",
-        heroTitle: "为你的 Swarm 开启狂暴模式",
-        heroLead: "Google Antigravity 原生 /swarm 已经把 0 Token 休眠、隔离工作树、#channel 频道路由、模型热切换和 3 分钟防停滞哨兵都做好了——只是默认太保守。SwarmPower 把它的底层彻底挖清楚，并给你一套开箱即用的 6–16 并发 /swarmpro 狂暴套件。",
-        ctaCompose: "生成狂暴指令",
-        ctaReplay: "查看实机回放",
-        ctaRepo: "打开 GitHub 仓库",
-        btnCopy: "复制",
-        heroCaption: "实机截图：SwarmPro 狂暴模式同时拉起 10 个并行任务智能体 + 1 个 monitor（隐私浮层与路径已脱敏）。",
-        statSessions: "真实本地 Swarm 会话统计",
-        statMsgs: "共享留言板消息总量",
-        statSeq: "#seq 引用替代粘贴日志",
-        statAll: "@all 广播极克制 (13/2658)",
-        archTitle: "交互式底层架构图（点击任意节点拆解机制）",
-        archSub: "4 个工具 · 4 个本地文件 · 零 Token 休眠调度",
-        adVanillaLbl: "原生默认：",
-        adBerserkLbl: "狂暴模式：",
-        matrixTitle: "7 大未开发潜力：原生 /swarm vs /swarmpro 狂暴模式",
-        thDim: "机制维度",
-        thVanilla: "原生 /swarm 默认",
-        thBerserk: "SwarmPower /swarmpro 狂暴模式",
-        compTitle: "狂暴指令与 plan.json 生成器",
-        compSub: "选一个场景模板，自动分配零冲突文件归属、1:3–4 只读验收员和合法的 Swarm UI plan.json。",
-        lblPreset: "场景模板（6 套实战架构）",
-        lblMode: "并发模式",
-        lblWorkers: "任务人数 (1–16)",
-        lblWorkspace: "工作区隔离策略",
-        lblGoal: "任务目标",
-        lblStackGoal: "叠加 /goal 宿主机防早停（过夜无人值守）",
-        btnCopyCmd: "复制完整 /swarmpro 指令",
-        tabPrompt: "启动指令",
-        tabRoster: "分工矩阵",
-        btnDownloadPlan: "下载 plan.json",
-        inspTitle: "留言板回放与门铃效率检查器",
-        inspSub: "内置 2 份脱敏实构样例；也可直接导入你本机的 JSON 导出文件，纯浏览器离线回放零上传。",
-        btnLoadLocal: "导入本地脱敏 JSON",
-        lblWorkersState: "成员状态与模型",
-        lblBoardFeed: "留言板事件流（#seq）",
-        instTitle: "30 秒安装与常用 CLI 命令",
-        instSub: "零第三方依赖（Python 3.9+ 标准库），自动备份旧文件，幂等可重复执行。",
-        rec1Title: "1. 一键安装 /swarmpro 技能",
-        rec2Title: "2. 环境体检（只读计数，不读内容）",
-        rec3Title: "3. 终端生成狂暴指令与 plan.json",
-        rec4Title: "4. 校验 plan.json 与脱敏导出回放",
+        brandSub: "+ / ++ / +++ 原生能力全拉满", navOverview: "12 项原生矩阵", navCollab: "协作图谱与证据",
+        navComposer: "+/++/+++ 生成器", navInspector: "留言板回放器", navInstall: "30 秒上手",
+        lblLang: "语言 / Language", lblTheme: "外观 / Theme", themeLight: "浅色", themeDark: "深色",
+        footerNote: "MIT 开源 · 100% 离线零上传", heroEyebrow: "ANTIGRAVITY NATIVE SWARM · + / ++ / +++ / UNCAPPED",
+        heroTitle: "SuperSwarm：把原生 12 项蜂群能力全部拉满",
+        heroLead: "Google Antigravity 原生 /swarm 已经内置了 0 Token 休眠、4 态实时看板、隔离工作树、#channel 频道路由与原地模型热切换——没有硬性水平人数上限。本页全部使用原生 HTML/CSS/SVG 清晰渲染；真实实机截图保留在「协作图谱与证据」库供点击放大核验。",
+        ctaCompose: "生成 +/++/+++ 指令", ctaEvidence: "查看 5 张实机证据", ctaRepo: "GitHub 仓库", btnCopy: "复制",
+        ckTitle: "原生 4 态 Swarm UI 交互预览（非截图）", ckGoalTitle: "小模书暖纸感改版与年报分包",
+        stMax: "本机单场实测最高累计成员", stPeer: "点对点直连协作边 (34.5%)", stRej: "Verifier 打回返修 (48.3%)", stMon: "monitor 哨兵停滞救场",
+        capTitle: "12 项原生 Antigravity Swarm 能力全拉满矩阵", cfAll: "全部 (12)", capUi: "UI 可视化", capScale: "并发隔离", capRes: "容错闭环",
+        lblVanilla: "原生默认：", lblMaxed: "SuperSwarm 拉满：", tierTitle: "4 档并发体系（+ / ++ / +++ / 不设限）",
+        thTier: "档位 / 快捷符号", thWorkers: "活跃并发", thScene: "适用场景", thAuto: "自动拉满机制",
+        trPlusS: "日常中型功能、单仓前后端 + QA", trPlusA: "plan.json + 单文件归属 + 只读 verifier + monitor",
+        trProS: "跨端全栈、多模块重构（甜点主力）", trProA: "+ #channel 自动分频 + workspace:share + Screenshot: 时间线",
+        trUltS: "大仓迁移、多维深研、大规模批处理", trUltA: "+ tasks/n 分片 + 分层助手 (≤10层) + fork + -j2 + 热切模型",
+        trUncW: "不设硬上限", trUncS: "只读审稿 / 文献 / 全量资产扫描", trUncA: ">32 仅提示资源风险；写代码建议波次池 ≤24",
+        collabTitle: "原生矢量协作图谱、33 分钟泳道 & 5 张实机证据库",
+        collabSub: "图谱、泳道和宏观柱图均由 SVG/CSS 原生高清渲染（放大不糊）；底部保留 5 张脱敏实机原图供点击放大留证。",
+        cgTitle: "1. 有向协作拓扑（12 角色 · 44 条实测留言）", cfAll2: "全部", cfPeer: "Peer 互答", cfVerifier: "验收回环", cfMonitor: "哨兵救场", cfCoord: "总控扇出",
+        cdPosts: "发言数：", cdPeers: "主要协作：", cdKey: "关键节点：",
+        swTitle: "2. 原生交互式 33 分钟泳道（点击任意 #seq 圆点看详情）", macTitle: "3. 32 场真实蜂群宏观分布（原生 CSS 条形图）",
+        evTitle: "4. 实机证据留存库（5 张脱敏原图 · 点击放大）",
+        compTitle: "/superswarm (+ / ++ / +++ / 不设限) 指令生成器", compSub: "取消 16 人硬封顶：按档位自动生成单文件归属矩阵、分层规则与合法 plan.json。",
+        lblPreset: "场景模板（6 套）", lblMode: "档位（+ / ++ / +++）", lblWorkers: "任务人数（无硬上限）", lblGoal: "任务目标",
+        lblStackGoal: "叠加 /goal 宿主机防早停（过夜）", btnCopyCmd: "复制完整 /superswarm 指令", tabPrompt: "启动指令", tabRoster: "分工矩阵",
+        inspTitle: "留言板回放与门铃效率检查器", inspSub: "纯浏览器离线回放零上传，支持直接导入你的脱敏 JSON。", btnLoadLocal: "导入本地脱敏 JSON",
+        instTitle: "30 秒安装与常用 CLI 命令", instSub: "零第三方依赖（Python 3.9+），自动备份并兼容 /superswarm 与 /swarmpro 两个命令。",
         copied: "已复制到剪贴板"
       },
       en: {
-        brandSub: "Antigravity Berserk Mode",
-        navOverview: "Internals & Overview",
-        navCollab: "Collaboration Graph",
-        navComposer: "Berserk Composer",
-        navInspector: "Board Replay",
-        navInstall: "30s Quickstart",
-        collabTitle: "Right-Panel Swarm UI Anatomy & Real Collaboration Graph",
-        collabSub: "Built from the real completed 33m34s MobileCore run (12 agents · 44 board posts) and 32 local swarms (558 members · 6,243 directed edges).",
-        cstatDur: "Measured run time (#1→#44)",
-        cstatPeer: "Direct peer edges (34.5%)",
-        cstatReject: "Verifier bounce-backs (48.3%)",
-        cstatRescue: "Monitor stall rescues",
-        cgTitle: "Interactive Directed Graph (Filter edges · Click any node)",
-        cfAll: "All",
-        cfPeer: "Peer Mesh",
-        cfVerifier: "Verifier Loop",
-        cfMonitor: "Stall Rescue",
-        cfCoord: "Coordinator",
-        cdPostsLbl: "Board posts: ",
-        cdPeersLbl: "Primary peers: ",
-        cdKeyLbl: "Key milestones: ",
-        liveUiTitle: "All 12 Native Features Maxed Out: plan.json Live UI & Stuck Recovery",
-        anatTitle: "Annotated Right-Panel Swarm UI Capture",
-        lblLang: "Language / 语言",
-        lblTheme: "Theme / 外观",
-        themeLight: "Light",
-        themeDark: "Dark",
-        footerNote: "MIT · 100% offline, zero upload",
-        heroEyebrow: "ANTIGRAVITY NATIVE SWARM · DEEP INTERNALS",
-        heroTitle: "Unleash Berserk Mode on Swarm",
-        heroLead: "Google Antigravity's native /swarm already includes zero-token sleeping, isolated worktrees, #channel routing, in-place model hot-swaps, and a 3-minute stall watchdog — the defaults are just timid. SwarmPower documents every mechanic and ships the 6–16 worker /swarmpro kit.",
-        ctaCompose: "Open Composer",
-        ctaReplay: "Replay Real Schema",
-        ctaRepo: "View on GitHub",
-        btnCopy: "Copy",
-        heroCaption: "Live capture: SwarmPro Turbo running 10 parallel task workers + 1 monitor (private tooltip & path prefix masked).",
-        statSessions: "Real local Swarm sessions",
-        statMsgs: "Total shared board posts",
-        statSeq: "Normal posts citing #seq",
-        statAll: "@all broadcasts (13/2658)",
-        archTitle: "Interactive Architecture (Click any node)",
-        archSub: "4 tools · 4 local files · 0-token park scheduler",
-        adVanillaLbl: "Vanilla default: ",
-        adBerserkLbl: "Berserk mode: ",
-        matrixTitle: "7 Untapped Superpowers: Vanilla /swarm vs /swarmpro",
-        thDim: "Dimension",
-        thVanilla: "Vanilla /swarm",
-        thBerserk: "SwarmPower /swarmpro",
-        compTitle: "Berserk Command & plan.json Composer",
-        compSub: "Pick an archetype to generate collision-free ownership, 1:3–4 read-only verifiers, and validated Swarm UI plan.json.",
-        lblPreset: "Archetype Presets (6 battle-tested)",
-        lblMode: "Concurrency Mode",
-        lblWorkers: "Task Workers (1–16)",
-        lblWorkspace: "Workspace Isolation",
-        lblGoal: "Task Goal",
-        lblStackGoal: "Stack /goal for overnight host-level persistence",
-        btnCopyCmd: "Copy /swarmpro Command",
-        tabPrompt: "Launch Prompt",
-        tabRoster: "Ownership Roster",
-        btnDownloadPlan: "Download plan.json",
-        inspTitle: "Board Replay & Doorbell Telemetry",
-        inspSub: "Preloaded with 2 anonymized real-schema fixtures. Load your own sanitized JSON locally with zero upload.",
-        btnLoadLocal: "Load local sanitized JSON",
-        lblWorkersState: "Member State & Model",
-        lblBoardFeed: "Board Event Stream (#seq)",
-        instTitle: "30-Second Setup & CLI Recipes",
-        instSub: "Zero dependencies (Python 3.9+ stdlib), automatic backups, idempotent installs.",
-        rec1Title: "1. Install /swarmpro skill",
-        rec2Title: "2. Run read-only environment doctor",
-        rec3Title: "3. Compose prompt & plan.json from CLI",
-        rec4Title: "4. Validate plan.json & export replay",
+        brandSub: "+ / ++ / +++ All 12 Native Features", navOverview: "12-Cap Matrix", navCollab: "Graph & Evidence",
+        navComposer: "+/++/+++ Composer", navInspector: "Board Replay", navInstall: "30s Quickstart",
+        lblLang: "Language / 语言", lblTheme: "Theme / 外观", themeLight: "Light", themeDark: "Dark",
+        footerNote: "MIT · 100% offline, zero upload", heroEyebrow: "ANTIGRAVITY NATIVE SWARM · + / ++ / +++ / UNCAPPED",
+        heroTitle: "SuperSwarm: Max Out All 12 Native Swarm Capabilities",
+        heroLead: "Google Antigravity's native /swarm already ships 0-token parking, a 4-state live cockpit, isolated worktrees, #channels, and in-place model hot-swaps — with no hardcoded horizontal worker cap. Everything here renders natively in crisp HTML/CSS/SVG, with real screenshots kept in the Evidence Gallery.",
+        ctaCompose: "Open Composer", ctaEvidence: "View 5 Evidence Captures", ctaRepo: "GitHub Repo", btnCopy: "Copy",
+        ckTitle: "Native 4-State Swarm UI Simulation (Not a screenshot)", ckGoalTitle: "Editorial Warm-Paper UI & Wrapped Subpkg",
+        stMax: "Max cumulative members observed", stPeer: "Direct peer edges (34.5%)", stRej: "Verifier bounce-backs (48.3%)", stMon: "Monitor stall rescues",
+        capTitle: "12 Native Antigravity Swarm Capabilities Matrix", cfAll: "All (12)", capUi: "UI", capScale: "Scaling", capRes: "Resilience",
+        lblVanilla: "Vanilla default: ", lblMaxed: "SuperSwarm maxed: ", tierTitle: "4-Tier Concurrency (+ / ++ / +++ / Uncapped)",
+        thTier: "Tier / Symbol", thWorkers: "Active Workers", thScene: "Best For", thAuto: "Auto-Enabled Capabilities",
+        trPlusS: "Daily features, single-repo + QA", trPlusA: "plan.json + single-owner + read-only verifier + monitor",
+        trProS: "Full-stack & cross-platform sprints", trProA: "+ #channel routing + workspace:share + Screenshot: reel",
+        trUltS: "Large migrations, deep research, batch audits", trUltA: "+ tasks/n shards + sub-coordinators (≤10) + fork + -j2 + hot-swap",
+        trUncW: "No hard cap", trUncS: "Read-only audits, lit reviews, asset sweeps", trUncA: "Warns above 32; wave-pool writers ≤24",
+        collabTitle: "Native Vector Graph, 33m Swimlane & 5 Evidence Captures",
+        collabSub: "Graph, swimlane, and macro bars render natively in SVG/CSS (crisp at any zoom). 5 sanitized real screenshots stay below as click-to-zoom proof.",
+        cgTitle: "1. Directed Collaboration Graph (12 Agents · 44 Posts)", cfAll2: "All", cfPeer: "Peer Mesh", cfVerifier: "Verifier Loop", cfMonitor: "Stall Rescue", cfCoord: "Coordinator",
+        cdPosts: "Posts: ", cdPeers: "Peers: ", cdKey: "Key events: ",
+        swTitle: "2. Interactive 33-Minute Swimlane (Click any #seq dot)", macTitle: "3. 32-Swarm Macro Distribution (Native CSS Bars)",
+        evTitle: "4. Real Evidence Gallery (5 Sanitized Captures · Click to Zoom)",
+        compTitle: "/superswarm (+ / ++ / +++ / Uncapped) Composer", compSub: "No 16-worker hard cap: generate single-owner rosters, sharding notes, and valid plan.json.",
+        lblPreset: "Presets (6)", lblMode: "Tier (+ / ++ / +++ / Uncapped)", lblWorkers: "Task Workers (No hard cap)", lblGoal: "Goal",
+        lblStackGoal: "Stack /goal for overnight persistence", btnCopyCmd: "Copy /superswarm Command", tabPrompt: "Prompt", tabRoster: "Roster",
+        inspTitle: "Board Replay & Doorbell Inspector", inspSub: "100% client-side offline replay. Load your own sanitized JSON.", btnLoadLocal: "Load local JSON",
+        instTitle: "30-Second Setup & CLI Recipes", instSub: "Zero dependencies (Python 3.9+). Installs both /superswarm and /swarmpro alias.",
         copied: "Copied to clipboard"
       }
     };
 
-    const ARCH_NODES = {
-      coordinator: {
-        title: "Coordinator (4-Tool Control Plane)",
-        zh: "主对话切换为总控角色：不自己埋头写代码，而是用 swarm / post_message / read_board / swarm_wait 调度并行工位并做集成验收。",
-        en: "Primary thread switches into coordinator mode, driving parallel workers via swarm, post_message, read_board, and swarm_wait.",
-        vanilla_zh: "容易退化成串行单人模式，先派一个孤立探索员阻塞全队。",
-        vanilla_en: "Often falls back to sequential work or blocks behind a solo explorer.",
-        berserk_zh: "Turn 1 一次拉齐 6–16 人 + monitor + plan.json，先锁契约再并发开工。",
-        berserk_en: "Spawns 6–16 workers + monitor + plan.json in Turn 1 with contract-first briefs.",
-        snippet: `swarm(title, add, status, models, model, kill, channel)\npost_message(text, channel?)\nread_board(since, limit?, channel?, status?)\nswarm_wait(since, mentions_only=true)`
-      },
-      board: {
-        title: "board.jsonl (Append-Only #seq Ledger)",
-        zh: "每条发言都会落盘为带自增 #seq 的 JSONL 记录。支持跨重启持久化，是整个蜂群的唯一事实来源。",
-        en: "Every message appends as an immutable JSONL record with monotonic #seq, surviving restarts as the single source of truth.",
-        vanilla_zh: "频繁粘贴大段日志，消耗大量上下文。",
-        vanilla_en: "Long copy-pasted logs bloat every worker's context.",
-        berserk_zh: "强制使用 #seq 引用（实测 57.4% 消息采用）与 [checkpoint]/[done] 标记。",
-        berserk_en: "Mandatory #seq citations (57.4% observed) and [checkpoint]/[done] markers.",
-        snippet: `{"seq":14,"agent":"android-api","kind":"normal",\n "text":"@verifier-core [done] ... #12 #13",\n "time":"2026-12-23T00:09:20Z"}`
-      },
-      plan: {
-        title: "plan.json (Swarm UI Overview)",
-        zh: "驱动右侧 Swarm UI 的 Overview 面板：把任务按成果聚合成 1–6 条 Thread，而不是按人名堆列表。",
-        en: "Powers the Swarm UI Overview panel by grouping workers into 1–6 outcome-driven threads.",
-        vanilla_zh: "经常漏写，导致 Overview 空荡荡或校验失败。",
-        vanilla_en: "Often omitted, leaving Overview flat or ungrouped.",
-        berserk_zh: "swarmpower.py plan-check 自动校验 4–8 词标题、<=12 词摘要及全员唯一归组。",
-        berserk_en: "Validated by plan-check: 4–8 word title, <=12 word line, every worker assigned once.",
-        snippet: `{"goal":{"title":"...","line":"..."},\n "tasks":{"worker":"short scope"},\n "threads":[{"id":"t-core","title":"...","tasks":["worker"]}]}`
-      },
-      channels: {
-        title: "#channel Router & Doorbell Economics",
-        zh: "每个 @mention 都是一记唤醒门铃（触发一次 LLM Turn）。8 人以上按领域拆频道后，各组只听本组消息。",
-        en: "Every @mention is a wakeup doorbell costing an LLM turn. Splitting into #channels isolates chatter by domain.",
-        vanilla_zh: "所有人挤在 main 频道，经常写 (cc @coordinator) 白烧额度。",
-        vanilla_en: "All chatter lands in main with noisy (cc @coordinator) wakeups.",
-        berserk_zh: "自动建 #core / #ui / #qa 频道；跨区用 @#channel；实测 @all 仅占 0.5%。",
-        berserk_en: "Auto-creates #core/#ui/#qa; uses @#channel for cross-area asks; only 0.5% @all.",
-        snippet: `swarm(action="channel", op="create", channel="core")\npost_message(channel="core", text="@#ui contract frozen #6")`
-      },
-      members: {
-        title: "members.json (Zero-Token Waiting Park)",
-        zh: "记录每个成员的 phase（waiting/working/stopped/killed）、wake_mode 和游标 last_read_seq。waiting 状态不消耗任何 Token！",
-        en: "Tracks phase, wake_mode, and read cursors. Parked waiting workers consume zero tokens until mentioned.",
-        vanilla_zh: "误以为闲置成员费钱而 kill，丢光上下文。",
-        vanilla_en: "People kill idle workers and lose all warm context.",
-        berserk_zh: "空闲工位永远保活复用，用 @name 零冷启动派发下一片任务。",
-        berserk_en: "Keep warm waiting workers parked at $0 idle and reuse them by @name.",
-        snippet: `{"phase":"waiting","wake_mode":"mentions",\n "workspace_mode":"share","wait_since":18,\n "last_read_seq":18,"killed":false}`
-      },
-      monitor: {
-        title: "monitor (3-Minute Stall Watchdog)",
-        zh: "独立守护 Cron（*/3 * * * *，IsDaemon=true），识别 5 类卡死（漏 @、未读、超时未回、循环等待、全员闲置），完成后自动休眠。",
-        en: "Daemon cron (*/3 * * * *) catching 5 stall archetypes (orphan posts, unread coordinator, deadlocks, unanswered @mentions) and auto-dormant on [done].",
-        vanilla_zh: "忘加 monitor，半夜一个小失误就全队僵住。",
-        vanilla_en: "Without monitor, a single missed @mention freezes the entire swarm.",
-        berserk_zh: "Turn 1 默认必配 monitor；重启后一条 @monitor resume 秒级恢复。",
-        berserk_en: "Always spawned on Turn 1; revive after restarts with @monitor resume.",
-        snippet: `schedule(CronExpression="*/3 * * * *", IsDaemon=true)\n@verifier-core [stall] #13 & #14 waiting since 00:09Z`
-      },
-      share: {
-        title: "workspace:\"share\" (Isolated Worktrees)",
-        zh: "并发修改关联目录或跑 git/gradle/cargo/npm 构建时，每个写作者独占一个隔离工作树，验收合并后再 kill。",
-        en: "Gives concurrent authors isolated working trees so git/cargo/npm/gradle builds never collide.",
-        vanilla_zh: "多作者共用同一工作树，频繁覆盖文件或抢锁报错。",
-        vanilla_en: "Shared tree causes file clobbering and lock contention.",
-        berserk_zh: "写作者默认 share + -j4 限流，只读 verifier 保持 inherit；严守 Land-Before-Kill。",
-        berserk_en: "Authors default to share with -j4 caps; read-only verifiers stay inherit; land before kill.",
-        snippet: `swarm(action="add", name="api-builder",\n      workspace="share",\n      brief="Own server/api/ only; -j4 max")`
-      },
-      hotswap: {
-        title: "In-Place Model Hot-Swap (Quota Recovery)",
-        zh: "遇到限流或额度耗尽，绝不 kill 重建——直接原地切换模型，完整保留对话记忆与工作树索引。",
-        en: "Switch a rate-limited worker's model in-place while preserving 100% of its conversation history and worktree state.",
-        vanilla_zh: "报错后直接杀掉重开，前面读过的代码全白费。",
-        vanilla_en: "Killing and respawning throws away every file read and decision.",
-        berserk_zh: "原地执行 swarm(action:'model', name, model)，零上下文损失继续干活。",
-        berserk_en: "Call swarm(action:'model', name, model) and resume seamlessly.",
-        snippet: `swarm(action="model",\n      name="search-slice",\n      model="gemini-4-carbon-high")`
-      },
-      verifier: {
-        title: "Read-Only Verifiers (1:3–4 Ratio)",
-        zh: "按每 3–4 个执行者配 1 个只读独立验收员。打回后必须重跑全量测试套件，禁止只测补丁子集。",
-        en: "Maintain 1 read-only verifier per 3–4 builders. Every fix batch triggers a full-suite re-run before [done].",
-        vanilla_zh: "实现者自测草草收尾，跨模块回归漏网。",
-        vanilla_en: "Self-tested slices miss cross-module regressions.",
-        berserk_zh: "独立只读验收 + 零秘密泄露检查 + 全量回归通过才允许写无 @ 的 [done]。",
-        berserk_en: "Independent read-only audit + full regression pass required before closing [done].",
-        snippet: `@coordinator [done] Verified #12, #13, #14:\nfull suite PASS, 0 regressions, 0 secret leaks.`
-      }
-    };
-
-    const MATRIX = [
-      ["并发下限", "保守（常缩到 1–4 人）", "Pro 6+ / 狂暴 Turbo 8–16（安全上限 16）"],
-      ["防冲突隔离", "口头约定，易写撞", "单文件唯一归属 + workspace:\"share\" 隔离工作树"],
-      ["频道噪音", "全塞进 main", "8+ 人自动拆 #core / #ui / #qa，跨区用 @#channel"],
-      ["上下文效率", "反复粘贴长日志", "强制引用 #seq（实测 57.4%）+ 禁写 CC"],
-      ["独立验收", "常被跳过或自测", "1:3–4 只读 verifier + 修复后全量重跑门禁"],
-      ["额度恢复", "卡死或误杀丢记忆", "原地 swarm model 热切换 + 3 分钟 monitor 哨兵"],
-      ["过夜闭环", "半途汇报提前停", "内置持续闭环 + 可叠加 /goal 宿主机防早停"]
+    const CAPS = [
+      { id: 1, cat: "ui", name: "swarm{action:'title'}", descZh: "Turn 1 立即命名蜂群，点亮顶部驾驶舱标题。", descEn: "Name the swarm immediately on Turn 1 for a clean header.", vanZh: "经常使用默认占位标题。", vanEn: "Often left generic.", maxZh: "强约束 Turn 1 设短标题。", maxEn: "Mandatory crisp Turn-1 title.", code: `swarm(action="title", title="Editorial UI & Wrapped Subpkg")` },
+      { id: 2, cat: "ui", name: "plan.json (swarm_pane)", descZh: "1:1 驱动右侧 GOAL、Threads 分组与完成进度条。", descEn: "Drives GOAL, outcome Threads, and progress bars 1-to-1.", vanZh: "漏写导致 Overview 空白。", vanEn: "Often omitted, leaving Overview empty.", maxZh: "Turn 1 强写 + 变更即刷新 + plan-check 校验。", maxEn: "Turn-1 write + live refresh + plan-check validation.", code: `{"goal":{"title":"...","line":"..."},"tasks":{...},"threads":[...]}` },
+      { id: 3, cat: "ui", name: "Screenshot: 视觉时间线", descZh: "UI 工人贴图自动汇入原生 Overview 进度卷轴。", descEn: "UI workers post Screenshot: lines for the native visual reel.", vanZh: "几乎没人开启。", vanEn: "Rarely enabled.", maxZh: "UI 类任务自动写入 brief。", maxEn: "Auto-injected into every UI worker brief.", code: `Screenshot: <worker_brain>/after.png | Updated warm-paper cards` },
+      { id: 4, cat: "resilience", name: "swarm_wait 0-Token 休眠", descZh: "空闲成员挂起（Zzz）不烧任何 Token，随时 @name 唤醒。", descEn: "Idle workers park with Zzz at $0 token cost.", vanZh: "误杀闲置成员丢上下文。", vanEn: "Idle workers get killed unnecessarily.", maxZh: "永久保活复用，零冷启动。", maxEn: "Keep parked workers warm for wave reuse.", code: `swarm_wait(since=last_seen_seq, mentions_only=true)` },
+      { id: 5, cat: "scale", name: "board.jsonl #seq 账本", descZh: "只增不改账本，直接引用 #seq 取代粘贴长日志。", descEn: "Append-only ledger; cite #seq instead of pasting logs.", vanZh: "频繁复制长段输出。", vanEn: "Long duplicated logs burn context.", maxZh: "实测 57.4% 常规发言引用 #seq。", maxEn: "57.4% observed normal posts cite #seq.", code: `@verifier-core check #12 and #14` },
+      { id: 6, cat: "scale", name: "门铃 @mention 协议", descZh: "每个 @ 唤醒一轮推理；禁写 (cc @coordinator)。", descEn: "Every @ triggers a turn; forbid CC mentions.", vanZh: "满屏 @all 与 CC 浪费额度。", vanEn: "Noisy @all & CC wakeups.", maxZh: "实测 @all 仅 0.5%（13/2658）。", maxEn: "Observed @all just 0.5% (13/2658).", code: `@android-api ready for contract check` },
+      { id: 7, cat: "scale", name: "#channel 自动分频", descZh: "8 人以上按领域拆频道，跨区用 @#channel。", descEn: "Split into #core/#ui/#qa at >=8 workers.", vanZh: "全挤在 main 互相打扰。", vanEn: "Everything dumped in main.", maxZh: "pro/ultra 默认自动建频道。", maxEn: "Auto-created in pro (++) & ultra (+++).", code: `swarm(action="channel", op="create", channel="ui")` },
+      { id: 8, cat: "scale", name: "workspace:share 隔离树", descZh: "写作者独占工作树，严守 Land-Before-Kill。", descEn: "Isolated worktrees for concurrent writers.", vanZh: "共用目录写撞文件。", vanEn: "Shared tree clobbers files.", maxZh: "作者 share + 只读 verifier inherit。", maxEn: "Writers share; verifiers stay inherit.", code: `swarm(action="add", name="api", workspace="share")` },
+      { id: 9, cat: "scale", name: "tasks / n 批量分片", descZh: "一条调用拉起同构分片组（无硬性人数上限）。", descEn: "One-call fan-out across homogeneous slices (uncapped).", vanZh: "手动一个个串行添加。", vanEn: "Slow manual spawning.", maxZh: "ultra (+++) / 50+ 主力分片器。", maxEn: "Core engine for ultra (+++) & 50+ sweeps.", code: `swarm(action="add", name="audit", tasks:["a","b","c"])` },
+      { id: 10, cat: "scale", name: "fork 热上下文分叉", descZh: "从已有成员历史直接分叉，保留已读代码记忆。", descEn: "Branch a new worker from warm conversation context.", vanZh: "冷启动重新扫全仓。", vanEn: "Cold-starts re-read everything.", maxZh: "拆分深查/接力首选 fork。", maxEn: "Preferred when splitting deep tasks.", code: `swarm(action="add", name="sub-2", fork="sub-1")` },
+      { id: 11, cat: "resilience", name: "原地 model 热切换", descZh: "额度耗尽绝不 kill，原地切模型保留记忆与工作树。", descEn: "Hot-swap models in-place with zero lost context.", vanZh: "报错就杀掉重建。", vanEn: "Kill+respawn loses all state.", maxZh: "等 waiting 后原地 model 切换。", maxEn: "In-place swap while preserving worktree.", code: `swarm(action="model", name="search", model="...")` },
+      { id: 12, cat: "resilience", name: "monitor + Stuck/Waiting 恢复", descZh: "3 分钟 Cron 哨兵 + 4 态恢复 SOP + 可叠 /goal。", descEn: "3-min daemon watchdog + Stuck/Waiting SOP + /goal.", vanZh: "半夜卡死无人唤醒。", vanEn: "Single missed @ freezes the swarm.", maxZh: "实测自主救场 190 次。", maxEn: "190 autonomous rescues observed.", code: `schedule(CronExpression="*/3 * * * *", IsDaemon=true)` }
     ];
 
-    const MATRIX_EN = [
-      ["Concurrency Floor", "Conservative (often 1–4)", "Pro 6+ / Turbo 8–16 (host-safety cap 16)"],
-      ["Collision Safety", "Ad-hoc conventions", "Single-owner slices + workspace:\"share\" worktrees"],
-      ["Board Noise", "Everything in main", "Auto #core/#ui/#qa channels + @#channel asks"],
-      ["Context Cost", "Copy-pasted long logs", "Mandatory #seq citations (57.4% observed), zero CC"],
-      ["Independent QA", "Often self-tested", "1:3–4 read-only verifiers + full-suite re-run gate"],
-      ["Quota Recovery", "Stall or kill+lose context", "In-place model hot-swap + 3-min monitor cron"],
-      ["Overnight Closure", "Stops on partial draft", "Built-in closure loop + stackable /goal guard"]
+    const CK_STATES = {
+      moving: [
+        { cls: "st-moving", bcls: "moving", badge: "Moving · 3/4", title: "视觉系统与页面改版", now: "Now Edit discover.js", pct: 75, color: "#60a5fa" },
+        { cls: "st-moving", bcls: "moving", title: "年度报告原生分包与后端只读接口", badge: "Moving · 0/2", now: "Now Verify WrappedExample stats", pct: 25, color: "#60a5fa" },
+        { cls: "", bcls: "idle", badge: "Not started · 0/2", title: "独立实图巡检与合规审计", now: "Queued after builds land", pct: 0, color: "#94a3b8" }
+      ],
+      waiting: [
+        { cls: "st-waiting", bcls: "waiting", badge: "Waiting on @coordinator · 1/4", title: "主题榜单（拉取、快照涨速与关注）", now: "Waiting on @coordinator for response shape", pct: 25, color: "#fbbf24" },
+        { cls: "st-waiting", bcls: "waiting", badge: "Waiting on @coordinator · 0/2", title: "年度报告原生分包与只读接口", now: "Now Reading the board", pct: 15, color: "#fbbf24" },
+        { cls: "st-moving", bcls: "moving", badge: "Moving · 2/4", title: "视觉系统与页面改版", now: "Now Verify server boards shape", pct: 50, color: "#60a5fa" }
+      ],
+      stuck: [
+        { cls: "st-stuck", bcls: "stuck", badge: "Stuck · 2/4", title: "视觉系统与页面改版", now: "⚠ @discover-page hit an error · last step failed", pct: 50, color: "#f87171" },
+        { cls: "st-moving", bcls: "moving", badge: "Moving · 0/2", title: "年度报告原生分包与只读接口", now: "Now Verify WrappedExample stats", pct: 20, color: "#60a5fa" },
+        { cls: "", bcls: "idle", badge: "Not started · 0/2", title: "独立实图巡检与合规审计", now: "Awaiting recovery via hot-swap / re-brief", pct: 0, color: "#94a3b8" }
+      ],
+      idle: [
+        { cls: "", bcls: "idle", badge: "Not started · 0/4", title: "视觉系统与页面改版", now: "Zzz waiting (0 tokens)", pct: 0, color: "#94a3b8" },
+        { cls: "", bcls: "idle", badge: "Not started · 0/2", title: "年度报告原生分包与只读接口", now: "Zzz waiting (0 tokens)", pct: 0, color: "#94a3b8" },
+        { cls: "", bcls: "idle", badge: "Not started · 0/2", title: "独立实图巡检与合规审计", now: "Zzz waiting (0 tokens)", pct: 0, color: "#94a3b8" }
+      ]
+    };
+
+    const COLLAB_NODES = [
+      { id: "coordinator", x: 18, y: 136, w: 112, h: 50, posts: 16, peers: "all 11", key: "#1–#11 (24s), #25, #40, #44", zh: "总控：Turn 1 24 秒扇出 11 条 brief，收齐后派发只读 verifier。", en: "Coordinator: fans out #1–#11 in 24s, triggers read-only verifiers.", log: "#1–#11  24s fan-out\n#25     verifier-core\n#40     verifier-cross\n#44     [done]" },
+      { id: "android-native", x: 186, y: 20, w: 128, h: 46, posts: 4, peers: "ios-native, android-api", key: "#12 [checkpoint] +88s, #23", zh: "底层 JNI/CMake：+88s 发早期 [checkpoint] 解锁下游。", en: "CMake/JNI owner: early [checkpoint] at +88s.", log: "#12 +88s [checkpoint]\n#23 [done]" },
+      { id: "android-api", x: 186, y: 94, w: 128, h: 46, posts: 4, peers: "android-ui, qa-harness", key: "#18 (12s), #21 (9s), #24", zh: "Peer 枢纽：绕开总控 9–12s 直接回复 UI 与 QA。", en: "Peer hub: answers UI/QA in 9–12s directly.", log: "#18 12s reply\n#21 9s reply\n#24 [done]" },
+      { id: "android-ui", x: 186, y: 168, w: 128, h: 46, posts: 3, peers: "android-api", key: "#17, #20, #22 [done]", zh: "端侧 UI：直接与 API 对齐字段，13 分钟交卷。", en: "Android UI: negotiates directly with API.", log: "#17 -> #18 (12s)\n#20 -> #21 (9s)\n#22 [done]" },
+      { id: "ios-native", x: 186, y: 242, w: 128, h: 46, posts: 1, peers: "android-native", key: "#27 [done]", zh: "iOS Metal/Accelerate：独立推进并在 Simulator 通过。", en: "iOS Metal: Simulator verified [done].", log: "#27 [done]" },
+      { id: "mobilecode-link", x: 372, y: 20, w: 132, h: 46, posts: 2, peers: "qa-harness", key: "#15, #19 [done]", zh: "客户端集成：与 QA 直接同步分支。", en: "Client integration synced with QA.", log: "#15 sync\n#19 [done]" },
+      { id: "playground-catalog", x: 372, y: 94, w: 132, h: 46, posts: 1, peers: "coordinator", key: "#14 [done] (2m41s)", zh: "全场最快交卷。", en: "Fastest closure (2m41s).", log: "#14 [done]" },
+      { id: "wemika-adapter", x: 372, y: 168, w: 132, h: 46, posts: 4, peers: "monitor, verifier-cross", key: "#32 (37s), #42 (50s fix)", zh: "韧性节点：被 monitor 救活 + verifier 打回 50s 修复。", en: "Rescued by monitor (37s); fixed reject in 50s.", log: "#31->#32 37s\n#41->#42 50s\n#43 PASS" },
+      { id: "qa-harness", x: 372, y: 242, w: 132, h: 46, posts: 4, peers: "mobilecode-link, monitor", key: "#13, #26, #30, #36 (81s)", zh: "测试脚手架：被 monitor #35 救活后 81s 交卷。", en: "QA runner rescued in 81s by monitor #35.", log: "#35->#36 81s" },
+      { id: "verifier-core", x: 558, y: 36, w: 124, h: 52, posts: 1, peers: "core builders", key: "#33 [done] PASS", zh: "只读核心验收员：零编辑全检 PASS。", en: "Read-only core verifier.", log: "#33 PASS" },
+      { id: "verifier-cross", x: 558, y: 140, w: 124, h: 52, posts: 2, peers: "wemika-adapter", key: "#41 reject → #43 PASS", zh: "对抗式验收员：#41 打回，#43 全量重跑 PASS。", en: "Rejects #41, full re-run PASS at #43.", log: "#41 reject\n#43 PASS" },
+      { id: "monitor", x: 558, y: 242, w: 124, h: 52, posts: 2, peers: "wemika-adapter, qa-harness", key: "#31, #35 [stall]", zh: "3 分钟 Cron 哨兵：2 次自主停滞救场。", en: "3-min cron watchdog: 2 rescues.", log: "#31 [stall]\n#35 [stall]" }
+    ];
+    const COLLAB_EDGES = [
+      { s:"coordinator",t:"android-native",type:"coord",color:"#2563eb",m:"cm-blue" },
+      { s:"coordinator",t:"android-api",type:"coord",color:"#2563eb",m:"cm-blue" },
+      { s:"coordinator",t:"android-ui",type:"coord",color:"#2563eb",m:"cm-blue" },
+      { s:"coordinator",t:"ios-native",type:"coord",color:"#2563eb",m:"cm-blue" },
+      { s:"coordinator",t:"mobilecode-link",type:"coord",color:"#2563eb",m:"cm-blue" },
+      { s:"coordinator",t:"playground-catalog",type:"coord",color:"#2563eb",m:"cm-blue" },
+      { s:"coordinator",t:"wemika-adapter",type:"coord",color:"#2563eb",m:"cm-blue" },
+      { s:"coordinator",t:"qa-harness",type:"coord",color:"#2563eb",m:"cm-blue" },
+      { s:"coordinator",t:"verifier-core",type:"coord",color:"#2563eb",m:"cm-blue",dash:"4 3" },
+      { s:"coordinator",t:"verifier-cross",type:"coord",color:"#2563eb",m:"cm-blue",dash:"4 3" },
+      { s:"android-native",t:"android-api",type:"peer",color:"#d97706",m:"cm-amber" },
+      { s:"android-ui",t:"android-api",type:"peer",color:"#7c3aed",m:"cm-violet" },
+      { s:"android-api",t:"android-ui",type:"peer",color:"#7c3aed",m:"cm-violet" },
+      { s:"qa-harness",t:"mobilecode-link",type:"peer",color:"#7c3aed",m:"cm-violet" },
+      { s:"qa-harness",t:"android-api",type:"peer",color:"#7c3aed",m:"cm-violet" },
+      { s:"verifier-cross",t:"wemika-adapter",type:"verifier",color:"#dc2626",m:"cm-red" },
+      { s:"wemika-adapter",t:"verifier-cross",type:"verifier",color:"#dc2626",m:"cm-red",dash:"4 3" },
+      { s:"monitor",t:"wemika-adapter",type:"monitor",color:"#dc2626",m:"cm-red" },
+      { s:"monitor",t:"qa-harness",type:"monitor",color:"#dc2626",m:"cm-red" }
+    ];
+
+    const SWIM_AGENTS = ["coordinator","android-native","android-api","android-ui","ios-native","mobilecode-link","playground-catalog","wemika-adapter","qa-harness","verifier-core","verifier-cross","monitor"];
+    const SWIM_EVENTS = [
+      [0.2,"coordinator","brief","#1–#11 (24s fan-out)"],[1.87,"android-native","cp","#12 [checkpoint] +88s"],
+      [2.08,"qa-harness","peer","#13 sync mobilecode-link"],[2.68,"playground-catalog","done","#14 [done] fastest"],
+      [5.23,"mobilecode-link","peer","#15 sync qa-harness"],[6.13,"android-native","cp","#16 [checkpoint] ios-native"],
+      [6.98,"android-ui","peer","#17 ask android-api"],[7.18,"android-api","peer","#18 reply (12s!)"],
+      [7.48,"mobilecode-link","done","#19 [done]"],[10.22,"android-ui","peer","#20 follow-up"],
+      [10.37,"android-api","peer","#21 reply (9s!)"],[13.23,"android-ui","done","#22 [done]"],
+      [14.40,"android-native","done","#23 [done]"],[14.78,"android-api","done","#24 [done]"],
+      [14.87,"coordinator","brief","#25 trigger verifier-core"],[17.37,"qa-harness","peer","#26 verify android-api"],
+      [17.47,"ios-native","done","#27 [done]"],[17.63,"android-api","peer","#28 reply qa"],
+      [17.92,"android-native","peer","#29 reply ios"],[18.15,"qa-harness","done","#30 [done]"],
+      [18.62,"monitor","stall","#31 [stall] → wemika"],[19.23,"wemika-adapter","peer","#32 resumed (37s!)"],
+      [21.45,"verifier-core","done","#33 [done] PASS"],[21.58,"coordinator","brief","#34 follow-up"],
+      [24.55,"monitor","stall","#35 [stall] → qa-harness"],[25.88,"qa-harness","done","#36 resumed (81s!)"],
+      [26.05,"coordinator","brief","#37 nudge wemika"],[26.15,"wemika-adapter","done","#38 ack"],
+      [28.63,"wemika-adapter","done","#39 [done]"],[28.83,"coordinator","brief","#40 trigger verifier-cross"],
+      [29.15,"verifier-cross","stall","#41 reject wemika"],[29.98,"wemika-adapter","peer","#42 fix (50s!)"],
+      [33.37,"verifier-cross","done","#43 full PASS"],[33.57,"coordinator","done","#44 final [done]"]
     ];
 
     const PRESETS = [
-      {
-        id: "fullstack-feature",
-        zh: "全栈功能闪电战", en: "Full-Stack Feature Blitz",
-        mode: "turbo", workers: 8, channels: ["core", "ui", "qa"],
-        goalZh: "并行交付后端 API、前端界面、测试套件与独立验收",
-        goalEn: "Ship backend APIs, frontend UI, test suite, and independent verification in parallel",
-        roles: [
-          { name: "contract-lead", ch: "core", owns: "shared/types/, openapi.yaml", task: "Lock shared contract & runnable skeleton as first [checkpoint]", ws: "share" },
-          { name: "api-builder", ch: "core", owns: "server/routes/, server/services/", task: "Implement core API endpoints, validation, and error paths", ws: "share" },
-          { name: "data-layer", ch: "core", owns: "server/db/, migrations/", task: "Implement persistence schema, queries, and idempotency guards", ws: "share" },
-          { name: "ui-views", ch: "ui", owns: "src/views/, src/components/", task: "Build accessible responsive views bound to real API responses", ws: "share" },
-          { name: "ui-state", ch: "ui", owns: "src/state/, src/api/", task: "Implement client state, error boundaries, and optimistic rollback", ws: "share" },
-          { name: "test-harness", ch: "qa", owns: "tests/", task: "Author integration & boundary regression tests across API and UI", ws: "inherit" },
-          { name: "verifier-core", ch: "qa", owns: "(read-only)", task: "Independent read-only API, schema, security & concurrency audit", ws: "inherit" },
-          { name: "verifier-ui", ch: "qa", owns: "(read-only)", task: "Independent read-only UI, responsive & accessibility verification", ws: "inherit" }
-        ]
-      },
-      {
-        id: "cross-platform-mobile",
-        zh: "跨端 Mobile 升级", en: "Cross-Platform Mobile",
-        mode: "turbo", workers: 10, channels: ["native", "api", "clients", "qa"],
-        goalZh: "并行推进 Android/iOS 原生加速、Agent API 与双端 QA",
-        goalEn: "Upgrade Android/iOS native runtime, Agent APIs, multi-host clients, and dual-platform QA",
-        roles: [
-          { name: "android-native", ch: "native", owns: "native/cpp/, CMakeLists.txt", task: "Upgrade native runtime, acceleration flags, and JNI bridges", ws: "share" },
-          { name: "ios-native", ch: "native", owns: "ios/", task: "Enable Metal/Accelerate backend, SSE streaming, and Simulator checks", ws: "share" },
-          { name: "android-api", ch: "api", owns: "server/api/", task: "Ship tools, structured output, embeddings, and health v2 routes", ws: "share" },
-          { name: "android-ui", ch: "api", owns: "app/ui/", task: "Implement model switcher, safe delete confirm, copy config UX", ws: "share" },
-          { name: "client-primary", ch: "clients", owns: "clients/primary/", task: "Wire benchmark UI and v2 client SDK", ws: "share" },
-          { name: "client-adapter", ch: "clients", owns: "adapters/", task: "Integrate local OpenAI-compatible provider with fallback", ws: "share" },
-          { name: "catalog-sync", ch: "api", owns: "catalog/", task: "Refresh schema and sync verified edge model metadata", ws: "share" },
-          { name: "qa-harness", ch: "qa", owns: "qa/, ROADMAP.md", task: "Extend dual-app smoke runner and compile QA matrix", ws: "inherit" },
-          { name: "verifier-core", ch: "qa", owns: "(read-only)", task: "Read-only Android Gradle/lint, catalog & security verification", ws: "inherit" },
-          { name: "verifier-cross", ch: "qa", owns: "(read-only)", task: "Read-only iOS, client adapters, QA & regression verification", ws: "inherit" }
-        ]
-      },
-      {
-        id: "deep-code-audit",
-        zh: "多维代码会诊", en: "Deep Code Audit",
-        mode: "turbo", workers: 8, channels: ["security", "quality"],
-        goalZh: "8 席并行只读深挖安全、性能、并发与契约盲区",
-        goalEn: "Run 8 parallel read-only auditors across security, perf, concurrency, API contracts, and tests",
-        roles: [
-          { name: "sec-auth", ch: "security", owns: "(read-only)", task: "Audit auth boundaries, session handling, privilege escalation", ws: "inherit" },
-          { name: "sec-input", ch: "security", owns: "(read-only)", task: "Audit injection, SSRF, path traversal, deserialization, secrets", ws: "inherit" },
-          { name: "perf-hotpath", ch: "quality", owns: "(read-only)", task: "Find O(n^2) loops, blocking I/O, N+1 queries, memory churn", ws: "inherit" },
-          { name: "concurrency", ch: "quality", owns: "(read-only)", task: "Trace races, deadlocks, stale reads, cancellation leaks", ws: "inherit" },
-          { name: "api-contract", ch: "quality", owns: "(read-only)", task: "Check schemas, status codes, backward compatibility, error paths", ws: "inherit" },
-          { name: "test-gaps", ch: "quality", owns: "(read-only)", task: "List untested failure modes and flaky assumptions", ws: "inherit" },
-          { name: "synthesizer", ch: "security", owns: "docs/audit-report.md", task: "Deduplicate #seq findings and rank P0/P1/P2 with evidence", ws: "inherit" },
-          { name: "verifier-audit", ch: "security", owns: "(read-only)", task: "Verify every cited file:line and reject false positives", ws: "inherit" }
-        ]
-      },
-      {
-        id: "large-refactor",
-        zh: "隔离工作树重构", en: "Isolated Refactor",
-        mode: "turbo", workers: 10, channels: ["core", "modules", "qa"],
-        goalZh: "先锁契约再在 share 工作树并行迁移多模块并回归",
-        goalEn: "Freeze interfaces first, migrate modules in parallel share worktrees, verify full regression",
-        roles: [
-          { name: "contract-owner", ch: "core", owns: "src/contracts/", task: "Freeze public interfaces & migration checklist as [checkpoint]", ws: "share" },
-          { name: "mod-alpha", ch: "modules", owns: "src/alpha/", task: "Migrate alpha module onto frozen contracts", ws: "share" },
-          { name: "mod-beta", ch: "modules", owns: "src/beta/", task: "Migrate beta module onto frozen contracts", ws: "share" },
-          { name: "mod-gamma", ch: "modules", owns: "src/gamma/", task: "Migrate gamma module onto frozen contracts", ws: "share" },
-          { name: "mod-delta", ch: "modules", owns: "src/delta/", task: "Migrate delta module onto frozen contracts", ws: "share" },
-          { name: "cleanup-legacy", ch: "core", owns: "src/deprecated/", task: "Remove dead shims after all #modules slices post [done]", ws: "share" },
-          { name: "regression-tests", ch: "qa", owns: "tests/regression/", task: "Write parity tests verifying zero behavioral drift", ws: "inherit" },
-          { name: "docs-migrator", ch: "core", owns: "docs/", task: "Update architecture diagram and migration guide", ws: "inherit" },
-          { name: "verifier-build", ch: "qa", owns: "(read-only)", task: "Run full build, typecheck, and lint across landed commits", ws: "inherit" },
-          { name: "verifier-parity", ch: "qa", owns: "(read-only)", task: "Verify edge cases and API parity against baseline", ws: "inherit" }
-        ]
-      },
-      {
-        id: "research-experiment",
-        zh: "科研与论文冲刺", en: "Research Sprint",
-        mode: "pro", workers: 8, channels: ["exp", "paper"],
-        goalZh: "并行核验文献、复现基线、消融实验、制图与审稿挑刺",
-        goalEn: "Parallelize literature checks, baselines, ablations, figures, and critic review",
-        roles: [
-          { name: "lit-check", ch: "paper", owns: "paper/refs/", task: "Verify citations, venues, years, and claims against primary sources", ws: "inherit" },
-          { name: "baseline-runner", ch: "exp", owns: "experiments/baselines/", task: "Validate baseline scripts, seeds, and fair compute budgets", ws: "inherit" },
-          { name: "ablation-runner", ch: "exp", owns: "experiments/ablations/", task: "Run single-variable ablations with structured JSON receipts", ws: "inherit" },
-          { name: "eval-stats", ch: "exp", owns: "experiments/eval/", task: "Compute metrics, variance, and significance tables", ws: "inherit" },
-          { name: "figure-maker", ch: "paper", owns: "paper/figures/", task: "Generate clean monochrome vector figures from logged JSON", ws: "inherit" },
-          { name: "draft-writer", ch: "paper", owns: "paper/sections/", task: "Draft tightly scoped sections citing only verified numbers", ws: "inherit" },
-          { name: "reviewer-critic", ch: "paper", owns: "(read-only)", task: "Adversarial review checking claims vs logged evidence", ws: "inherit" },
-          { name: "verifier-repro", ch: "exp", owns: "(read-only)", task: "Reproduce reported numbers from raw receipts and verify tables", ws: "inherit" }
-        ]
-      },
-      {
-        id: "media-promo-sprint",
-        zh: "开源爆款宣发", en: "OSS Viral Launch",
-        mode: "pro", workers: 8, channels: ["product", "promo"],
-        goalZh: "同步产出 CLI、交互页面、双语 README、图卡与文案",
-        goalEn: "Build CLI, interactive workbench, bilingual README, promo cards, and multi-platform copy",
-        roles: [
-          { name: "core-cli", ch: "product", owns: "cli/, tests/", task: "Ship zero-dependency CLI and unit tests", ws: "inherit" },
-          { name: "workbench-ui", ch: "product", owns: "index.html", task: "Build offline interactive showcase and replay studio", ws: "inherit" },
-          { name: "docs-writer", ch: "product", owns: "README.md, docs/", task: "Write crisp bilingual docs with real screenshots", ws: "inherit" },
-          { name: "visual-cards", ch: "promo", owns: "promo/assets/", task: "Render crisp social preview & carousel cards", ws: "inherit" },
-          { name: "copy-cn", ch: "promo", owns: "promo/cn/", task: "Draft Xiaohongshu, WeChat/Juejin, and video script", ws: "inherit" },
-          { name: "copy-global", ch: "promo", owns: "promo/en/", task: "Draft X thread, Show HN, and Reddit launch posts", ws: "inherit" },
-          { name: "verifier-product", ch: "product", owns: "(read-only)", task: "Audit tests, UI contrast, responsive layout, and secrets", ws: "inherit" },
-          { name: "verifier-promo", ch: "promo", owns: "(read-only)", task: "Verify links, factual accuracy, and zero jargon", ws: "inherit" }
-        ]
-      }
+      { id:"fullstack-feature", zh:"全栈功能闪电战", en:"Full-Stack Blitz", goalZh:"并行交付后端 API、前端界面、测试套件与独立验收", goalEn:"Ship backend APIs, frontend UI, test suite, and independent verification", channels:["core","ui","qa"], roles:[
+        {name:"contract-lead",ch:"core",owns:"shared/types/",task:"Lock shared contract as [checkpoint]",ws:"share"},
+        {name:"api-builder",ch:"core",owns:"server/api/",task:"Implement REST endpoints & validation",ws:"share"},
+        {name:"data-layer",ch:"core",owns:"server/db/",task:"Schema & migrations",ws:"share"},
+        {name:"ui-views",ch:"ui",owns:"src/views/",task:"Responsive views",ws:"share"},
+        {name:"ui-state",ch:"ui",owns:"src/state/",task:"Client state & error boundaries",ws:"share"},
+        {name:"test-harness",ch:"qa",owns:"tests/",task:"Integration & edge tests",ws:"inherit"},
+        {name:"verifier-core",ch:"qa",owns:"(read-only)",task:"Full API/security audit",ws:"inherit"},
+        {name:"verifier-ui",ch:"qa",owns:"(read-only)",task:"Visual/a11y audit",ws:"inherit"}
+      ]},
+      { id:"cross-platform-mobile", zh:"跨端 Mobile 升级", en:"Mobile Full-Stack", goalZh:"并行升级 Android/iOS、API 与双端 QA", goalEn:"Upgrade Android/iOS native runtime, APIs, and dual QA", channels:["native","api","qa"], roles:[
+        {name:"android-native",ch:"native",owns:"native/cpp/",task:"JNI & acceleration",ws:"share"},
+        {name:"ios-native",ch:"native",owns:"ios/",task:"Metal & Simulator checks",ws:"share"},
+        {name:"android-api",ch:"api",owns:"server/api/",task:"Agent API v2",ws:"share"},
+        {name:"android-ui",ch:"api",owns:"app/ui/",task:"Model UX",ws:"share"},
+        {name:"qa-harness",ch:"qa",owns:"qa/",task:"Smoke runner",ws:"inherit"},
+        {name:"verifier-core",ch:"qa",owns:"(read-only)",task:"Core audit",ws:"inherit"},
+        {name:"verifier-cross",ch:"qa",owns:"(read-only)",task:"Cross audit",ws:"inherit"}
+      ]},
+      { id:"deep-code-audit", zh:"多维代码会诊", en:"Deep Code Audit", goalZh:"并行只读深挖安全、性能、并发与契约", goalEn:"Parallel read-only security, perf, concurrency, and API audit", channels:["security","quality"], roles:[
+        {name:"sec-auth",ch:"security",owns:"(read-only)",task:"Auth & privilege audit",ws:"inherit"},
+        {name:"sec-input",ch:"security",owns:"(read-only)",task:"Injection & secrets audit",ws:"inherit"},
+        {name:"perf-hotpath",ch:"quality",owns:"(read-only)",task:"Bottlenecks & O(n^2)",ws:"inherit"},
+        {name:"concurrency",ch:"quality",owns:"(read-only)",task:"Races & deadlocks",ws:"inherit"},
+        {name:"api-contract",ch:"quality",owns:"(read-only)",task:"Schemas & errors",ws:"inherit"},
+        {name:"verifier-audit",ch:"security",owns:"(read-only)",task:"Verify file:line citations",ws:"inherit"}
+      ]},
+      { id:"large-refactor", zh:"隔离工作树重构", en:"Isolated Refactor", goalZh:"锁契约后在 share 工作树并行迁移多模块", goalEn:"Freeze contracts and migrate modules in parallel share worktrees", channels:["core","modules","qa"], roles:[
+        {name:"contract-owner",ch:"core",owns:"src/contracts/",task:"Freeze interfaces",ws:"share"},
+        {name:"mod-alpha",ch:"modules",owns:"src/alpha/",task:"Migrate alpha",ws:"share"},
+        {name:"mod-beta",ch:"modules",owns:"src/beta/",task:"Migrate beta",ws:"share"},
+        {name:"mod-gamma",ch:"modules",owns:"src/gamma/",task:"Migrate gamma",ws:"share"},
+        {name:"regression-tests",ch:"qa",owns:"tests/",task:"Parity tests",ws:"inherit"},
+        {name:"verifier-build",ch:"qa",owns:"(read-only)",task:"Full build & lint",ws:"inherit"}
+      ]},
+      { id:"research-experiment", zh:"科研与论文冲刺", en:"Research Sprint", goalZh:"并行文献核验、基线、消融与制图", goalEn:"Parallel literature checks, baselines, ablations, and figures", channels:["exp","paper"], roles:[
+        {name:"lit-check",ch:"paper",owns:"paper/refs/",task:"Citation verification",ws:"inherit"},
+        {name:"baseline-runner",ch:"exp",owns:"exp/baselines/",task:"Baseline scripts",ws:"inherit"},
+        {name:"ablation-runner",ch:"exp",owns:"exp/ablations/",task:"Ablations & receipts",ws:"inherit"},
+        {name:"figure-maker",ch:"paper",owns:"paper/figures/",task:"Vector figures",ws:"inherit"},
+        {name:"reviewer-critic",ch:"paper",owns:"(read-only)",task:"Adversarial review",ws:"inherit"},
+        {name:"verifier-repro",ch:"exp",owns:"(read-only)",task:"Reproduce numbers",ws:"inherit"}
+      ]},
+      { id:"media-promo-sprint", zh:"开源爆款宣发", en:"OSS Viral Launch", goalZh:"同步产出 CLI、网页、文档与宣发物料", goalEn:"Ship CLI, interactive page, docs, and promo pack", channels:["product","promo"], roles:[
+        {name:"core-cli",ch:"product",owns:"cli/",task:"Zero-dep CLI & tests",ws:"inherit"},
+        {name:"workbench-ui",ch:"product",owns:"index.html",task:"Interactive showcase",ws:"inherit"},
+        {name:"docs-writer",ch:"product",owns:"README.md",task:"Bilingual docs",ws:"inherit"},
+        {name:"visual-cards",ch:"promo",owns:"promo/assets/",task:"Editorial cards",ws:"inherit"},
+        {name:"copy-cn",ch:"promo",owns:"promo/cn/",task:"CN launch copy",ws:"inherit"},
+        {name:"verifier-product",ch:"product",owns:"(read-only)",task:"QA & privacy audit",ws:"inherit"}
+      ]}
     ];
 
     const FIXTURES = {
       turbo11: {
-        title: "MobileCore P0-P3 & iOS Upgrade",
-        members: {
-          "coordinator": { role: "Coordinator", workspace_mode: "inherit", model: "gemini-4-neon-high" },
-          "android-native": { role: "Native Runtime", workspace_mode: "share", model: "gemini-4-neon-high" },
-          "android-api": { role: "Agent API", workspace_mode: "share", model: "gemini-4-neon-high" },
-          "android-ui": { role: "Android UX", workspace_mode: "share", model: "gemini-4-neon-high" },
-          "ios-native": { role: "iOS Metal", workspace_mode: "share", model: "gemini-4-neon-high" },
-          "mobilecode-link": { role: "MobileCode Client", workspace_mode: "share", model: "gemini-4-neon-high" },
-          "playground-catalog": { role: "Catalog Curator", workspace_mode: "share", model: "gemini-4-neon-high" },
-          "wemika-adapter": { role: "Multi-Host Adapter", workspace_mode: "share", model: "gemini-4-neon-high" },
-          "qa-harness": { role: "QA Harness", workspace_mode: "inherit", model: "gemini-4-neon-high" },
-          "verifier-core": { role: "Core Verifier", workspace_mode: "inherit", model: "gemini-4-neon-high" },
-          "verifier-cross": { role: "Cross Verifier", workspace_mode: "inherit", model: "gemini-4-neon-high" },
-          "monitor": { role: "Stall Monitor", workspace_mode: "inherit", model: "gemini-4-neon-high" }
-        },
+        title: "MobileCore · 11 Workers",
+        members: { coordinator:{role:"Coordinator",ws:"inherit"}, "android-native":{role:"Native",ws:"share"}, "android-api":{role:"API",ws:"share"}, "android-ui":{role:"UI",ws:"share"}, "ios-native":{role:"iOS",ws:"share"}, "qa-harness":{role:"QA",ws:"inherit"}, "verifier-core":{role:"Verifier",ws:"inherit"}, "verifier-cross":{role:"Verifier",ws:"inherit"}, monitor:{role:"Monitor",ws:"inherit"} },
         messages: [
-          { seq: 1, agent: "coordinator", channel: "main", kind: "brief", time: "00:03:22Z", text: "@android-native Own native/cpp/ and CMakeLists.txt only. Enable KleidiAI + Vulkan and expose JNI hooks." },
-          { seq: 2, agent: "coordinator", channel: "main", kind: "brief", time: "00:03:23Z", text: "@android-api Own server/api/ routes only. Implement /v1/embeddings, tool_choice, response_format, and /health v2." },
-          { seq: 3, agent: "coordinator", channel: "main", kind: "brief", time: "00:03:24Z", text: "@android-ui Own app/ui/ screens only. Add default model switch, safe delete, copy API config, badges." },
-          { seq: 4, agent: "coordinator", channel: "main", kind: "brief", time: "00:03:25Z", text: "@ios-native Own ios/ runtime only. Enable Metal + Accelerate, SSE streaming, and v2 API parity." },
-          { seq: 9, agent: "coordinator", channel: "main", kind: "brief", time: "00:03:30Z", text: "@verifier-core Read-only verifier for android-native, android-api, android-ui, and playground-catalog." },
-          { seq: 11, agent: "coordinator", channel: "main", kind: "brief", time: "00:03:32Z", text: "@monitor Load swarm_monitor skill. Run 3-minute cron watchdog; post only to break a real stall." },
-          { seq: 12, agent: "android-native", channel: "main", kind: "normal", time: "00:06:10Z", text: "[checkpoint] CMakeLists.txt configured with KleidiAI + Vulkan flags; JNI stubs compile cleanly on arm64-v8a." },
-          { seq: 13, agent: "playground-catalog", channel: "main", kind: "normal", time: "00:07:45Z", text: "@verifier-core [done] Refreshed catalog-v1.json (28 verified edge/embedding models), schema checks 0 errors." },
-          { seq: 14, agent: "android-api", channel: "main", kind: "normal", time: "00:09:20Z", text: "@verifier-core [done] Implemented /v1/embeddings, tool_choice, JSON schema, /health v2. Tests 24/24 PASS. Verify with #12 and #13." },
-          { seq: 15, agent: "ios-native", channel: "main", kind: "normal", time: "00:11:05Z", text: "@verifier-cross [done] Metal + Accelerate + SSE + v2 API verified on iPhone Simulator (12/12 assertions PASS)." },
-          { seq: 16, agent: "monitor", channel: "main", kind: "normal", time: "00:12:00Z", text: "@verifier-core [stall] #13 and #14 are waiting for your review; all core builders have parked since 00:09Z." },
-          { seq: 17, agent: "verifier-core", channel: "main", kind: "normal", time: "00:14:30Z", text: "@coordinator [done] Verified #12, #13, #14 full suite read-only: Gradle/lint PASS, schema 28/28 PASS, API 24/24 PASS, 0 leaks." },
-          { seq: 18, agent: "coordinator", channel: "main", kind: "normal", time: "00:15:00Z", text: "[done] MobileCore P0-P3 & iOS full-stack upgrade verified cleanly across all slices (see #15 and #17)." }
+          {seq:1,agent:"coordinator",channel:"main",kind:"brief",time:"08:03:21",text:"@android-native Own native/cpp/ only."},
+          {seq:12,agent:"android-native",channel:"main",kind:"normal",time:"08:05:13",text:"[checkpoint] CMake + JNI ready."},
+          {seq:17,agent:"android-ui",channel:"main",kind:"normal",time:"08:10:20",text:"@android-api confirm /v1/embeddings schema"},
+          {seq:18,agent:"android-api",channel:"main",kind:"normal",time:"08:10:32",text:"@android-ui confirmed (12s reply)"},
+          {seq:31,agent:"monitor",channel:"main",kind:"normal",time:"08:21:58",text:"@wemika-adapter [stall] waiting since #10"},
+          {seq:41,agent:"verifier-cross",channel:"main",kind:"normal",time:"08:32:30",text:"@wemika-adapter fix fallback assertion"},
+          {seq:42,agent:"wemika-adapter",channel:"main",kind:"normal",time:"08:33:20",text:"@verifier-cross fixed #41 (50s)"},
+          {seq:43,agent:"verifier-cross",channel:"main",kind:"normal",time:"08:36:43",text:"@coordinator [done] full suite PASS"},
+          {seq:44,agent:"coordinator",channel:"main",kind:"normal",time:"08:36:55",text:"[done] verified #33 #43"}
         ]
       },
       channels14: {
-        title: "Multi-Channel 14-Worker Release Sprint",
-        members: {
-          "coordinator": { role: "Coordinator", workspace_mode: "inherit", model: "gemini-4-neon-high" },
-          "contract-lead": { role: "Contract Owner", workspace_mode: "share", model: "gemini-4-neon-high" },
-          "auth-slice": { role: "Auth Builder", workspace_mode: "share", model: "gemini-4-neon-high" },
-          "billing-slice": { role: "Billing Builder", workspace_mode: "share", model: "gemini-4-neon-high" },
-          "search-slice": { role: "Search Builder", workspace_mode: "share", model: "gemini-4-carbon-high" },
-          "worker-queue": { role: "Queue Builder", workspace_mode: "share", model: "gemini-4-neon-high" },
-          "ui-shell": { role: "UI Shell", workspace_mode: "share", model: "gemini-4-neon-high" },
-          "ui-billing": { role: "UI Billing", workspace_mode: "share", model: "gemini-4-neon-high" },
-          "ui-search": { role: "UI Search", workspace_mode: "share", model: "gemini-4-neon-high" },
-          "ui-a11y": { role: "A11y Specialist", workspace_mode: "inherit", model: "gemini-4-neon-high" },
-          "e2e-suite": { role: "E2E Author", workspace_mode: "inherit", model: "gemini-4-neon-high" },
-          "verifier-core": { role: "Core Verifier", workspace_mode: "inherit", model: "gemini-4-neon-high" },
-          "verifier-ui": { role: "UI Verifier", workspace_mode: "inherit", model: "gemini-4-neon-high" },
-          "docs-release": { role: "Release Docs", workspace_mode: "inherit", model: "gemini-4-neon-high" },
-          "monitor": { role: "Stall Monitor", workspace_mode: "inherit", model: "gemini-4-neon-high" }
-        },
+        title: "Multi-Channel · 14 Workers + Hot-Swap",
+        members: { coordinator:{role:"Coordinator",ws:"inherit"}, "contract-lead":{role:"Contract",ws:"share"}, "search-slice":{role:"Search (hot-swapped)",ws:"share"}, "ui-shell":{role:"UI",ws:"share"}, "verifier-core":{role:"Verifier",ws:"inherit"}, monitor:{role:"Monitor",ws:"inherit"} },
         messages: [
-          { seq: 1, agent: "coordinator", channel: "main", kind: "normal", time: "01:00:05Z", text: "[checkpoint] Created channels #core, #ui, #qa. Keep area chatter inside your channel; cite #seq." },
-          { seq: 2, agent: "coordinator", channel: "core", kind: "brief", time: "01:00:10Z", text: "@contract-lead Lock openapi/v3.yaml and packages/types/events.ts first; post [checkpoint]." },
-          { seq: 3, agent: "coordinator", channel: "core", kind: "brief", time: "01:00:12Z", text: "@auth-slice @billing-slice @search-slice @worker-queue Own isolated workspace:share branches." },
-          { seq: 4, agent: "coordinator", channel: "ui", kind: "brief", time: "01:00:15Z", text: "@ui-shell @ui-billing @ui-search @ui-a11y Build borderless Codex-gray views against openapi/v3.yaml." },
-          { seq: 5, agent: "coordinator", channel: "qa", kind: "brief", time: "01:00:18Z", text: "@verifier-core @verifier-ui Read-only independent verifiers. Re-run full suite after every fix batch." },
-          { seq: 6, agent: "contract-lead", channel: "core", kind: "normal", time: "01:03:00Z", text: "[checkpoint] Locked openapi/v3.yaml + events.ts (commit a8c1e2). @#ui contract is frozen." },
-          { seq: 7, agent: "search-slice", channel: "core", kind: "normal", time: "01:05:10Z", text: "[quota] gemini-4-neon-high hit soft rate limit; requesting in-place model hot-swap (do NOT kill)." },
-          { seq: 8, agent: "coordinator", channel: "main", kind: "normal", time: "01:05:30Z", text: "Switched @search-slice in-place via swarm{action:'model', model:'gemini-4-carbon-high'} — zero lost context." },
-          { seq: 9, agent: "auth-slice", channel: "core", kind: "normal", time: "01:08:40Z", text: "@verifier-core [done] OAuth refresh + revocation + audit log complete (18/18 tests PASS). Matches #6." },
-          { seq: 10, agent: "search-slice", channel: "core", kind: "normal", time: "01:11:20Z", text: "@verifier-core [done] Resumed seamlessly after #8 hot-swap. Prefix index + cursor complete (14/14 PASS)." },
-          { seq: 11, agent: "ui-shell", channel: "ui", kind: "normal", time: "01:12:00Z", text: "@verifier-ui [done] Borderless shell + Cmd-K palette ready against #6. Light/dark verified." },
-          { seq: 12, agent: "verifier-core", channel: "qa", kind: "normal", time: "01:14:15Z", text: "@coordinator [done] Verified #9 and #10 plus billing/queue full suite (62/62 PASS, 0 races)." },
-          { seq: 13, agent: "verifier-ui", channel: "qa", kind: "normal", time: "01:15:00Z", text: "@coordinator [done] Verified #11 and all #ui views at 1440/768/390/320 (0 overflow, WCAG AA PASS)." },
-          { seq: 14, agent: "coordinator", channel: "main", kind: "normal", time: "01:15:30Z", text: "[done] 14-worker multi-channel sprint merged and verified (#12, #13). Archived #core, #ui, #qa." }
+          {seq:1,agent:"coordinator",channel:"main",kind:"normal",time:"01:00:05",text:"[checkpoint] Created #core #ui #qa"},
+          {seq:6,agent:"contract-lead",channel:"core",kind:"normal",time:"01:03:00",text:"[checkpoint] @#ui contract frozen"},
+          {seq:7,agent:"search-slice",channel:"core",kind:"normal",time:"01:05:10",text:"[quota] requesting in-place model hot-swap"},
+          {seq:8,agent:"coordinator",channel:"main",kind:"normal",time:"01:05:30",text:"Switched @search-slice in-place — zero context loss"},
+          {seq:10,agent:"search-slice",channel:"core",kind:"normal",time:"01:11:20",text:"@verifier-core [done] resumed after #8"},
+          {seq:14,agent:"coordinator",channel:"main",kind:"normal",time:"01:15:30",text:"[done] all channels archived"}
         ]
       }
     };
 
-    const state = {
-      lang: "zh",
-      theme: "light",
-      view: "overview",
-      selectedNode: "coordinator",
-      presetId: "fullstack-feature",
-      composerTab: "command",
-      fixtureKey: "turbo11",
-      customFixture: null,
-      channelFilter: "all",
-      replayIndex: 0,
-      playing: false,
-      timer: null
-    };
+    const state = { lang:"zh", theme:"light", view:"overview", ck:"moving", capFilter:"all", capId:2, collabNode:"coordinator", collabFilter:"all", presetId:"fullstack-feature", ctab:"command", fixtureKey:"turbo11", customFixture:null, replayIndex:0, playing:false, timer:null };
 
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
-    }
+    function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 1600); }
+    async function copyText(t) { try { await navigator.clipboard.writeText(t); } catch { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); } toast(I18N[state.lang].copied); }
+    const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 
-    async function copyText(text) {
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast(I18N[state.lang].copied);
-      } catch {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        showToast(I18N[state.lang].copied);
-      }
-    }
-
-    function applyLang() {
-      const dict = I18N[state.lang];
-      document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
-      document.querySelectorAll("[data-i18n]").forEach(el => {
-        const k = el.getAttribute("data-i18n");
-        if (dict[k]) el.textContent = dict[k];
-      });
-      document.querySelectorAll("[data-lang]").forEach(btn => {
-        btn.setAttribute("aria-pressed", btn.dataset.lang === state.lang ? "true" : "false");
-      });
-      renderMatrix();
-      renderArchDetail();
-      renderCollabGraph();
-      renderCollabDetail();
-      renderPresets();
-      renderComposerOutput();
-    }
-
-    function applyTheme(t) {
-      state.theme = t;
-      document.documentElement.setAttribute("data-theme", t);
-      document.querySelectorAll("[data-theme-btn]").forEach(btn => {
-        btn.setAttribute("aria-pressed", btn.dataset.themeBtn === t ? "true" : "false");
-      });
-    }
-
-    const COLLAB_NODES = [
-      { id: "coordinator", x: 18, y: 140, w: 112, h: 52, posts: 16, peers: "all 11 members", key: "#1–#11 (24s), #25, #40, #44", zh: "总控角色：不自己写业务代码，Turn 1 24 秒内扇出 11 条 brief，并在各批次收齐后派发独立只读 verifier。", en: "Coordinator: delegates all coding, fans out #1–#11 in 24s, triggers read-only verifiers, closes with #44.", log: "#1–#11  08:03:21 → 08:03:45 (24s fan-out)\n#25     trigger verifier-core (#14,22,23,24)\n#40     trigger verifier-cross (#19,27,30,36)\n#44     [done] final verified closure" },
-      { id: "android-native", x: 188, y: 24, w: 128, h: 48, posts: 4, peers: "ios-native, android-api, verifier-core", key: "#12 [checkpoint] +88s, #16, #23 [done], #29", zh: "底层 JNI/CMake 负责人：开工 88 秒即发早期 [checkpoint] 广播契约，让下游无需盲等。", en: "Native CMake/JNI owner: broadcasts early [checkpoint] #12 at +88s so siblings proceed without blocking.", log: "#12  +88s [checkpoint] CMake + JNI ready\n#16  +6m  sync to @ios-native\n#23  [done] build & tests green" },
-      { id: "android-api", x: 188, y: 102, w: 128, h: 48, posts: 4, peers: "android-ui, qa-harness, verifier-core", key: "#18 (12s), #21 (9s), #24 [done], #28", zh: "点对点协作枢纽：绕开总控直接 9–12 秒内回应 android-ui 与 qa-harness 的接口疑问。", en: "Peer-to-peer hub: answers android-ui and qa-harness directly in 9–12s without bouncing through coordinator.", log: "#18  12s reply to @android-ui (#17)\n#21  9s  reply to @android-ui (#20)\n#24  [done] referencing #12" },
-      { id: "android-ui", x: 188, y: 180, w: 128, h: 48, posts: 3, peers: "android-api, android-native", key: "#17, #20, #22 [done]", zh: "端侧 UI 负责人：主动与 android-api 直接对齐字段与错误态，13 分钟完成交付。", en: "Android UI owner: negotiates schemas directly with android-api and closes [done] in 13m.", log: "#17  08:10:20 ask @android-api\n#20  08:13:34 follow-up @android-api\n#22  [done] UI views complete" },
-      { id: "ios-native", x: 188, y: 258, w: 128, h: 48, posts: 1, peers: "android-native, coordinator", key: "#27 [done]", zh: "iOS Metal/Accelerate 负责人：独立推进并在 Simulator 完成实测后一次交卷。", en: "iOS Metal/Accelerate owner: runs independently and lands Simulator-verified [done] #27.", log: "#27  08:20:49 [done] Metal + SSE + Simulator" },
-      { id: "mobilecode-link", x: 374, y: 24, w: 132, h: 48, posts: 2, peers: "qa-harness, coordinator", key: "#15, #19 [done]", zh: "客户端集成：与 qa-harness 直接同步分支与 smoke 路径。", en: "Client integration: syncs branch & smoke path directly with qa-harness.", log: "#15  08:08:35 sync to @qa-harness\n#19  08:10:50 [done] PR integration" },
-      { id: "playground-catalog", x: 374, y: 102, w: 132, h: 48, posts: 1, peers: "coordinator", key: "#14 [done] (fastest)", keyEn: "#14 [done]", zh: "全场最快交卷：2 分 41 秒完成目录刷新与校验。", en: "Fastest closure: completed catalog refresh and validation in 2m41s.", log: "#14  08:06:02 (+2m41s) [done]" },
-      { id: "wemika-adapter", x: 374, y: 180, w: 132, h: 48, posts: 4, peers: "monitor, verifier-cross", key: "#32 (37s rescue), #39, #42 (50s fix)", zh: "最具代表性的韧性节点：被 monitor #31 唤醒（37s），又被 verifier-cross #41 打回后 50s 修复重测通过。", en: "Resilience showcase: rescued by monitor #31 (37s), bounced by verifier-cross #41, fixed in 50s (#42).", log: "#31 -> #32  monitor rescue (37s)\n#41 -> #42  verifier reject fix (50s)\n#43         full re-run PASS" },
-      { id: "qa-harness", x: 374, y: 258, w: 132, h: 48, posts: 4, peers: "mobilecode-link, android-api, monitor", key: "#13, #26, #30 [done], #36 (81s rescue)", zh: "测试脚手架负责人：串联多端 smoke 检查，被 monitor #35 救活后 81s 补齐最终报告。", en: "QA harness owner: coordinates cross-app smoke tests, resumed in 81s after monitor #35 stall ping.", log: "#13  sync @mobilecode-link\n#26  verify @android-api\n#35 -> #36  monitor rescue (81s)" },
-      { id: "verifier-core", x: 560, y: 42, w: 124, h: 54, posts: 1, peers: "android-native, android-api, qa-harness", key: "#33 [done] PASS", zh: "只读核心验收员：独立复核 #28/#29 与 Android 构建、安全门禁，零文件改动。", en: "Read-only core verifier: independently verifies #28/#29 builds, lint, and security with zero edits.", log: "#33  08:24:48 [done] core PASS" },
-      { id: "verifier-cross", x: 560, y: 146, w: 124, h: 54, posts: 2, peers: "wemika-adapter, coordinator", key: "#41 reject → #43 PASS", zh: "对抗式跨端验收员：#41 精准打回 wemika-adapter，修复后重跑全套至 #43 通过。", en: "Adversarial cross verifier: rejects wemika-adapter at #41, re-runs full suite to PASS at #43.", log: "#41  08:32:30 reject -> @wemika-adapter\n#43  08:36:43 [done] full re-run PASS" },
-      { id: "monitor", x: 560, y: 250, w: 124, h: 54, posts: 2, peers: "wemika-adapter, qa-harness", key: "#31 [stall], #35 [stall]", zh: "3 分钟 Cron 防停滞哨兵：全程零人工介入，主动救活 2 次真实卡滞。", en: "3-minute cron stall watchdog: autonomously rescued 2 real stalls with zero human intervention.", log: "#31  08:21:58 [stall] -> @wemika-adapter\n#35  08:27:54 [stall] -> @qa-harness" }
-    ];
-
-    const COLLAB_EDGES = [
-      { s: "coordinator", t: "android-native", type: "coord", color: "#2563eb", marker: "cm-blue", dash: "" },
-      { s: "coordinator", t: "android-api", type: "coord", color: "#2563eb", marker: "cm-blue", dash: "" },
-      { s: "coordinator", t: "android-ui", type: "coord", color: "#2563eb", marker: "cm-blue", dash: "" },
-      { s: "coordinator", t: "ios-native", type: "coord", color: "#2563eb", marker: "cm-blue", dash: "" },
-      { s: "coordinator", t: "mobilecode-link", type: "coord", color: "#2563eb", marker: "cm-blue", dash: "" },
-      { s: "coordinator", t: "playground-catalog", type: "coord", color: "#2563eb", marker: "cm-blue", dash: "" },
-      { s: "coordinator", t: "wemika-adapter", type: "coord", color: "#2563eb", marker: "cm-blue", dash: "" },
-      { s: "coordinator", t: "qa-harness", type: "coord", color: "#2563eb", marker: "cm-blue", dash: "" },
-      { s: "coordinator", t: "verifier-core", type: "coord", color: "#2563eb", marker: "cm-blue", dash: "4 3" },
-      { s: "coordinator", t: "verifier-cross", type: "coord", color: "#2563eb", marker: "cm-blue", dash: "4 3" },
-      { s: "android-native", t: "android-api", type: "peer", color: "#d97706", marker: "cm-amber", dash: "" },
-      { s: "android-ui", t: "android-api", type: "peer", color: "#7c3aed", marker: "cm-violet", dash: "" },
-      { s: "android-api", t: "android-ui", type: "peer", color: "#7c3aed", marker: "cm-violet", dash: "" },
-      { s: "qa-harness", t: "mobilecode-link", type: "peer", color: "#7c3aed", marker: "cm-violet", dash: "" },
-      { s: "qa-harness", t: "android-api", type: "peer", color: "#7c3aed", marker: "cm-violet", dash: "" },
-      { s: "verifier-cross", t: "wemika-adapter", type: "verifier", color: "#dc2626", marker: "cm-red", dash: "" },
-      { s: "wemika-adapter", t: "verifier-cross", type: "verifier", color: "#dc2626", marker: "cm-red", dash: "4 3" },
-      { s: "monitor", t: "wemika-adapter", type: "monitor", color: "#dc2626", marker: "cm-red", dash: "" },
-      { s: "monitor", t: "qa-harness", type: "monitor", color: "#dc2626", marker: "cm-red", dash: "" }
-    ];
-
-    state.collabNode = "coordinator";
-    state.collabFilter = "all";
-
-    function renderCollabGraph() {
-      const nodeMap = Object.fromEntries(COLLAB_NODES.map(n => [n.id, n]));
-      const eg = document.getElementById("collab-edges");
-      const ng = document.getElementById("collab-nodes");
-      if (!eg || !ng) return;
-
-      eg.innerHTML = COLLAB_EDGES.map(e => {
-        const a = nodeMap[e.s], b = nodeMap[e.t];
-        const x1 = a.x + a.w / 2, y1 = a.y + a.h / 2;
-        const x2 = b.x + b.w / 2, y2 = b.y + b.h / 2;
-        const dx = (x2 - x1) * 0.45;
-        const curve = e.s === "android-ui" && e.t === "android-api" ? -26 : (e.s === "android-api" && e.t === "android-ui" ? 26 : 0);
-        const matchFilter = state.collabFilter === "all" || e.type === state.collabFilter;
-        const matchNode = state.collabFilter !== "all" || (state.collabNode === e.s || state.collabNode === e.t);
-        const op = matchFilter ? (matchNode ? (e.type === "coord" ? "0.65" : "0.95") : "0.14") : "0.06";
-        const sw = (e.type === "peer" || e.type === "verifier" || e.type === "monitor") ? 2.1 : 1.4;
-        const d = curve
-          ? `M ${x1} ${y1} Q ${(x1 + x2) / 2 + curve} ${(y1 + y2) / 2} ${x2} ${y2}`
-          : `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
-        return `<path class="collab-edge" d="${d}" fill="none" stroke="${e.color}" stroke-opacity="${op}" stroke-width="${sw}" ${e.dash ? `stroke-dasharray="${e.dash}"` : ""} marker-end="url(#${e.marker})"/>`;
-      }).join("");
-
-      ng.innerHTML = COLLAB_NODES.map(n => {
-        const sel = n.id === state.collabNode ? "selected" : "";
-        return `<g class="collab-node ${sel}" data-cnode="${n.id}" tabindex="0" role="button">
-          <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="6"/>
-          <text class="cn-title" x="${n.x + n.w / 2}" y="${n.y + 21}" text-anchor="middle">${n.id}</text>
-          <text class="cn-sub" x="${n.x + n.w / 2}" y="${n.y + 37}" text-anchor="middle">${n.posts} post${n.posts > 1 ? "s" : ""}</text>
-        </g>`;
-      }).join("");
-
-      ng.querySelectorAll(".collab-node").forEach(g => {
-        const pick = () => {
-          state.collabNode = g.dataset.cnode;
-          renderCollabGraph();
-          renderCollabDetail();
-        };
-        g.addEventListener("click", pick);
-        g.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(); } });
-      });
-    }
-
-    function renderCollabDetail() {
-      const n = COLLAB_NODES.find(x => x.id === state.collabNode) || COLLAB_NODES[0];
-      const t = document.getElementById("cd-title");
-      if (!t) return;
-      t.textContent = n.id;
-      document.getElementById("cd-desc").textContent = state.lang === "zh" ? n.zh : n.en;
-      document.getElementById("cd-posts").textContent = String(n.posts);
-      document.getElementById("cd-peers").textContent = n.peers;
-      document.getElementById("cd-key").textContent = n.key;
-      document.getElementById("cd-log").textContent = n.log;
-    }
-
-    function setView(v) {
-      state.view = v;
-      document.querySelectorAll(".view").forEach(sec => {
-        sec.classList.toggle("active", sec.id === "view-" + v);
-      });
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        if (btn.dataset.view === v) btn.setAttribute("aria-current", "page");
-        else btn.removeAttribute("aria-current");
-      });
-      if (v === "inspector") renderReplay();
-      if (v === "collab") { renderCollabGraph(); renderCollabDetail(); }
-      window.scrollTo({ top: 0, behavior: "auto" });
-    }
-
-    function renderMatrix() {
-      const rows = state.lang === "zh" ? MATRIX : MATRIX_EN;
-      const body = document.getElementById("matrix-body");
-      body.innerHTML = rows.map(r =>
-        `<tr><td class="col-dim">${r[0]}</td><td>${r[1]}</td><td class="col-berserk">${r[2]}</td></tr>`
+    function renderCockpit() {
+      const box = document.getElementById("ck-threads");
+      box.innerHTML = CK_STATES[state.ck].map(t =>
+        `<div class="ck-thread ${t.cls}"><div class="ck-t-head"><span>${t.title}</span><span class="ck-t-badge ${t.bcls}">${t.badge}</span></div><div style="font-size:10.5px;color:#98a0ac;margin-top:3px">${t.now}</div><div class="ck-prog"><div style="width:${t.pct}%;background:${t.color}"></div></div></div>`
       ).join("");
+      document.querySelectorAll("[data-ck]").forEach(b => b.setAttribute("aria-pressed", b.dataset.ck === state.ck ? "true" : "false"));
     }
 
-    function renderArchDetail() {
-      const n = ARCH_NODES[state.selectedNode] || ARCH_NODES.coordinator;
-      document.getElementById("ad-title").textContent = n.title;
-      document.getElementById("ad-desc").textContent = state.lang === "zh" ? n.zh : n.en;
-      document.getElementById("ad-vanilla").textContent = state.lang === "zh" ? n.vanilla_zh : n.vanilla_en;
-      document.getElementById("ad-berserk").textContent = state.lang === "zh" ? n.berserk_zh : n.berserk_en;
-      document.getElementById("ad-snippet").textContent = n.snippet;
-      document.querySelectorAll(".arch-node").forEach(g => {
-        g.classList.toggle("selected", g.dataset.node === state.selectedNode);
-      });
+    function renderCaps() {
+      const list = document.getElementById("cap-list");
+      const items = state.capFilter === "all" ? CAPS : CAPS.filter(c => c.cat === state.capFilter);
+      if (!items.some(c => c.id === state.capId)) state.capId = items[0].id;
+      list.innerHTML = items.map(c =>
+        `<button type="button" class="cap-row" data-cap="${c.id}" aria-pressed="${c.id === state.capId}"><span class="cap-idx">${String(c.id).padStart(2,"0")}</span><span class="cap-name">${c.name}</span><span class="cap-cat">${c.cat}</span></button>`
+      ).join("");
+      list.querySelectorAll(".cap-row").forEach(b => b.addEventListener("click", () => { state.capId = Number(b.dataset.cap); renderCaps(); }));
+      const cur = CAPS.find(c => c.id === state.capId) || CAPS[0];
+      document.getElementById("capd-title").textContent = `${String(cur.id).padStart(2,"0")} · ${cur.name}`;
+      document.getElementById("capd-desc").textContent = state.lang === "zh" ? cur.descZh : cur.descEn;
+      document.getElementById("capd-van").textContent = state.lang === "zh" ? cur.vanZh : cur.vanEn;
+      document.getElementById("capd-max").textContent = state.lang === "zh" ? cur.maxZh : cur.maxEn;
+      document.getElementById("capd-code").textContent = cur.code;
+    }
+
+    function renderCollab() {
+      const nmap = Object.fromEntries(COLLAB_NODES.map(n => [n.id, n]));
+      document.getElementById("collab-edges").innerHTML = COLLAB_EDGES.map(e => {
+        const a = nmap[e.s], b = nmap[e.t];
+        const x1 = a.x + a.w/2, y1 = a.y + a.h/2, x2 = b.x + b.w/2, y2 = b.y + b.h/2;
+        const dx = (x2-x1)*0.45;
+        const matchF = state.collabFilter === "all" || e.type === state.collabFilter;
+        const matchN = state.collabFilter !== "all" || state.collabNode === e.s || state.collabNode === e.t;
+        const op = matchF ? (matchN ? "0.9" : "0.14") : "0.06";
+        return `<path d="M ${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}" fill="none" stroke="${e.color}" stroke-opacity="${op}" stroke-width="${e.type==='coord'?1.4:2.1}" ${e.dash?`stroke-dasharray="${e.dash}"`:""} marker-end="url(#${e.m})"/>`;
+      }).join("");
+      document.getElementById("collab-nodes").innerHTML = COLLAB_NODES.map(n =>
+        `<g class="collab-node ${n.id===state.collabNode?'selected':''}" data-cn="${n.id}" tabindex="0" role="button"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="6"/><text class="cn-title" x="${n.x+n.w/2}" y="${n.y+20}" text-anchor="middle">${n.id}</text><text class="cn-sub" x="${n.x+n.w/2}" y="${n.y+35}" text-anchor="middle">${n.posts} posts</text></g>`
+      ).join("");
+      document.querySelectorAll(".collab-node").forEach(g => g.addEventListener("click", () => { state.collabNode = g.dataset.cn; renderCollab(); }));
+      const cur = COLLAB_NODES.find(n => n.id === state.collabNode) || COLLAB_NODES[0];
+      document.getElementById("cd-title").textContent = cur.id;
+      document.getElementById("cd-desc").textContent = state.lang === "zh" ? cur.zh : cur.en;
+      document.getElementById("cd-posts").textContent = cur.posts;
+      document.getElementById("cd-peers").textContent = cur.peers;
+      document.getElementById("cd-key").textContent = cur.key;
+      document.getElementById("cd-log").textContent = cur.log;
+    }
+
+    function renderSwimlane() {
+      const svg = document.getElementById("swim-svg");
+      const col = { brief:"#2563eb", peer:"#7c3aed", cp:"#d97706", done:"var(--text)", stall:"#dc2626" };
+      const xOf = m => 150 + (m / 35) * 740;
+      const yOf = i => 32 + i * 26;
+      const ticks = [0,5,10,15,20,25,30,35].map(m => `<line x1="${xOf(m)}" y1="20" x2="${xOf(m)}" y2="334" stroke="var(--hairline)" stroke-dasharray="3 3"/><text x="${xOf(m)}" y="14" text-anchor="middle" font-size="10" fill="var(--text-muted)" font-family="ui-monospace,monospace">+${m}m</text>`).join("");
+      const lanes = SWIM_AGENTS.map((a,i) => `<line x1="150" y1="${yOf(i)}" x2="890" y2="${yOf(i)}" stroke="var(--hairline)"/><text x="142" y="${yOf(i)+3}" text-anchor="end" font-size="10.5" fill="var(--text)" font-family="ui-monospace,monospace">${a}</text>`).join("");
+      const dots = SWIM_EVENTS.map(([m,a,k,lbl]) => `<circle class="swim-dot" cx="${xOf(m)}" cy="${yOf(SWIM_AGENTS.indexOf(a))}" r="5.5" fill="${col[k]}" stroke="var(--bg)" stroke-width="1.5" data-info="+${m.toFixed(1)}m · ${a} · ${lbl}"/>`).join("");
+      svg.innerHTML = ticks + lanes + dots;
+      svg.querySelectorAll(".swim-dot").forEach(d => d.addEventListener("click", () => { document.getElementById("swim-readout").textContent = d.dataset.info; }));
     }
 
     function renderPresets() {
       const strip = document.getElementById("preset-strip");
-      strip.innerHTML = PRESETS.map(p =>
-        `<button type="button" class="preset-btn" data-preset="${p.id}" aria-pressed="${p.id === state.presetId}">${state.lang === "zh" ? p.zh : p.en}</button>`
-      ).join("");
-      strip.querySelectorAll(".preset-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.presetId = btn.dataset.preset;
-          const p = PRESETS.find(x => x.id === state.presetId);
-          document.getElementById("mode-select").value = p.mode;
-          document.getElementById("workers-input").value = p.workers;
-          document.getElementById("goal-input").value = state.lang === "zh" ? p.goalZh : p.goalEn;
-          renderPresets();
-          renderComposerOutput();
-        });
-      });
+      strip.innerHTML = PRESETS.map(p => `<button type="button" class="preset-btn" data-p="${p.id}" aria-pressed="${p.id===state.presetId}">${state.lang==="zh"?p.zh:p.en}</button>`).join("");
+      strip.querySelectorAll(".preset-btn").forEach(b => b.addEventListener("click", () => {
+        state.presetId = b.dataset.p;
+        const p = PRESETS.find(x => x.id === state.presetId);
+        document.getElementById("goal-input").value = state.lang === "zh" ? p.goalZh : p.goalEn;
+        renderPresets(); renderComposer();
+      }));
     }
 
-    function buildComposition() {
-      const preset = PRESETS.find(p => p.id === state.presetId) || PRESETS[0];
+    function buildComp() {
+      const p = PRESETS.find(x => x.id === state.presetId) || PRESETS[0];
       const mode = document.getElementById("mode-select").value;
-      const reqN = Math.max(1, Math.min(16, parseInt(document.getElementById("workers-input").value || preset.workers, 10)));
-      const wsPref = document.getElementById("workspace-select").value;
-      const stackGoal = document.getElementById("stack-goal-chk").checked;
-      const goalInput = document.getElementById("goal-input").value.trim() || preset.goalEn;
-
-      let roles = preset.roles.map(r => ({ ...r }));
-      if (reqN < roles.length) {
-        const verifiers = roles.filter(r => r.name.startsWith("verifier"));
-        const builders = roles.filter(r => !r.name.startsWith("verifier"));
-        const keepV = (reqN >= 3 && verifiers.length) ? 1 : 0;
-        roles = builders.slice(0, reqN - keepV).concat(verifiers.slice(0, keepV));
-      } else {
-        let extra = 1;
-        while (roles.length < reqN) {
-          if ((roles.length + 1) % 4 === 0) {
-            roles.push({ name: `verifier-extra-${extra}`, ch: "qa", owns: "(read-only)", task: "Independent read-only verification for added slices", ws: "inherit" });
-          } else {
-            roles.push({ name: `slice-extra-${extra}`, ch: preset.channels[0] || "core", owns: `modules/extra-${extra}/`, task: `Parallel vertical slice ${extra} against frozen contract`, ws: "share" });
-          }
-          extra++;
-        }
+      const n = Math.max(1, Math.min(100, parseInt(document.getElementById("workers-input").value || 12, 10)));
+      const sym = mode === "plus" ? "+" : (mode === "pro" ? "++" : (mode === "ultra" ? "+++" : String(n)));
+      const goal = document.getElementById("goal-input").value.trim() || p.goalEn;
+      const stack = document.getElementById("stack-goal-chk").checked;
+      let roles = p.roles.map(r => ({...r}));
+      let ex = 1;
+      while (roles.length < n) {
+        if ((roles.length + 1) % 4 === 0) roles.push({name:`verifier-extra-${ex}`,ch:"qa",owns:"(read-only)",task:"Read-only verification",ws:"inherit"});
+        else roles.push({name:`slice-extra-${ex}`,ch:p.channels[0],owns:`modules/s${ex}/`,task:`Parallel slice ${ex}`,ws:"share"});
+        ex++;
       }
-
-      roles.forEach(r => {
-        if (r.owns === "(read-only)") r.ws = "inherit";
-        else if (wsPref === "share") r.ws = "share";
-        else if (wsPref === "inherit") r.ws = "inherit";
-      });
-
-      const grouped = {};
-      roles.forEach(r => {
-        const c = r.ch || "core";
-        if (!grouped[c]) grouped[c] = [];
-        grouped[c].push(r.name);
-      });
-      const qaKey = grouped.qa ? "qa" : Object.keys(grouped)[0];
-      grouped[qaKey].push("monitor");
-
-      const tasks = {};
-      roles.forEach(r => { tasks[r.name] = r.task; });
-      tasks.monitor = "Stall monitor (3-min cron watchdog)";
-
-      const titleWords = (preset.en + " swarm").split(/\s+/).slice(0, 8);
-      while (titleWords.length < 4) titleWords.push("delivery");
-      const lineWords = goalInput.split(/\s+/).slice(0, 12);
-
-      const plan = {
-        goal: { title: titleWords.join(" "), line: lineWords.join(" ") || "Parallel isolated slices with independent verification." },
-        tasks,
-        threads: Object.entries(grouped).slice(0, 6).map(([ch, list]) => ({
-          id: `t-${ch}`,
-          title: `${ch.charAt(0).toUpperCase() + ch.slice(1)} Workstream`,
-          goal: `Complete and verify all #${ch} slices.`,
-          tasks: list
-        }))
-      };
-
-      const prefix = stackGoal ? "/goal /swarmpro" : "/swarmpro";
-      const flag = mode === "turbo" ? "turbo" : (mode === "custom" ? String(roles.length) : "");
-      const cmdHead = [prefix, flag].filter(Boolean).join(" ");
-      const channelsList = Object.keys(grouped);
-      const lines = [
-        `${cmdHead} ${goalInput}`,
-        "",
-        `Configuration: ${roles.length} task workers + 1 monitor | channels: ${channelsList.map(c => "#" + c).join(", ")} | workspace: ${wsPref}`,
-        "",
-        "Strict Single-Owner Roster:"
-      ];
-      roles.forEach(r => {
-        lines.push(`- ${r.name} (#${r.ch}, workspace:${r.ws}): owns ${r.owns} — ${r.task}`);
-      });
-      lines.push("- monitor: 3-minute cron stall watchdog (swarm_monitor skill)");
-      lines.push("");
-      lines.push("Rules: contract-first [checkpoint], cite #seq instead of pasting logs, no CC mentions, hot-swap model on quota (never kill), full-suite read-only verifier re-run before [done].");
-
-      return { command: lines.join("\n"), plan, roles, channelsList };
+      if (n < roles.length) roles = roles.slice(0, n);
+      const tasks = Object.fromEntries(roles.map(r => [r.name, r.task])); tasks.monitor = "3-min cron stall watchdog";
+      const grp = {}; roles.forEach(r => { (grp[r.ch] = grp[r.ch] || []).push(r.name); });
+      (grp.qa = grp.qa || grp[Object.keys(grp)[0]]).push("monitor");
+      const plan = { goal:{ title:(p.en+" superswarm plan").split(/\s+/).slice(0,8).join(" "), line:goal.split(/\s+/).slice(0,12).join(" ") }, tasks, threads:Object.entries(grp).slice(0,6).map(([c,ts]) => ({id:`t-${c}`,title:`${c} workstream`,goal:`Verify #${c}`,tasks:ts})) };
+      const head = `${stack?"/goal ":""}/superswarm ${sym} ${goal}`;
+      const lines = [head, "", `Tier: ${mode} (${sym}) | ${roles.length} task workers + 1 monitor | channels: ${Object.keys(grp).map(c=>"#"+c).join(", ")}`, ""];
+      roles.slice(0, 16).forEach(r => lines.push(`- ${r.name} (#${r.ch}, ws:${r.ws}): ${r.owns} — ${r.task}`));
+      if (roles.length > 16) lines.push(`... +${roles.length - 16} additional sharded workers (use tasks:[...] / hierarchical leads <=10 depth)`);
+      lines.push("- monitor: 3-min cron watchdog");
+      const warn = n > 32 ? `Requested ${n} workers (>32): no hard cap, but prefer wave-pooling <=24 for coupled writers; read-only/audit scales directly.` : "";
+      return { cmd: lines.join("\n"), plan, roles, warn };
     }
 
-    function renderComposerOutput() {
-      const comp = buildComposition();
-      const box = document.getElementById("composer-output");
-      if (state.composerTab === "command") {
-        box.textContent = comp.command;
-      } else if (state.composerTab === "plan") {
-        box.textContent = JSON.stringify(comp.plan, null, 2);
-      } else {
-        box.textContent = comp.roles.map(r => `${r.name.padEnd(20)} #${r.ch.padEnd(9)} ws:${r.ws.padEnd(7)} owns:${r.owns}`).join("\n");
-      }
-      document.getElementById("composer-meta").textContent =
-        `${comp.roles.length} task workers + 1 monitor · ${comp.channelsList.length} channels (${comp.channelsList.map(c => "#" + c).join(", ")}) · plan.json valid`;
-    }
-
-    function getActiveFixture() {
-      return state.customFixture || FIXTURES[state.fixtureKey] || FIXTURES.turbo11;
-    }
-
-    function renderChannelOptions(fx) {
-      const sel = document.getElementById("channel-filter");
-      const chs = Array.from(new Set(fx.messages.map(m => m.channel || "main")));
-      sel.innerHTML = `<option value="all">all channels (${chs.length})</option>` + chs.map(c => `<option value="${c}">#${c}</option>`).join("");
-      if (!chs.includes(state.channelFilter) && state.channelFilter !== "all") state.channelFilter = "all";
-      sel.value = state.channelFilter;
+    function renderComposer() {
+      const c = buildComp();
+      const wEl = document.getElementById("composer-warn");
+      if (c.warn) { wEl.style.display = "block"; wEl.textContent = c.warn; } else { wEl.style.display = "none"; }
+      document.getElementById("composer-output").textContent =
+        state.ctab === "command" ? c.cmd : (state.ctab === "plan" ? JSON.stringify(c.plan, null, 2) : c.roles.map(r => `${r.name.padEnd(18)} #${r.ch.padEnd(8)} ws:${r.ws}`).join("\n"));
+      document.getElementById("composer-meta").textContent = `${c.roles.length} task workers + 1 monitor · 12 native features active · plan.json valid`;
     }
 
     function renderReplay() {
-      const fx = getActiveFixture();
-      const filtered = state.channelFilter === "all"
-        ? fx.messages
-        : fx.messages.filter(m => (m.channel || "main") === state.channelFilter);
-      const maxIdx = Math.max(0, filtered.length - 1);
-      if (state.replayIndex > maxIdx) state.replayIndex = maxIdx;
-
-      const scrubber = document.getElementById("seq-scrubber");
-      scrubber.max = Math.max(1, filtered.length);
-      scrubber.value = Math.min(filtered.length, state.replayIndex + 1);
-      const curMsg = filtered[state.replayIndex];
-      document.getElementById("scrubber-label").textContent = curMsg
-        ? `${fx.title} · #seq ${curMsg.seq} (${state.replayIndex + 1}/${filtered.length})`
-        : fx.title;
-
-      // Telemetry over active fixture
-      const normalMsgs = fx.messages.filter(m => m.kind !== "brief");
-      const seqCited = normalMsgs.filter(m => /#\d+/.test(m.text)).length;
-      const allCount = fx.messages.filter(m => /@all\b/.test(m.text)).length;
-      const chCount = fx.messages.filter(m => /@#[a-z0-9_-]+/.test(m.text)).length;
-      document.getElementById("replay-stats").innerHTML = `
-        <div><div class="stat-num">${Object.keys(fx.members).length}</div><div class="stat-label">Total Members</div></div>
-        <div><div class="stat-num">${fx.messages.length}</div><div class="stat-label">Board Posts</div></div>
-        <div><div class="stat-num">${normalMsgs.length ? Math.round(seqCited * 100 / normalMsgs.length) : 0}%</div><div class="stat-label">#seq Citation Rate</div></div>
-        <div><div class="stat-num">${allCount} / ${chCount}</div><div class="stat-label">@all / @#channel</div></div>
-      `;
-
-      // Worker list
-      const wList = document.getElementById("worker-list");
-      wList.innerHTML = Object.entries(fx.members).map(([name, info]) => {
-        const isSender = curMsg && curMsg.agent === name;
-        const isQuota = isSender && /\[quota\]/i.test(curMsg.text);
-        const isStall = isSender && /\[stall\]/i.test(curMsg.text);
-        const cls = isQuota ? "worker-row is-quota" : (isStall ? "worker-row is-stall" : (isSender ? "worker-row is-active" : "worker-row"));
-        const st = isQuota ? "hot-swap" : (isStall ? "stall alert" : (isSender ? "active" : "waiting · 0 tok"));
-        return `<div class="${cls}"><div><div class="worker-name">${name}</div><div class="muted" style="font-size:11px">${info.role || ""} · ${info.workspace_mode || "inherit"}</div></div><div class="worker-state">${st}</div></div>`;
-      }).join("");
-
-      // Feed
-      const feed = document.getElementById("msg-feed");
-      feed.innerHTML = filtered.slice(0, state.replayIndex + 1).map((m, idx) => {
-        const cls = idx === state.replayIndex ? "msg-item is-current" : "msg-item";
-        return `<div class="${cls}"><div class="msg-meta"><span class="msg-seq">#${m.seq}</span><span class="msg-agent">${m.agent}</span><span>#${m.channel || "main"}</span><span>${m.kind || "normal"}</span><span>${m.time || ""}</span></div><div>${escapeHtml(m.text)}</div></div>`;
-      }).join("");
-      feed.scrollTop = feed.scrollHeight;
+      const fx = state.customFixture || FIXTURES[state.fixtureKey];
+      const max = Math.max(0, fx.messages.length - 1);
+      if (state.replayIndex > max) state.replayIndex = max;
+      const cur = fx.messages[state.replayIndex];
+      document.getElementById("seq-scrubber").max = Math.max(1, fx.messages.length);
+      document.getElementById("seq-scrubber").value = state.replayIndex + 1;
+      document.getElementById("scrubber-label").textContent = `${fx.title} · #seq ${cur ? cur.seq : 0}`;
+      document.getElementById("worker-list").innerHTML = Object.entries(fx.members).map(([k,v]) => `<div class="worker-row ${cur&&cur.agent===k?'is-active':''}"><strong>${k}</strong><span class="muted">${cur&&cur.agent===k?'active':'Zzz · 0 tok'}</span></div>`).join("");
+      document.getElementById("msg-feed").innerHTML = fx.messages.slice(0, state.replayIndex+1).map((m,i) => `<div class="msg-item ${i===state.replayIndex?'is-current':''}"><div class="msg-meta"><span>#${m.seq}</span><strong>${m.agent}</strong><span>#${m.channel}</span><span>${m.time}</span></div><div>${esc(m.text)}</div></div>`).join("");
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    function applyLang() {
+      const d = I18N[state.lang];
+      document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+      document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
+      document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === state.lang ? "true" : "false"));
+      renderCaps(); renderCollab(); renderPresets(); renderComposer();
     }
 
-    function stopPlay() {
-      state.playing = false;
-      clearInterval(state.timer);
-      document.getElementById("replay-play").textContent = "Play";
+    function setView(v) {
+      state.view = v;
+      document.querySelectorAll(".view").forEach(s => s.classList.toggle("active", s.id === "view-"+v));
+      document.querySelectorAll(".nav-btn").forEach(b => b.dataset.view === v ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
+      if (v === "collab") { renderCollab(); renderSwimlane(); }
+      if (v === "inspector") renderReplay();
+      window.scrollTo({ top: 0, behavior: "auto" });
     }
 
-    // Bind events
-    document.querySelectorAll(".nav-btn, [data-goto]").forEach(btn => {
-      btn.addEventListener("click", () => setView(btn.dataset.view || btn.dataset.goto));
-    });
-
-    document.querySelectorAll("[data-lang]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.lang = btn.dataset.lang;
-        applyLang();
-      });
-    });
-
-    document.querySelectorAll("[data-theme-btn]").forEach(btn => {
-      btn.addEventListener("click", () => applyTheme(btn.dataset.themeBtn));
-    });
-
-    document.querySelectorAll("[data-copy-target]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const el = document.getElementById(btn.dataset.copyTarget);
-        if (el) copyText(el.textContent.trim());
-      });
-    });
-
-    document.querySelectorAll(".arch-node").forEach(node => {
-      const pick = () => {
-        state.selectedNode = node.dataset.node;
-        renderArchDetail();
-      };
-      node.addEventListener("click", pick);
-      node.addEventListener("keydown", e => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); }
-      });
-    });
-
-    ["mode-select", "workers-input", "workspace-select", "goal-input", "stack-goal-chk"].forEach(id => {
-      document.getElementById(id).addEventListener("input", renderComposerOutput);
-      document.getElementById(id).addEventListener("change", renderComposerOutput);
-    });
-
-    document.querySelectorAll("[data-ctab]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.composerTab = btn.dataset.ctab;
-        document.querySelectorAll("[data-ctab]").forEach(b => b.setAttribute("aria-selected", b === btn ? "true" : "false"));
-        renderComposerOutput();
-      });
-    });
-
-    document.getElementById("copy-composed-btn").addEventListener("click", () => copyText(buildComposition().command));
-    document.getElementById("download-plan-btn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(buildComposition().plan, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "plan.json";
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("plan.json downloaded");
-    });
-
-    document.getElementById("fixture-select").addEventListener("change", e => {
-      stopPlay();
-      state.customFixture = null;
-      state.fixtureKey = e.target.value;
-      state.channelFilter = "all";
-      const fx = getActiveFixture();
-      state.replayIndex = fx.messages.length - 1;
-      renderChannelOptions(fx);
-      renderReplay();
-    });
-
-    document.getElementById("channel-filter").addEventListener("change", e => {
-      stopPlay();
-      state.channelFilter = e.target.value;
-      state.replayIndex = 0;
-      renderReplay();
-    });
-
-    document.getElementById("seq-scrubber").addEventListener("input", e => {
-      stopPlay();
-      state.replayIndex = Math.max(0, parseInt(e.target.value, 10) - 1);
-      renderReplay();
-    });
-
-    document.getElementById("replay-prev").addEventListener("click", () => {
-      stopPlay();
-      state.replayIndex = Math.max(0, state.replayIndex - 1);
-      renderReplay();
-    });
-
-    document.getElementById("replay-next").addEventListener("click", () => {
-      stopPlay();
-      state.replayIndex++;
-      renderReplay();
-    });
-
-    document.getElementById("replay-play").addEventListener("click", () => {
-      if (state.playing) { stopPlay(); return; }
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const fx = getActiveFixture();
-      if (state.replayIndex >= fx.messages.length - 1) state.replayIndex = 0;
-      state.playing = true;
-      document.getElementById("replay-play").textContent = "Pause";
-      state.timer = setInterval(() => {
-        const cur = getActiveFixture();
-        const filtered = state.channelFilter === "all" ? cur.messages : cur.messages.filter(m => (m.channel || "main") === state.channelFilter);
-        if (state.replayIndex >= filtered.length - 1) { stopPlay(); return; }
-        state.replayIndex++;
-        renderReplay();
-      }, reduced ? 1200 : 850);
-    });
-
-    document.getElementById("load-json-input").addEventListener("change", async e => {
-      const f = e.target.files[0];
-      if (!f) return;
-      try {
-        const data = JSON.parse(await f.text());
-        if (!data.members || !Array.isArray(data.messages)) {
-          showToast("Expected members + messages JSON from swarmpower.py inspect --export-sanitized");
-          return;
+    // Bindings
+    document.querySelectorAll(".nav-btn, [data-goto]").forEach(b => b.addEventListener("click", () => setView(b.dataset.view || b.dataset.goto)));
+    document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { state.lang = b.dataset.lang; applyLang(); }));
+    document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themeBtn; document.documentElement.setAttribute("data-theme", state.theme); document.querySelectorAll("[data-theme-btn]").forEach(x => x.setAttribute("aria-pressed", x===b?"true":"false")); }));
+    document.querySelectorAll("[data-ck]").forEach(b => b.addEventListener("click", () => { state.ck = b.dataset.ck; renderCockpit(); }));
+    document.querySelectorAll("[data-capf]").forEach(b => b.addEventListener("click", () => { state.capFilter = b.dataset.capf; document.querySelectorAll("[data-capf]").forEach(x => x.setAttribute("aria-pressed", x===b?"true":"false")); renderCaps(); }));
+    document.querySelectorAll("[data-cfilter]").forEach(b => b.addEventListener("click", () => { state.collabFilter = b.dataset.cfilter; document.querySelectorAll("[data-cfilter]").forEach(x => x.setAttribute("aria-pressed", x===b?"true":"false")); renderCollab(); }));
+    document.querySelectorAll("[data-ctab]").forEach(b => b.addEventListener("click", () => { state.ctab = b.dataset.ctab; document.querySelectorAll("[data-ctab]").forEach(x => x.setAttribute("aria-pressed", x===b?"true":"false")); renderComposer(); }));
+    document.querySelectorAll("[data-copy-target]").forEach(b => b.addEventListener("click", () => copyText(document.getElementById(b.dataset.copyTarget).textContent.trim())));
+    ["mode-select","workers-input","goal-input","stack-goal-chk"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderComposer);
+      document.getElementById(id).addEventListener("change", () => {
+        if (id === "mode-select") {
+          const m = document.getElementById("mode-select").value;
+          document.getElementById("workers-input").value = m==="plus"?8:(m==="pro"?12:(m==="ultra"?24:48));
         }
-        state.customFixture = {
-          title: data.title || f.name,
-          members: data.members,
-          messages: data.messages
-        };
-        state.channelFilter = "all";
-        state.replayIndex = Math.max(0, data.messages.length - 1);
-        renderChannelOptions(state.customFixture);
-        renderReplay();
-        showToast("Loaded local replay JSON");
-      } catch {
-        showToast("Invalid JSON file");
-      }
-    });
-
-    document.querySelectorAll("[data-cfilter]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.collabFilter = btn.dataset.cfilter;
-        document.querySelectorAll("[data-cfilter]").forEach(b => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
-        renderCollabGraph();
+        renderComposer();
       });
     });
+    document.getElementById("copy-composed-btn").addEventListener("click", () => copyText(buildComp().cmd));
+    document.getElementById("download-plan-btn").addEventListener("click", () => { const blob = new Blob([JSON.stringify(buildComp().plan,null,2)],{type:"application/json"}); const u = URL.createObjectURL(blob); const a = document.createElement("a"); a.href=u; a.download="plan.json"; a.click(); URL.revokeObjectURL(u); toast("plan.json"); });
 
-    // Init
-    const initPreset = PRESETS[0];
-    document.getElementById("goal-input").value = initPreset.goalZh;
-    renderChannelOptions(FIXTURES.turbo11);
-    state.replayIndex = FIXTURES.turbo11.messages.length - 1;
-    applyTheme("light");
+    // Lightbox
+    const lb = document.getElementById("lightbox");
+    document.querySelectorAll("[data-lightbox]").forEach(btn => btn.addEventListener("click", () => {
+      document.getElementById("lb-img").src = btn.dataset.lightbox;
+      document.getElementById("lb-cap").textContent = btn.dataset.caption;
+      lb.showModal();
+    }));
+    document.getElementById("lb-close").addEventListener("click", () => lb.close());
+    lb.addEventListener("click", e => { if (e.target === lb) lb.close(); });
+
+    // Replay
+    document.getElementById("fixture-select").addEventListener("change", e => { state.customFixture=null; state.fixtureKey=e.target.value; state.replayIndex=FIXTURES[e.target.value].messages.length-1; renderReplay(); });
+    document.getElementById("seq-scrubber").addEventListener("input", e => { state.replayIndex = Number(e.target.value)-1; renderReplay(); });
+    document.getElementById("replay-prev").addEventListener("click", () => { state.replayIndex = Math.max(0, state.replayIndex-1); renderReplay(); });
+    document.getElementById("replay-next").addEventListener("click", () => { state.replayIndex++; renderReplay(); });
+    document.getElementById("replay-play").addEventListener("click", () => {
+      if (state.playing) { state.playing=false; clearInterval(state.timer); document.getElementById("replay-play").textContent="Play"; return; }
+      state.playing=true; document.getElementById("replay-play").textContent="Pause"; state.replayIndex=0; renderReplay();
+      state.timer = setInterval(() => { const fx=state.customFixture||FIXTURES[state.fixtureKey]; if (state.replayIndex>=fx.messages.length-1){state.playing=false;clearInterval(state.timer);document.getElementById("replay-play").textContent="Play";return;} state.replayIndex++; renderReplay(); }, 850);
+    });
+    document.getElementById("load-json-input").addEventListener("change", async e => { const f=e.target.files[0]; if(!f)return; try{ const d=JSON.parse(await f.text()); if(!d.members||!Array.isArray(d.messages))return toast("Invalid format"); state.customFixture=d; state.replayIndex=0; renderReplay(); toast("Loaded"); }catch{ toast("Invalid JSON"); } });
+
+    document.getElementById("goal-input").value = PRESETS[0].goalZh;
+    document.documentElement.setAttribute("data-theme", "light");
+    renderCockpit();
     applyLang();
   </script>
 </body>

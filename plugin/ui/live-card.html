@@ -331,6 +331,7 @@
     pointer-events: none;
   }
 
+  .seg-done { background: var(--c-done); }
   .seg-waiting { background: var(--c-waiting); }
   .seg-stuck { background: var(--c-stuck); }
   .seg-not_started { background: var(--c-not-started); }
@@ -687,9 +688,9 @@
       <div class="legend" id="legend"></div>
     </section>
 
-    <section class="workers-section" aria-label="Active and alert workers">
+    <section class="workers-section" aria-label="Workers">
       <div class="section-label">
-        <span id="workersHeading">Active &amp; alert workers</span>
+        <span id="workersHeading">Workers</span>
         <span class="mono" id="workersCount">0</span>
       </div>
       <div class="chips" id="chips"></div>
@@ -735,9 +736,9 @@
   'use strict';
 
   const STATE_META = {
-    moving:      { label: 'Moving',      order: 2 },
-    waiting:     { label: 'Waiting',     order: 1 },
-    stuck:       { label: 'Stuck',       order: 0 },
+    moving:      { label: 'Moving',      order: 0 },
+    stuck:       { label: 'Stuck',       order: 1 },
+    waiting:     { label: 'Waiting',     order: 2 },
     not_started: { label: 'Not started', order: 3 },
     done:        { label: 'Done',        order: 4 },
   };
@@ -1037,9 +1038,9 @@
     capBadge.className = isFull ? 'badge badge-cap' : 'badge badge-cap partial';
     $('capLabel').textContent = `${swarm.capLit}/${swarm.capTotal} native`;
 
-    // 4-state segmented progress bar
+    // 5-state segmented progress bar (includes Done proportionally)
     const c = swarm.counts;
-    const barOrder = ['moving', 'waiting', 'stuck', 'not_started'];
+    const barOrder = ['moving', 'done', 'waiting', 'stuck', 'not_started'];
     const barTotal = barOrder.reduce((acc, k) => acc + (c[k] || 0), 0);
     const segBar = $('segBar');
     segBar.innerHTML = '';
@@ -1058,13 +1059,12 @@
         barDesc.push(`${STATE_META[k].label} ${val}`);
       }
     }
-    segBar.setAttribute('aria-label', barDesc.length ? `4-state progress: ${barDesc.join(', ')}` : 'No active workers');
+    segBar.setAttribute('aria-label', barDesc.length ? `Progress: ${barDesc.join(', ')}` : 'No workers');
 
     // Legend
     const legend = $('legend');
     legend.innerHTML = '';
-    const legendKeys = ['moving', 'waiting', 'stuck', 'not_started'];
-    if (c.done > 0) legendKeys.push('done');
+    const legendKeys = ['moving', 'done', 'waiting', 'stuck', 'not_started'];
     for (const k of legendKeys) {
       const item = document.createElement('span');
       item.className = `legend-item is-${k}`;
@@ -1080,14 +1080,13 @@
       legend.appendChild(item);
     }
 
-    // Up to 6 active/alert worker chips (prioritize stuck -> waiting -> moving -> not_started -> done)
+    // Up to 6 worker chips (prioritize moving -> stuck -> waiting -> not_started -> done)
     const sorted = [...swarm.workers].sort((a, b) => {
       const oa = STATE_META[a.state] ? STATE_META[a.state].order : 9;
       const ob = STATE_META[b.state] ? STATE_META[b.state].order : 9;
       return oa - ob;
     });
-    const activeFirst = sorted.filter((w) => w.state !== 'done');
-    const shown = (activeFirst.length > 0 ? activeFirst : sorted).slice(0, 6);
+    const shown = sorted.slice(0, 6);
 
     const chipsEl = $('chips');
     chipsEl.innerHTML = '';

@@ -702,6 +702,33 @@ class TestMotionAndIsolationAssets(unittest.TestCase):
             for pin_token in ("ontoolinput", "pinnedSwarmId", "sanitizeSwarmId"):
                 self.assertIn(pin_token, html, f"{name} missing {pin_token}")
 
+    def test_live_card_bar_order_state_meta_and_chip_backfill(self) -> None:
+        live_html = (PLUGIN_DIR / "ui" / "live-card.html").read_text(encoding="utf-8")
+
+        # 5-state progress bar includes done proportionally with .seg-done CSS
+        self.assertIn(".seg-done { background: var(--c-done); }", live_html)
+        self.assertIn("const barOrder = ['moving', 'done', 'waiting', 'stuck', 'not_started'];", live_html)
+        self.assertIn("const legendKeys = ['moving', 'done', 'waiting', 'stuck', 'not_started'];", live_html)
+
+        # STATE_META priority order: moving:0, stuck:1, waiting:2, not_started:3, done:4
+        meta_match = re.search(r"const STATE_META\s*=\s*\{(.*?)\};", live_html, re.S)
+        self.assertIsNotNone(meta_match, "live-card.html missing STATE_META definition")
+        meta_body = meta_match.group(1)
+        expected_orders = {
+            "moving": 0,
+            "stuck": 1,
+            "waiting": 2,
+            "not_started": 3,
+            "done": 4,
+        }
+        for key, order in expected_orders.items():
+            pattern = rf"\b{key}\s*:\s*\{{[^}}]*\border\s*:\s*{order}\b"
+            self.assertRegex(meta_body, pattern, f"STATE_META.{key} expected order {order}")
+
+        # Worker chips backfill up to 6 slots without discarding done workers
+        self.assertIn("const shown = sorted.slice(0, 6);", live_html)
+        self.assertNotIn("activeFirst", live_html)
+
 
 class TestCliMcpAppInstallAndDoctor(unittest.TestCase):
     def test_install_both_with_mcp_app_and_doctor_pass(self) -> None:

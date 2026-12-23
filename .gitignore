@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS / Editor
+.DS_Store
+*.bak
+*.bak.*
+*.tmp
+
+# Local verification artifacts (keep final curated screenshots under docs/screens/)
+.qa-tmp/
+/tmp/

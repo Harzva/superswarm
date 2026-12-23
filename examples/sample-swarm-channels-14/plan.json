@@ -1,0 +1,42 @@
+{
+  "goal": {
+    "title": "Multi-channel 14-worker API and UI release",
+    "line": "Partition #core, #ui, #qa with isolated worktrees and hot-swap."
+  },
+  "tasks": {
+    "contract-lead": "Lock OpenAPI v3 contract and shared event types",
+    "auth-slice": "OAuth refresh, session revocation, audit log",
+    "billing-slice": "Idempotent usage metering and invoice preview",
+    "search-slice": "Prefix index, ranking weights, streaming cursor",
+    "worker-queue": "Retry backoff, dead-letter replay, rate limits",
+    "ui-shell": "Borderless Codex-gray shell and command palette",
+    "ui-billing": "Usage chart, plan diff, invoice drawer",
+    "ui-search": "Instant results pane and keyboard navigation",
+    "ui-a11y": "Focus traps, ARIA roles, forced-colors audit",
+    "e2e-suite": "Playwright desktop/mobile end-to-end assertions",
+    "verifier-core": "Read-only contract, security & concurrency audit",
+    "verifier-ui": "Read-only visual, a11y & responsive audit",
+    "docs-release": "Migration guide, changelog, release checklist",
+    "monitor": "Stall monitor (3-min cron watchdog)"
+  },
+  "threads": [
+    {
+      "id": "t-core",
+      "title": "Backend API & Workers (#core)",
+      "goal": "Ship auth, billing, search, and resilient queue workers.",
+      "tasks": ["contract-lead", "auth-slice", "billing-slice", "search-slice", "worker-queue"]
+    },
+    {
+      "id": "t-ui",
+      "title": "Frontend Experience (#ui)",
+      "goal": "Build minimal shell, billing view, search, and a11y.",
+      "tasks": ["ui-shell", "ui-billing", "ui-search", "ui-a11y"]
+    },
+    {
+      "id": "t-qa",
+      "title": "Verification & Release (#qa)",
+      "goal": "Run independent suites, E2E checks, and release docs.",
+      "tasks": ["e2e-suite", "verifier-core", "verifier-ui", "docs-release", "monitor"]
+    }
+  ]
+}

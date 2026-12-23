@@ -1,0 +1,135 @@
+{
+  "schema": "swarmpower.presets.v1",
+  "presets": [
+    {
+      "id": "fullstack-feature",
+      "name_zh": "全栈功能闪电战",
+      "name_en": "Full-Stack Feature Blitz",
+      "mode": "turbo",
+      "default_workers": 8,
+      "workspace": "share",
+      "channels": ["core", "ui", "qa"],
+      "goal_zh": "并行交付后端 API、前端界面、测试套件与独立验收",
+      "goal_en": "Ship backend APIs, frontend UI, test suite, and independent verification in parallel",
+      "roles": [
+        {"name": "contract-lead", "channel": "core", "owns": "shared/types/, openapi.yaml", "task": "Lock shared contract & runnable skeleton as first [checkpoint]", "workspace": "share"},
+        {"name": "api-builder", "channel": "core", "owns": "server/routes/, server/services/", "task": "Implement core API endpoints, validation, and error paths", "workspace": "share"},
+        {"name": "data-layer", "channel": "core", "owns": "server/db/, migrations/", "task": "Implement persistence schema, queries, and idempotency guards", "workspace": "share"},
+        {"name": "ui-views", "channel": "ui", "owns": "src/views/, src/components/", "task": "Build accessible responsive views bound to real API responses", "workspace": "share"},
+        {"name": "ui-state", "channel": "ui", "owns": "src/state/, src/api/", "task": "Implement client state, error boundaries, and optimistic rollback", "workspace": "share"},
+        {"name": "test-harness", "channel": "qa", "owns": "tests/", "task": "Author integration & boundary regression tests across API and UI", "workspace": "inherit"},
+        {"name": "verifier-core", "channel": "qa", "owns": "(read-only)", "task": "Independent read-only API, schema, security & concurrency audit", "workspace": "inherit"},
+        {"name": "verifier-ui", "channel": "qa", "owns": "(read-only)", "task": "Independent read-only UI, responsive & accessibility verification", "workspace": "inherit"}
+      ]
+    },
+    {
+      "id": "cross-platform-mobile",
+      "name_zh": "跨端 Mobile 全栈升级",
+      "name_en": "Cross-Platform Mobile Upgrade",
+      "mode": "turbo",
+      "default_workers": 10,
+      "workspace": "share",
+      "channels": ["native", "api", "clients", "qa"],
+      "goal_zh": "并行推进 Android/iOS 原生加速、Agent API、多宿主接入与双端 QA",
+      "goal_en": "Upgrade Android/iOS native runtime, Agent APIs, multi-host clients, and dual-platform QA",
+      "roles": [
+        {"name": "android-native", "channel": "native", "owns": "native/cpp/, CMakeLists.txt", "task": "Upgrade native runtime, acceleration flags, and JNI bridges", "workspace": "share"},
+        {"name": "ios-native", "channel": "native", "owns": "ios/", "task": "Enable Metal/Accelerate backend, SSE streaming, and Simulator checks", "workspace": "share"},
+        {"name": "android-api", "channel": "api", "owns": "server/api/", "task": "Ship tools, structured output, embeddings, and health v2 routes", "workspace": "share"},
+        {"name": "android-ui", "channel": "api", "owns": "app/ui/", "task": "Implement model switcher, safe delete confirm, copy config UX", "workspace": "share"},
+        {"name": "client-primary", "channel": "clients", "owns": "clients/primary/", "task": "Wire benchmark UI and v2 client SDK", "workspace": "share"},
+        {"name": "client-adapter", "channel": "clients", "owns": "adapters/", "task": "Integrate local OpenAI-compatible provider with fallback", "workspace": "share"},
+        {"name": "catalog-sync", "channel": "api", "owns": "catalog/", "task": "Refresh schema and sync verified edge model metadata", "workspace": "share"},
+        {"name": "qa-harness", "channel": "qa", "owns": "qa/, ROADMAP.md", "task": "Extend dual-app smoke runner and compile QA matrix", "workspace": "inherit"},
+        {"name": "verifier-core", "channel": "qa", "owns": "(read-only)", "task": "Read-only Android Gradle/lint, catalog & security verification", "workspace": "inherit"},
+        {"name": "verifier-cross", "channel": "qa", "owns": "(read-only)", "task": "Read-only iOS, client adapters, QA & regression verification", "workspace": "inherit"}
+      ]
+    },
+    {
+      "id": "deep-code-audit",
+      "name_zh": "多维只读代码会诊",
+      "name_en": "Multi-Angle Read-Only Code Audit",
+      "mode": "turbo",
+      "default_workers": 8,
+      "workspace": "inherit",
+      "channels": ["security", "quality"],
+      "goal_zh": "8 席并行只读深挖安全、性能、并发、API 契约与测试盲区",
+      "goal_en": "Run 8 parallel read-only auditors across security, perf, concurrency, API contracts, and tests",
+      "roles": [
+        {"name": "sec-auth", "channel": "security", "owns": "(read-only)", "task": "Audit auth boundaries, session handling, privilege escalation", "workspace": "inherit"},
+        {"name": "sec-input", "channel": "security", "owns": "(read-only)", "task": "Audit injection, SSRF, path traversal, deserialization, secrets", "workspace": "inherit"},
+        {"name": "perf-hotpath", "channel": "quality", "owns": "(read-only)", "task": "Find O(n^2) loops, blocking I/O, N+1 queries, memory churn", "workspace": "inherit"},
+        {"name": "concurrency", "channel": "quality", "owns": "(read-only)", "task": "Trace races, deadlocks, stale reads, cancellation leaks", "workspace": "inherit"},
+        {"name": "api-contract", "channel": "quality", "owns": "(read-only)", "task": "Check schemas, status codes, backward compatibility, error paths", "workspace": "inherit"},
+        {"name": "test-gaps", "channel": "quality", "owns": "(read-only)", "task": "List untested failure modes and flaky assumptions", "workspace": "inherit"},
+        {"name": "synthesizer", "channel": "security", "owns": "docs/audit-report.md", "task": "Deduplicate #seq findings and rank P0/P1/P2 with reproduction proof", "workspace": "inherit"},
+        {"name": "verifier-audit", "channel": "security", "owns": "(read-only)", "task": "Verify every cited file:line and reject speculative false positives", "workspace": "inherit"}
+      ]
+    },
+    {
+      "id": "large-refactor",
+      "name_zh": "隔离工作树大重构",
+      "name_en": "Isolated Worktree Large Refactor",
+      "mode": "turbo",
+      "default_workers": 10,
+      "workspace": "share",
+      "channels": ["core", "modules", "qa"],
+      "goal_zh": "先锁接口契约，再在 share 隔离工作树并行迁移多模块并全量回归",
+      "goal_en": "Freeze interfaces first, migrate modules in parallel share worktrees, verify full regression",
+      "roles": [
+        {"name": "contract-owner", "channel": "core", "owns": "src/contracts/", "task": "Freeze public interfaces & migration checklist as [checkpoint]", "workspace": "share"},
+        {"name": "mod-alpha", "channel": "modules", "owns": "src/alpha/", "task": "Migrate alpha module onto frozen contracts", "workspace": "share"},
+        {"name": "mod-beta", "channel": "modules", "owns": "src/beta/", "task": "Migrate beta module onto frozen contracts", "workspace": "share"},
+        {"name": "mod-gamma", "channel": "modules", "owns": "src/gamma/", "task": "Migrate gamma module onto frozen contracts", "workspace": "share"},
+        {"name": "mod-delta", "channel": "modules", "owns": "src/delta/", "task": "Migrate delta module onto frozen contracts", "workspace": "share"},
+        {"name": "cleanup-legacy", "channel": "core", "owns": "src/deprecated/", "task": "Remove dead shims after all #modules slices post [done]", "workspace": "share"},
+        {"name": "regression-tests", "channel": "qa", "owns": "tests/regression/", "task": "Write parity tests verifying zero behavioral drift", "workspace": "inherit"},
+        {"name": "docs-migrator", "channel": "core", "owns": "docs/", "task": "Update architecture diagram and migration guide", "workspace": "inherit"},
+        {"name": "verifier-build", "channel": "qa", "owns": "(read-only)", "task": "Run full build, typecheck, and lint across landed commits", "workspace": "inherit"},
+        {"name": "verifier-parity", "channel": "qa", "owns": "(read-only)", "task": "Verify edge cases and API parity against baseline", "workspace": "inherit"}
+      ]
+    },
+    {
+      "id": "research-experiment",
+      "name_zh": "科研实验与论文冲刺",
+      "name_en": "Research Experiment & Paper Sprint",
+      "mode": "pro",
+      "default_workers": 8,
+      "workspace": "inherit",
+      "channels": ["exp", "paper"],
+      "goal_zh": "并行跑文献核验、基线复现、消融脚本、制图与审稿人级挑刺",
+      "goal_en": "Parallelize literature verification, baselines, ablations, figures, and critic review",
+      "roles": [
+        {"name": "lit-check", "channel": "paper", "owns": "paper/refs/", "task": "Verify every citation, venue, year, and claim against primary sources", "workspace": "inherit"},
+        {"name": "baseline-runner", "channel": "exp", "owns": "experiments/baselines/", "task": "Validate baseline scripts, seeds, and fair compute budgets", "workspace": "inherit"},
+        {"name": "ablation-runner", "channel": "exp", "owns": "experiments/ablations/", "task": "Run single-variable ablations and log structured JSON receipts", "workspace": "inherit"},
+        {"name": "eval-stats", "channel": "exp", "owns": "experiments/eval/", "task": "Compute metrics, variance, and statistical significance tables", "workspace": "inherit"},
+        {"name": "figure-maker", "channel": "paper", "owns": "paper/figures/", "task": "Generate crisp monochrome vector figures from real logged JSON", "workspace": "inherit"},
+        {"name": "draft-writer", "channel": "paper", "owns": "paper/sections/", "task": "Draft tightly scoped sections citing only verified numbers", "workspace": "inherit"},
+        {"name": "reviewer-critic", "channel": "paper", "owns": "(read-only)", "task": "Adversarial NeurIPS/CVPR-style review checking claims vs evidence", "workspace": "inherit"},
+        {"name": "verifier-repro", "channel": "exp", "owns": "(read-only)", "task": "Reproduce reported numbers from raw receipts and verify tables", "workspace": "inherit"}
+      ]
+    },
+    {
+      "id": "media-promo-sprint",
+      "name_zh": "开源爆款宣发工坊",
+      "name_en": "OSS Viral Launch Sprint",
+      "mode": "pro",
+      "default_workers": 8,
+      "workspace": "inherit",
+      "channels": ["product", "promo"],
+      "goal_zh": "同步产出 CLI、交互工作台、双语 README、宣发图卡与多平台文案",
+      "goal_en": "Build CLI, interactive workbench, bilingual README, promo cards, and multi-platform copy",
+      "roles": [
+        {"name": "core-cli", "channel": "product", "owns": "cli/, tests/", "task": "Ship zero-dependency CLI and unit tests", "workspace": "inherit"},
+        {"name": "workbench-ui", "channel": "product", "owns": "index.html", "task": "Build offline interactive showcase and replay studio", "workspace": "inherit"},
+        {"name": "docs-writer", "channel": "product", "owns": "README.md, docs/", "task": "Write crisp bilingual docs with real screenshots and diagrams", "workspace": "inherit"},
+        {"name": "visual-cards", "channel": "promo", "owns": "promo/assets/", "task": "Render crisp social preview & carousel cards", "workspace": "inherit"},
+        {"name": "copy-cn", "channel": "promo", "owns": "promo/cn/", "task": "Draft Xiaohongshu, WeChat/Juejin/Zhihu, and short video script", "workspace": "inherit"},
+        {"name": "copy-global", "channel": "promo", "owns": "promo/en/", "task": "Draft X thread, Show HN, and Reddit launch posts", "workspace": "inherit"},
+        {"name": "verifier-product", "channel": "product", "owns": "(read-only)", "task": "Audit tests, UI responsiveness, contrast, and secret hygiene", "workspace": "inherit"},
+        {"name": "verifier-promo", "channel": "promo", "owns": "(read-only)", "task": "Verify links, factual accuracy, and zero internal jargon", "workspace": "inherit"}
+      ]
+    }
+  ]
+}

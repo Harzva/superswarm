@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "iteration": "v1-initial-launch",
+  "scope": "SwarmPower interactive workbench (index.html): overview/internals diagram, berserk composer, board replay inspector, install recipes across desktop & mobile light/dark",
+  "problem_evidence": [
+    "Developers needed an interactive way to understand Antigravity native Swarm internals, generate collision-free /swarmpro rosters + valid plan.json, and replay anonymized board.jsonl logs offline."
+  ],
+  "components": [
+    {
+      "library": "Other",
+      "component": "UI-KB codex-tones borderless shell",
+      "source": ".agents/skills/ui-kb/references/design-workflow.md",
+      "version": "1.5",
+      "mode": "adapted",
+      "mechanism": "Pure white #FFFFFF canvas, #F9F9F9 sticky sidebar, #F3F3F3 hover, #EEEFEF selected, borderless nav/tabs, single #191C1D primary CTA per focus zone, electric cobalt #2563EB accent (zero dark/army green).",
+      "implementation": ["index.html"],
+      "reason": "Clean editorial clarity suited to developer tooling without generic AI card clutter."
+    }
+  ],
+  "aesthetic_review": [
+    {"dimension": "hierarchy", "before": null, "after": 2, "evidence": "Verified in workbench-overview.png and workbench-dark.png at 1440x900; clear hero -> stats -> interactive architecture flow."},
+    {"dimension": "responsiveness", "before": 0, "after": 2, "evidence": "Fixed mobile horizontal overflow (751 -> 390 and 751 -> 320); verified visually in mobile captures."}
+  ],
+  "verification": [
+    {"check": "ui-kb runtime audit", "status": "PASS", "evidence": "hard failures: 0, warnings: 0 at 1440x900, 768x900, 390x844"},
+    {"check": "interactive flows & console", "status": "PASS", "evidence": "All 4 views, arch node click, composer preset switch, plan.json preview, replay fixture switch, EN/ZH toggle, dark/light toggle; 0 console errors"}
+  ],
+  "limitations": [
+    "Local file drag-and-drop loader verified structurally via standard file input; real user files are not uploaded or stored."
+  ]
+}

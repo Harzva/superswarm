@@ -1,0 +1,51 @@
+{
+  "goal": {
+    "title": "MobileCore P0-P3 and iOS full-stack upgrade",
+    "line": "Upgrade llama.cpp, Metal/Android acceleration, Agent APIs, iOS, QA."
+  },
+  "tasks": {
+    "android-native": "Upgrade llama.cpp, KleidiAI/Vulkan CMake, grammar & embed JNI",
+    "android-api": "Add tools, JSON schema, embeddings, health v2, VLM gate",
+    "android-ui": "Default model switch, safe delete, copy API config, badges",
+    "ios-native": "Metal/Accelerate, SSE, v2 API, iPhone Simulator test",
+    "mobilecode-link": "PR integration branch, Benchmark UI, tools/embeddings client",
+    "playground-catalog": "Refresh schema, add embedding & edge models, sync",
+    "wemika-adapter": "Integrate MobileCore local OpenAI-compatible provider",
+    "qa-harness": "Extend QA runner, Emulator smoke, ROADMAP & QA report",
+    "verifier-core": "Read-only Android Gradle/lint, Playground & security audit",
+    "verifier-cross": "Read-only iOS, MobileCode, Wemika & QA audit",
+    "monitor": "Stall monitor (3-min cron watchdog)"
+  },
+  "threads": [
+    {
+      "id": "t-native",
+      "title": "Native Runtime Acceleration",
+      "goal": "Enable KleidiAI, Vulkan, and Metal acceleration.",
+      "tasks": ["android-native", "ios-native"]
+    },
+    {
+      "id": "t-agent-api",
+      "title": "Agent APIs & Android UX",
+      "goal": "Ship tools, structured outputs, embeddings, and v0.5 UX.",
+      "tasks": ["android-api", "android-ui"]
+    },
+    {
+      "id": "t-clients",
+      "title": "Multi-Host Client Integration",
+      "goal": "Wire MobileCode and Wemika to local inference server.",
+      "tasks": ["mobilecode-link", "wemika-adapter"]
+    },
+    {
+      "id": "t-catalog",
+      "title": "Edge Model Catalog Refresh",
+      "goal": "Expand verified edge/embedding catalog and sync schemas.",
+      "tasks": ["playground-catalog"]
+    },
+    {
+      "id": "t-qa",
+      "title": "Independent Verification & QA",
+      "goal": "Verify every slice read-only until zero blockers remain.",
+      "tasks": ["qa-harness", "verifier-core", "verifier-cross", "monitor"]
+    }
+  ]
+}

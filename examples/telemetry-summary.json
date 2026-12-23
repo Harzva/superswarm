@@ -1,0 +1,22 @@
+{
+  "schema": "swarmpower.telemetry_summary.v1",
+  "scope": "Aggregate anonymized statistics across local Antigravity native Swarm sessions",
+  "privacy": "Zero session titles, conversation IDs, file paths, prompts, or secrets included",
+  "sessions_analyzed": 32,
+  "plan_json_adopted": 22,
+  "plan_json_adoption_pct": 68.8,
+  "workers_min": 4,
+  "workers_median": 9,
+  "workers_max_cumulative": 99,
+  "total_board_messages": 2658,
+  "board_brief_messages": 526,
+  "board_normal_messages": 2132,
+  "brief_ratio_pct": 19.8,
+  "messages_with_seq_citation": 1223,
+  "seq_citation_pct_of_normal": 57.4,
+  "messages_with_at_all": 13,
+  "at_all_pct_of_total": 0.5,
+  "done_closures": 1764,
+  "msgs_per_session_median": 47,
+  "msgs_per_session_max": 641
+}

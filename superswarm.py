@@ -192,9 +192,9 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         plugin_detail = f"{plugin_dir} ({', '.join(plugin_req)})"
         plugin_fix = ""
     elif not plugin_dir.exists():
-        plugin_status = "warn"
-        plugin_detail = "not installed yet"
-        plugin_fix = "Run: python3 superswarm.py install --target both --with-mcp-app"
+        plugin_status = "pass"
+        plugin_detail = "optional / not installed (default uses 100% native Antigravity Swarm UI)"
+        plugin_fix = ""
     else:
         plugin_status = "warn"
         plugin_detail = f"{plugin_dir} missing: {', '.join(missing_plugin)}"
@@ -669,7 +669,7 @@ def build_parser() -> argparse.ArgumentParser:
     pi.add_argument("--target", choices=("antigravity", "agents", "both"), default="both")
     pi.add_argument("--home", help="Override home directory")
     pi.add_argument("--no-alias", action="store_true", help="Skip installing /swarmpro compatibility alias")
-    pi.add_argument("--with-mcp-app", action="store_true", help="Also install Native Antigravity MCP App plugin into ~/.gemini/config/plugins/superswarm/")
+    pi.add_argument("--with-mcp-app", action="store_true", help="(Optional/Experimental) Also install MCP App plugin & inline chat card into ~/.gemini/config/plugins/superswarm/")
     pi.add_argument("--dry-run", action="store_true")
     pi.add_argument("--json", action="store_true")
     pi.set_defaults(func=cmd_install)

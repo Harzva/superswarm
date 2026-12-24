@@ -35,22 +35,20 @@ The right-panel Swarm UI (`Overview / Board / Members / Graph`, `GOAL`, `Running
 
 1. `swarm{action:"title"}` · 2. Live `plan.json` (`swarm_pane`) · 3. `Screenshot:` visual timeline · 4. `swarm_wait` 0-token parking (`Zzz`) · 5. `#seq` citation ledger (`57.4%` observed) · 6. Doorbell `@mention` (`0.5%` `@all`) · 7. `#channel` partitioning · 8. `workspace:"share"` / `"branch"` isolation · 9. `tasks` / `n` batch sharding · 10. Warm `fork:"<member>"` · 11. In-place `swarm{action:"model"}` hot-swap · 12. `monitor` (`*/3 * * * *`) + `Stuck`/`Waiting` recovery + stackable `/goal`.
 
-## Native Antigravity MCP App Plugin (SuperSwarm Observatory)
+## 30-Second Quickstart (Pure Native Default)
 
-Install the zero-dependency **Native Antigravity MCP App Plugin** (`plugin/`) into `~/.gemini/config/plugins/superswarm/` with `--with-mcp-app` (bundles standalone `SKILL.md` and `presets.json`, creating timestamped backups if existing files differ). It exposes **3 native entrypoints**:
-
-- **Inline Card** (`superswarm_live_card` → `ui://superswarm/live-card.html`): Compact in-chat card with 4-state progress bar, 12/12 capability badge, active/alert worker chips, and quick actions.
-- **`aux_pane`** (`open_superswarm_observatory` → `ui://superswarm/observatory.html`): Full 5-view Observatory docked in the side pane (Radar & 4-State Cockpit, 12-Cap Live Audit, SVG Graph & Swimlane, `+/++/+++/Uncapped` Launcher, Stuck/Waiting First-Aid).
-- **`global`** (`open_superswarm_observatory`): Global Antigravity entrypoint opening the same Observatory with host theme sync and ZH/EN toggle.
-
-## 30-Second Quickstart
+Default install adds only the lightweight `SKILL.md` and keeps **100% native Antigravity Swarm UI** — no extra plugin and no in-chat status cards:
 
 ```bash
 git clone https://github.com/Harzva/superswarm
 cd superswarm
-python3 superswarm.py install --target both --with-mcp-app
+python3 superswarm.py install --target both
 python3 superswarm.py doctor
 python3 superswarm.py compose --mode +++ --workers 24 --stack-goal
 ```
+
+## Optional / Experimental: MCP App Plugin & Inline Card (Default OFF)
+
+The `plugin/` folder includes an experimental **MCP App plugin** (`superswarm_live_card` inline chat card + `open_superswarm_observatory` side-pane/global observatory). It is **not installed or enabled by default** while still being polished. Only pass `--with-mcp-app` if you explicitly want to opt in.
 
 MIT Licensed · 100% offline, zero telemetry. Star it if SuperSwarm unlocks your Swarms!

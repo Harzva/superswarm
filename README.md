@@ -72,23 +72,15 @@ Antigravity 原生 `/swarm` **没有硬性水平人数上限**（官方仅限制
 
 ---
 
-## 原生 Antigravity MCP App 插件（SuperSwarm Observatory）
+## 30 秒安装开用（默认纯原生，不启插件和内嵌聊天卡）
 
-除 CLI 与 `SKILL.md` 外，SuperSwarm 还提供零依赖 **Native Antigravity MCP App 插件**（`plugin/`），支持直接安装到 `~/.gemini/config/plugins/superswarm/`（自动附带独立运行所需的 `SKILL.md` 与 `presets.json`，已有文件不同时自动生成带时间戳备份）：
-
-- **Inline Card**（`superswarm_live_card` → `ui://superswarm/live-card.html`）：对话内紧凑状态卡，展示 4 态分段进度条（Moving / Waiting / Stuck / Not started）、12/12 能力徽章与快捷动作。
-- **`aux_pane` 侧栏工作台**（`open_superswarm_observatory` → `ui://superswarm/observatory.html`）：停靠在右侧栏的完整 5 视图观测台（雷达与 4 态驾驶舱、12 项能力审计、矢量协作图谱与泳道、`+/++/+++/不设限` 启动器、Stuck/Waiting 急救）。
-- **`global` 全局视图**（`open_superswarm_observatory`）：从 Antigravity 全局入口打开同一完整观测台，支持浅/深主题同步与中英切换。
-
----
-
-## 30 秒安装开用
+默认只安装轻量 `SKILL.md`，**100% 使用 Google Antigravity 原生 Swarm 界面**，不安装额外插件、不在对话里插入状态卡：
 
 ```bash
 git clone https://github.com/Harzva/superswarm
 cd superswarm
-python3 superswarm.py install --target both --with-mcp-app   # 安装 SKILL.md + 原生 MCP App 插件
-python3 superswarm.py doctor                                 # 环境体检（含 plugin:superswarm 校验）
+python3 superswarm.py install --target both                  # 默认仅装 SKILL.md（纯原生）
+python3 superswarm.py doctor                                 # 环境体检
 
 # 生成任意档位指令与合法 plan.json
 python3 superswarm.py compose --mode +   --preset fullstack-feature
@@ -96,5 +88,9 @@ python3 superswarm.py compose --mode ++  --preset cross-platform-mobile --stack-
 python3 superswarm.py compose --mode +++ --workers 24 --stack-goal
 python3 superswarm.py compose --mode uncapped --workers 50 --preset deep-code-audit
 ```
+
+## 可选实验项：MCP App 插件与对话内嵌卡片（默认不启用）
+
+仓库 `plugin/` 下保留了仍在打磨中的实验性 **MCP App 插件**（`superswarm_live_card` 对话内嵌卡 + `open_superswarm_observatory` 侧栏/全局观测台）。**默认不安装、默认关闭**，日常使用完全不需要它；若后续想尝鲜实验版，再显式追加 `--with-mcp-app` 安装（已有文件不同会自动备份）。
 
 MIT 开源 · 100% 离线零遥测。觉得有用欢迎点个 **Star** ⭐

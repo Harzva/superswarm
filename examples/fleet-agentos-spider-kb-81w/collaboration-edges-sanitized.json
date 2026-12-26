@@ -1,0 +1,1257 @@
+{
+  "schema": "superswarm.sanitized_collaboration_graph.v1",
+  "export_mode": "snapshot",
+  "captured_at_utc": "2026-12-26T18:19:52.570371+00:00",
+  "fleet_id": "agentos-spider-kb-20261227",
+  "meta_session_id": "fleet-81w-meta",
+  "totals": {
+    "child_slices": 6,
+    "child_workers": 74,
+    "meta_workers": 7,
+    "grand_total_workers": 81,
+    "child_board_messages": 95,
+    "child_unique_directed_edges": 129,
+    "child_weighted_mentions": 310,
+    "child_edge_kind_breakdown": {
+      "coord_to_worker": 255,
+      "worker_to_coord": 17,
+      "peer_to_peer": 38
+    },
+    "meta_unique_directed_edges": 11,
+    "meta_weighted_mentions": 20,
+    "combined_unique_directed_edges": 140,
+    "combined_weighted_mentions": 330
+  },
+  "meta_session": {
+    "session_id": "fleet-81w-meta",
+    "worker_count": 7,
+    "unique_edges": 11,
+    "weighted_mentions": 20,
+    "edges": [
+      {
+        "from": "coordinator",
+        "from_id": "fleet-81w-meta",
+        "to": "fleet-auditor",
+        "to_id": "w-meta-02",
+        "count": 3,
+        "kind": "coord_to_worker"
+      },
+      {
+        "from": "coordinator",
+        "from_id": "fleet-81w-meta",
+        "to": "integrator",
+        "to_id": "w-meta-03",
+        "count": 3,
+        "kind": "coord_to_worker"
+      },
+      {
+        "from": "coordinator",
+        "from_id": "fleet-81w-meta",
+        "to": "weknowledge-architect",
+        "to_id": "w-meta-07",
+        "count": 3,
+        "kind": "coord_to_worker"
+      },
+      {
+        "from": "fleet-auditor",
+        "from_id": "w-meta-02",
+        "to": "coordinator",
+        "to_id": "fleet-81w-meta",
+        "count": 2,
+        "kind": "worker_to_coord"
+      },
+      {
+        "from": "integrator",
+        "from_id": "w-meta-03",
+        "to": "coordinator",
+        "to_id": "fleet-81w-meta",
+        "count": 2,
+        "kind": "worker_to_coord"
+      },
+      {
+        "from": "quota-guard",
+        "from_id": "w-meta-05",
+        "to": "coordinator",
+        "to_id": "fleet-81w-meta",
+        "count": 2,
+        "kind": "worker_to_coord"
+      },
+      {
+        "from": "coordinator",
+        "from_id": "fleet-81w-meta",
+        "to": "e2e-verifier",
+        "to_id": "w-meta-01",
+        "count": 1,
+        "kind": "coord_to_worker"
+      },
+      {
+        "from": "coordinator",
+        "from_id": "fleet-81w-meta",
+        "to": "monitor",
+        "to_id": "w-meta-04",
+        "count": 1,
+        "kind": "coord_to_worker"
+      },
+      {
+        "from": "coordinator",
+        "from_id": "fleet-81w-meta",
+        "to": "quota-guard",
+        "to_id": "w-meta-05",
+        "count": 1,
+        "kind": "coord_to_worker"
+      },
+      {
+        "from": "coordinator",
+        "from_id": "fleet-81w-meta",
+        "to": "trace-auditor",
+        "to_id": "w-meta-06",
+        "count": 1,
+        "kind": "coord_to_worker"
+      },
+      {
+        "from": "integrator",
+        "from_id": "w-meta-03",
+        "to": "weknowledge-architect",
+        "to_id": "w-meta-07",
+        "count": 1,
+        "kind": "peer_to_peer"
+      }
+    ]
+  },
+  "slices": [
+    {
+      "slice": "s1-spider-crawl",
+      "slice_id": "fleet-81w-s1",
+      "domain": "spider-core",
+      "worker_count": 6,
+      "board_messages": 8,
+      "unique_edges": 10,
+      "weighted_mentions": 10,
+      "breakdown": {
+        "coord_to_worker": 6,
+        "worker_to_coord": 4,
+        "peer_to_peer": 0
+      },
+      "top_edge": "backup-guard -> coordinator (x1)",
+      "edges": [
+        {
+          "from": "backup-guard",
+          "from_id": "w-s1-01",
+          "to": "coordinator",
+          "to_id": "fleet-81w-s1",
+          "count": 1,
+          "kind": "worker_to_coord"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s1",
+          "to": "backup-guard",
+          "to_id": "w-s1-01",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s1",
+          "to": "colony-runner",
+          "to_id": "w-s1-02",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s1",
+          "to": "monitor",
+          "to_id": "w-s1-03",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s1",
+          "to": "root-auditor-1",
+          "to_id": "w-s1-04",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s1",
+          "to": "root-auditor-2",
+          "to_id": "w-s1-05",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s1",
+          "to": "root-auditor-3",
+          "to_id": "w-s1-06",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "root-auditor-1",
+          "from_id": "w-s1-04",
+          "to": "coordinator",
+          "to_id": "fleet-81w-s1",
+          "count": 1,
+          "kind": "worker_to_coord"
+        },
+        {
+          "from": "root-auditor-2",
+          "from_id": "w-s1-05",
+          "to": "coordinator",
+          "to_id": "fleet-81w-s1",
+          "count": 1,
+          "kind": "worker_to_coord"
+        },
+        {
+          "from": "root-auditor-3",
+          "from_id": "w-s1-06",
+          "to": "coordinator",
+          "to_id": "fleet-81w-s1",
+          "count": 1,
+          "kind": "worker_to_coord"
+        }
+      ]
+    },
+    {
+      "slice": "s2-kb-core-cli",
+      "slice_id": "fleet-81w-s2",
+      "domain": "kb-engine",
+      "worker_count": 13,
+      "board_messages": 14,
+      "unique_edges": 24,
+      "weighted_mentions": 62,
+      "breakdown": {
+        "coord_to_worker": 51,
+        "worker_to_coord": 1,
+        "peer_to_peer": 10
+      },
+      "top_edge": "coordinator -> cli-integrator (x8)",
+      "edges": [
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s2",
+          "to": "cli-integrator",
+          "to_id": "w-s2-02",
+          "count": 8,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s2",
+          "to": "contract-arch",
+          "to_id": "w-s2-03",
+          "count": 7,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s2",
+          "to": "verifier",
+          "to_id": "w-s2-13",
+          "count": 5,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s2",
+          "to": "brief-dev",
+          "to_id": "w-s2-01",
+          "count": 4,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s2",
+          "to": "graph-dev",
+          "to_id": "w-s2-06",
+          "count": 4,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s2",
+          "to": "k0-discovery-dev",
+          "to_id": "w-s2-07",
+          "count": 4,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s2",
+          "to": "test-shards-1",
+          "to_id": "w-s2-09",
+          "count": 4,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s2",
+          "to": "doctor-dev",
+          "to_id": "w-s2-04",
+          "count": 3,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s2",
+          "to": "gov-bench-author",
+          "to_id": "w-s2-05",
+          "count": 3,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s2",
+          "to": "test-shards-2",
+          "to_id": "w-s2-10",
+          "count": 3,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s2",
+          "to": "test-shards-3",
+          "to_id": "w-s2-11",
+          "count": 3,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s2",
+          "to": "test-shards-4",
+          "to_id": "w-s2-12",
+          "count": 2,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "contract-arch",
+          "from_id": "w-s2-03",
+          "to": "brief-dev",
+          "to_id": "w-s2-01",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "contract-arch",
+          "from_id": "w-s2-03",
+          "to": "cli-integrator",
+          "to_id": "w-s2-02",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "contract-arch",
+          "from_id": "w-s2-03",
+          "to": "coordinator",
+          "to_id": "fleet-81w-s2",
+          "count": 1,
+          "kind": "worker_to_coord"
+        },
+        {
+          "from": "contract-arch",
+          "from_id": "w-s2-03",
+          "to": "doctor-dev",
+          "to_id": "w-s2-04",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "contract-arch",
+          "from_id": "w-s2-03",
+          "to": "graph-dev",
+          "to_id": "w-s2-06",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "contract-arch",
+          "from_id": "w-s2-03",
+          "to": "k0-discovery-dev",
+          "to_id": "w-s2-07",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "contract-arch",
+          "from_id": "w-s2-03",
+          "to": "test-shards-1",
+          "to_id": "w-s2-09",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "contract-arch",
+          "from_id": "w-s2-03",
+          "to": "test-shards-2",
+          "to_id": "w-s2-10",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "contract-arch",
+          "from_id": "w-s2-03",
+          "to": "test-shards-3",
+          "to_id": "w-s2-11",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "contract-arch",
+          "from_id": "w-s2-03",
+          "to": "test-shards-4",
+          "to_id": "w-s2-12",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s2",
+          "to": "monitor",
+          "to_id": "w-s2-08",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "gov-bench-author",
+          "from_id": "w-s2-05",
+          "to": "verifier",
+          "to_id": "w-s2-13",
+          "count": 1,
+          "kind": "peer_to_peer"
+        }
+      ]
+    },
+    {
+      "slice": "s3-kb-expansion",
+      "slice_id": "fleet-81w-s3",
+      "domain": "kb-catalog",
+      "worker_count": 14,
+      "board_messages": 20,
+      "unique_edges": 24,
+      "weighted_mentions": 42,
+      "breakdown": {
+        "coord_to_worker": 32,
+        "worker_to_coord": 9,
+        "peer_to_peer": 1
+      },
+      "top_edge": "coordinator -> sync-engineer (x8)",
+      "edges": [
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s3",
+          "to": "sync-engineer",
+          "to_id": "w-s3-14",
+          "count": 8,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s3",
+          "to": "bench-author",
+          "to_id": "w-s3-01",
+          "count": 5,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s3",
+          "to": "privacy-auditor",
+          "to_id": "w-s3-04",
+          "count": 4,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s3",
+          "to": "rules-architect",
+          "to_id": "w-s3-09",
+          "count": 4,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s3",
+          "to": "isolated-verifier",
+          "to_id": "w-s3-02",
+          "count": 2,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s3",
+          "to": "monitor",
+          "to_id": "w-s3-03",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s3",
+          "to": "roundtable-scanners-1",
+          "to_id": "w-s3-05",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s3",
+          "to": "roundtable-scanners-2",
+          "to_id": "w-s3-06",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s3",
+          "to": "roundtable-scanners-3",
+          "to_id": "w-s3-07",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s3",
+          "to": "roundtable-scanners-4",
+          "to_id": "w-s3-08",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s3",
+          "to": "skills-scanners-1",
+          "to_id": "w-s3-10",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s3",
+          "to": "skills-scanners-2",
+          "to_id": "w-s3-11",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s3",
+          "to": "skills-scanners-3",
+          "to_id": "w-s3-12",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s3",
+          "to": "skills-scanners-4",
+          "to_id": "w-s3-13",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "roundtable-scanners-1",
+          "from_id": "w-s3-05",
+          "to": "coordinator",
+          "to_id": "fleet-81w-s3",
+          "count": 1,
+          "kind": "worker_to_coord"
+        },
+        {
+          "from": "roundtable-scanners-2",
+          "from_id": "w-s3-06",
+          "to": "coordinator",
+          "to_id": "fleet-81w-s3",
+          "count": 1,
+          "kind": "worker_to_coord"
+        },
+        {
+          "from": "roundtable-scanners-3",
+          "from_id": "w-s3-07",
+          "to": "coordinator",
+          "to_id": "fleet-81w-s3",
+          "count": 1,
+          "kind": "worker_to_coord"
+        },
+        {
+          "from": "roundtable-scanners-4",
+          "from_id": "w-s3-08",
+          "to": "coordinator",
+          "to_id": "fleet-81w-s3",
+          "count": 1,
+          "kind": "worker_to_coord"
+        },
+        {
+          "from": "rules-architect",
+          "from_id": "w-s3-09",
+          "to": "bench-author",
+          "to_id": "w-s3-01",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "rules-architect",
+          "from_id": "w-s3-09",
+          "to": "coordinator",
+          "to_id": "fleet-81w-s3",
+          "count": 1,
+          "kind": "worker_to_coord"
+        },
+        {
+          "from": "skills-scanners-1",
+          "from_id": "w-s3-10",
+          "to": "coordinator",
+          "to_id": "fleet-81w-s3",
+          "count": 1,
+          "kind": "worker_to_coord"
+        },
+        {
+          "from": "skills-scanners-2",
+          "from_id": "w-s3-11",
+          "to": "coordinator",
+          "to_id": "fleet-81w-s3",
+          "count": 1,
+          "kind": "worker_to_coord"
+        },
+        {
+          "from": "skills-scanners-3",
+          "from_id": "w-s3-12",
+          "to": "coordinator",
+          "to_id": "fleet-81w-s3",
+          "count": 1,
+          "kind": "worker_to_coord"
+        },
+        {
+          "from": "skills-scanners-4",
+          "from_id": "w-s3-13",
+          "to": "coordinator",
+          "to_id": "fleet-81w-s3",
+          "count": 1,
+          "kind": "worker_to_coord"
+        }
+      ]
+    },
+    {
+      "slice": "s4-atlas-rust-engine",
+      "slice_id": "fleet-81w-s4",
+      "domain": "agent-os-rust",
+      "worker_count": 13,
+      "board_messages": 18,
+      "unique_edges": 24,
+      "weighted_mentions": 53,
+      "breakdown": {
+        "coord_to_worker": 42,
+        "worker_to_coord": 2,
+        "peer_to_peer": 9
+      },
+      "top_edge": "coordinator -> release-builder (x7)",
+      "edges": [
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s4",
+          "to": "release-builder",
+          "to_id": "w-s4-06",
+          "count": 7,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s4",
+          "to": "size-optimizer",
+          "to_id": "w-s4-11",
+          "count": 7,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s4",
+          "to": "mcp-guard",
+          "to_id": "w-s4-03",
+          "count": 6,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s4",
+          "to": "spider-lens-dev",
+          "to_id": "w-s4-12",
+          "count": 5,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s4",
+          "to": "kb-k0-dev",
+          "to_id": "w-s4-02",
+          "count": 4,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s4",
+          "to": "verifier",
+          "to_id": "w-s4-13",
+          "count": 3,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s4",
+          "to": "bloat-auditor",
+          "to_id": "w-s4-01",
+          "count": 2,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s4",
+          "to": "parity-check",
+          "to_id": "w-s4-05",
+          "count": 2,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s4",
+          "to": "rust-test-shards-1",
+          "to_id": "w-s4-07",
+          "count": 2,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "bloat-auditor",
+          "from_id": "w-s4-01",
+          "to": "coordinator",
+          "to_id": "fleet-81w-s4",
+          "count": 1,
+          "kind": "worker_to_coord"
+        },
+        {
+          "from": "bloat-auditor",
+          "from_id": "w-s4-01",
+          "to": "kb-k0-dev",
+          "to_id": "w-s4-02",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "bloat-auditor",
+          "from_id": "w-s4-01",
+          "to": "mcp-guard",
+          "to_id": "w-s4-03",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "bloat-auditor",
+          "from_id": "w-s4-01",
+          "to": "size-optimizer",
+          "to_id": "w-s4-11",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "bloat-auditor",
+          "from_id": "w-s4-01",
+          "to": "spider-lens-dev",
+          "to_id": "w-s4-12",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s4",
+          "to": "monitor",
+          "to_id": "w-s4-04",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s4",
+          "to": "rust-test-shards-2",
+          "to_id": "w-s4-08",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s4",
+          "to": "rust-test-shards-3",
+          "to_id": "w-s4-09",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s4",
+          "to": "rust-test-shards-4",
+          "to_id": "w-s4-10",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "mcp-guard",
+          "from_id": "w-s4-03",
+          "to": "kb-k0-dev",
+          "to_id": "w-s4-02",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "mcp-guard",
+          "from_id": "w-s4-03",
+          "to": "spider-lens-dev",
+          "to_id": "w-s4-12",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "parity-check",
+          "from_id": "w-s4-05",
+          "to": "coordinator",
+          "to_id": "fleet-81w-s4",
+          "count": 1,
+          "kind": "worker_to_coord"
+        },
+        {
+          "from": "parity-check",
+          "from_id": "w-s4-05",
+          "to": "kb-k0-dev",
+          "to_id": "w-s4-02",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "parity-check",
+          "from_id": "w-s4-05",
+          "to": "mcp-guard",
+          "to_id": "w-s4-03",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "parity-check",
+          "from_id": "w-s4-05",
+          "to": "size-optimizer",
+          "to_id": "w-s4-11",
+          "count": 1,
+          "kind": "peer_to_peer"
+        }
+      ]
+    },
+    {
+      "slice": "s5-atlas-builder-ui",
+      "slice_id": "fleet-81w-s5",
+      "domain": "agent-os-hub",
+      "worker_count": 14,
+      "board_messages": 19,
+      "unique_edges": 24,
+      "weighted_mentions": 78,
+      "breakdown": {
+        "coord_to_worker": 68,
+        "worker_to_coord": 0,
+        "peer_to_peer": 10
+      },
+      "top_edge": "coordinator -> atlas-builder-writer (x11)",
+      "edges": [
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s5",
+          "to": "atlas-builder-writer",
+          "to_id": "w-s5-01",
+          "count": 11,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s5",
+          "to": "parity-ui-verifier",
+          "to_id": "w-s5-12",
+          "count": 10,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s5",
+          "to": "atlas-ui-kb",
+          "to_id": "w-s5-03",
+          "count": 6,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s5",
+          "to": "atlas-ui-spider",
+          "to_id": "w-s5-05",
+          "count": 6,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s5",
+          "to": "console-bloat-auditor",
+          "to_id": "w-s5-07",
+          "count": 6,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s5",
+          "to": "atlas-shell-integrator",
+          "to_id": "w-s5-02",
+          "count": 5,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s5",
+          "to": "atlas-ui-polish",
+          "to_id": "w-s5-04",
+          "count": 4,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s5",
+          "to": "atlas-ui-weops",
+          "to_id": "w-s5-06",
+          "count": 4,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s5",
+          "to": "handoff-scribe",
+          "to_id": "w-s5-09",
+          "count": 4,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s5",
+          "to": "kb-lens-integrator",
+          "to_id": "w-s5-10",
+          "count": 3,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s5",
+          "to": "privacy-parity-auditor",
+          "to_id": "w-s5-13",
+          "count": 3,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s5",
+          "to": "spider-lens-integrator",
+          "to_id": "w-s5-14",
+          "count": 3,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s5",
+          "to": "docs-updater",
+          "to_id": "w-s5-08",
+          "count": 2,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "atlas-builder-writer",
+          "from_id": "w-s5-01",
+          "to": "console-bloat-auditor",
+          "to_id": "w-s5-07",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "atlas-builder-writer",
+          "from_id": "w-s5-01",
+          "to": "kb-lens-integrator",
+          "to_id": "w-s5-10",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "atlas-builder-writer",
+          "from_id": "w-s5-01",
+          "to": "spider-lens-integrator",
+          "to_id": "w-s5-14",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "atlas-ui-polish",
+          "from_id": "w-s5-04",
+          "to": "atlas-ui-kb",
+          "to_id": "w-s5-03",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "atlas-ui-polish",
+          "from_id": "w-s5-04",
+          "to": "atlas-ui-spider",
+          "to_id": "w-s5-05",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "atlas-ui-polish",
+          "from_id": "w-s5-04",
+          "to": "parity-ui-verifier",
+          "to_id": "w-s5-12",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "atlas-ui-weops",
+          "from_id": "w-s5-06",
+          "to": "console-bloat-auditor",
+          "to_id": "w-s5-07",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "console-bloat-auditor",
+          "from_id": "w-s5-07",
+          "to": "atlas-builder-writer",
+          "to_id": "w-s5-01",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "console-bloat-auditor",
+          "from_id": "w-s5-07",
+          "to": "atlas-shell-integrator",
+          "to_id": "w-s5-02",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "console-bloat-auditor",
+          "from_id": "w-s5-07",
+          "to": "atlas-ui-weops",
+          "to_id": "w-s5-06",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s5",
+          "to": "monitor",
+          "to_id": "w-s5-11",
+          "count": 1,
+          "kind": "coord_to_worker"
+        }
+      ]
+    },
+    {
+      "slice": "s6-spidermap-v06",
+      "slice_id": "fleet-81w-s6",
+      "domain": "spidermap-ui",
+      "worker_count": 14,
+      "board_messages": 16,
+      "unique_edges": 23,
+      "weighted_mentions": 65,
+      "breakdown": {
+        "coord_to_worker": 56,
+        "worker_to_coord": 1,
+        "peer_to_peer": 8
+      },
+      "top_edge": "coordinator -> cli-dev (x7)",
+      "edges": [
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s6",
+          "to": "cli-dev",
+          "to_id": "w-s6-01",
+          "count": 7,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s6",
+          "to": "constellation-dev",
+          "to_id": "w-s6-02",
+          "count": 7,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s6",
+          "to": "dataset-refresher",
+          "to_id": "w-s6-03",
+          "count": 7,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s6",
+          "to": "test-author",
+          "to_id": "w-s6-09",
+          "count": 7,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s6",
+          "to": "ui-integrator",
+          "to_id": "w-s6-10",
+          "count": 6,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s6",
+          "to": "docs-dev",
+          "to_id": "w-s6-04",
+          "count": 5,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s6",
+          "to": "privacy-auditor",
+          "to_id": "w-s6-07",
+          "count": 5,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s6",
+          "to": "privacy-ui-verifier",
+          "to_id": "w-s6-08",
+          "count": 4,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s6",
+          "to": "kb-bridge-scout",
+          "to_id": "w-s6-05",
+          "count": 3,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s6",
+          "to": "monitor",
+          "to_id": "w-s6-06",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s6",
+          "to": "web-ui-shards-1",
+          "to_id": "w-s6-11",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s6",
+          "to": "web-ui-shards-2",
+          "to_id": "w-s6-12",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s6",
+          "to": "web-ui-shards-3",
+          "to_id": "w-s6-13",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "coordinator",
+          "from_id": "fleet-81w-s6",
+          "to": "web-ui-shards-4",
+          "to_id": "w-s6-14",
+          "count": 1,
+          "kind": "coord_to_worker"
+        },
+        {
+          "from": "kb-bridge-scout",
+          "from_id": "w-s6-05",
+          "to": "cli-dev",
+          "to_id": "w-s6-01",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "kb-bridge-scout",
+          "from_id": "w-s6-05",
+          "to": "constellation-dev",
+          "to_id": "w-s6-02",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "kb-bridge-scout",
+          "from_id": "w-s6-05",
+          "to": "coordinator",
+          "to_id": "fleet-81w-s6",
+          "count": 1,
+          "kind": "worker_to_coord"
+        },
+        {
+          "from": "kb-bridge-scout",
+          "from_id": "w-s6-05",
+          "to": "dataset-refresher",
+          "to_id": "w-s6-03",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "kb-bridge-scout",
+          "from_id": "w-s6-05",
+          "to": "test-author",
+          "to_id": "w-s6-09",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "web-ui-shards-1",
+          "from_id": "w-s6-11",
+          "to": "ui-integrator",
+          "to_id": "w-s6-10",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "web-ui-shards-2",
+          "from_id": "w-s6-12",
+          "to": "ui-integrator",
+          "to_id": "w-s6-10",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "web-ui-shards-3",
+          "from_id": "w-s6-13",
+          "to": "ui-integrator",
+          "to_id": "w-s6-10",
+          "count": 1,
+          "kind": "peer_to_peer"
+        },
+        {
+          "from": "web-ui-shards-4",
+          "from_id": "w-s6-14",
+          "to": "ui-integrator",
+          "to_id": "w-s6-10",
+          "count": 1,
+          "kind": "peer_to_peer"
+        }
+      ]
+    }
+  ]
+}

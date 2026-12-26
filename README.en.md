@@ -8,7 +8,7 @@ No heavy wrapper — SuperSwarm unlocks all **12 native Antigravity Swarm capabi
 [![Python 3.9+ Zero Deps](https://img.shields.io/badge/Python-3.9%2B%20Zero%20Deps-2563eb.svg)](superswarm.py)
 [![Live Workbench](https://img.shields.io/badge/Interactive-Workbench-2563eb.svg)](https://harzva.github.io/superswarm/)
 
-**[Live Interactive Workbench](https://harzva.github.io/superswarm/)** · **[Experiment Logs (4 Waves)](docs/experiments/README.md)** · **[SSS Fleet Architecture (ZH)](docs/fleet-architecture.md)** · **[中文 README](README.md)**
+**[Live Interactive Workbench](https://harzva.github.io/superswarm/)** · **[Experiment Logs (5 Waves · 81-Worker Fleet)](docs/experiments/README.md)** · **[Sanitized 81-Worker Telemetry](examples/fleet-agentos-spider-kb-81w/README.md)** · **[SSS Fleet Architecture (ZH)](docs/fleet-architecture.md)** · **[中文 README](README.md)**
 
 ---
 
@@ -19,6 +19,32 @@ No heavy wrapper — SuperSwarm unlocks all **12 native Antigravity Swarm capabi
 | Clickable `conversation://` Drill-Down | Two-Axis `+` × `s` Scaling Grammar |
 | :---: | :---: |
 | ![Click-to-jump child session workflow](docs/screens/superswarm-click-jump.gif) | ![Two-axis scaling matrix](docs/screens/superswarm-two-axis-grammar.gif) |
+
+---
+
+## Berserk / Turbo Mode for Native Swarm: When to Turn It On
+
+At its core, SuperSwarm adds an on-demand **Berserk / Turbo Mode** on top of Antigravity's native `/swarm`, built for two concrete scenarios:
+
+1. **Parallel project acceleration:** When a single sequential session moves too slowly on a large multi-module codebase, flip on `/superswarm +++ sss` to fan out disjoint parallel child sessions at once.
+2. **Burning expiring subscription quota efficiently:** When your subscription quota window is about to reset and unused capacity would otherwise expire, turn on Berserk Mode (paired with `quota-guard`) to channel that remaining headroom into backlogged parallel work instead of letting it go to waste.
+
+### Live Structural & Telemetry Capture (Wave 5 · `AgentOS-SpiderKB`)
+
+Below is an **in-flight structural and telemetry snapshot** from a live `/superswarm +++ sss` run (strictly reporting observed topology, UI mechanics, and real-time board counts without premature end-to-end outcome claims): **6 parallel top-level child sessions** (`6+13+14+13+14+14 = 74` child workers + `7` meta specialists = **`81` live workers / `88` swarm nodes**), **`95` child board messages**, and **`129` unique directed collaboration edges (`310` weighted `@mention` interactions)**.
+
+- **Visual Contrast:** Official Native `/swarm` keeps a static single-session list inside the narrow right sidebar; SuperSwarm renders a **live 81-pixel-bee fleet card directly inline in chat** (toggleable `Bees` ↔ `Flow` live edge view) plus **clickable per-worker capsules**.
+- **Architecture & Control Contrast:** Multi-session `+++ sss` orchestration, zero-token deterministic **`context-pack`** freshness checks (`46–121ms`), 3-tier quota self-healing (`quota-guard` + in-place model hot-swap + `auto-heal`), `off_limits` SHA-256 guards, and **zero core intrusion** (never modifies official built-in files).
+
+| Live 81-Bee Fleet Card (`6` Slices · `81` Workers) | `Bees` ↔ `Flow` Live Edges (`129+`) | Native Sidebar vs SuperSwarm Contrast |
+| :---: | :---: | :---: |
+| ![Live 81 pixel bees across 6 parallel sessions](docs/screens/fleet-81w-bees-live.gif) | ![Toggle from bees view to collaboration flow](docs/screens/fleet-81w-bees-to-flow.gif) | ![Official Native right sidebar vs SuperSwarm inline card](docs/screens/fleet-81w-native-vs-superswarm.gif) |
+
+| Real Capture: Native Sidebar vs Inline Capsules | Real Capture: Inline 81-Bee Live Card | Real Capture: 81-Worker Ledger & Core Mechanics |
+| :---: | :---: | :---: |
+| ![Authentic Native right sidebar vs inline capsules](docs/screens/fleet-81w-real-native-vs-capsules.png) | ![Authentic 81-bee inline live card](docs/screens/fleet-81w-real-inline-card.png) | ![Authentic 81-worker ledger and mechanics](docs/screens/fleet-81w-real-directory-evidence.png) |
+
+> **Full Sanitized Logs & Reproducible Exporter:** Read [`docs/experiments/2026-12-27-fleet-81-workers-live.md`](docs/experiments/2026-12-27-fleet-81-workers-live.md) (including the **4-layer Antigravity × SuperSwarm agent taxonomy** in [`fleet-81w-real-4-layers.png`](docs/screens/fleet-81w-real-4-layers.png)) and explore the zero-leak telemetry bundle in [`examples/fleet-agentos-spider-kb-81w/`](examples/fleet-agentos-spider-kb-81w/).
 
 ---
 

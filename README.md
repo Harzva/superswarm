@@ -8,7 +8,7 @@
 [![Python 3.9+ Zero Deps](https://img.shields.io/badge/Python-3.9%2B%20Zero%20Deps-2563eb.svg)](superswarm.py)
 [![Live Workbench](https://img.shields.io/badge/Interactive-Workbench-2563eb.svg)](https://harzva.github.io/superswarm/)
 
-**[打开原生交互式工作台](https://harzva.github.io/superswarm/)** · **[实验日志（4 波实测）](docs/experiments/README.md)** · **[下载 ZIP](https://github.com/Harzva/superswarm/archive/refs/heads/main.zip)** · **[SSS Fleet 架构详解](docs/fleet-architecture.md)** · **[底层机制拆解](docs/internals.md)** · **[English README](README.en.md)**
+**[打开原生交互式工作台](https://harzva.github.io/superswarm/)** · **[实验日志（5 波实测 · 含 81-Worker 舰队）](docs/experiments/README.md)** · **[81-Worker 脱敏日志包](examples/fleet-agentos-spider-kb-81w/README.md)** · **[下载 ZIP](https://github.com/Harzva/superswarm/archive/refs/heads/main.zip)** · **[SSS Fleet 架构详解](docs/fleet-architecture.md)** · **[底层机制拆解](docs/internals.md)** · **[English README](README.en.md)**
 
 ---
 
@@ -19,6 +19,32 @@
 | `conversation://` 一点直跳副对话与原生 Swarm 面板 | `+` × `s` 双轴正交并发扩展 |
 | :---: | :---: |
 | ![SuperSwarm 点击直跳副对话交互动图](docs/screens/superswarm-click-jump.gif) | ![SuperSwarm 双轴正交并发矩阵动图](docs/screens/superswarm-two-axis-grammar.gif) |
+
+---
+
+## 给 Swarm 开「狂暴模式（Berserk Mode）」：什么时候用？
+
+本质上，SuperSwarm 就是给官方原生 Swarm 装上一个可随时开关的 **「狂暴模式（Berserk / Turbo Mode）」**，专为两个最真实的日常场景设计：
+
+1. **想把某个项目并行加速干完的时候**：单个会话串行推进太慢，用 `/superswarm +++ sss` 一键拉起多路独立子会话并行拆解执行，把大工程拆成互不踩踏的垂直切片同时推进。
+2. **想把即将刷新的订阅额度高效用完、不浪费的时候**：订阅周期快刷新或快过期、额度还剩一大截时，与其让额度白白作废，不如直接开启狂暴模式，配合 `quota-guard` 把积压任务和待刷新的额度一起高效吃完。
+
+### 现场拓扑与实时遥测快照（Wave 5 · `AgentOS-SpiderKB`）
+
+下面是一次真实 `/superswarm +++ sss` 现场遥测抓拍（仅呈现已观测到的运行结构、界面交互与实时遥测数据，不提前下未验收的实验效果结论）：**`6` 个独立顶层子会话**同步在线（`6+13+14+13+14+14 = 74` 子会话 worker + `7` 主控专职 worker = **`81` 个实时 worker / `88` 节点**），快照时刻已记录 **`95` 条子板消息** 与 **`129` 条有向协作边（`310` 次 `@mention` 交互）**。
+
+- **视觉层差异**：官方原生 Swarm 仅在右侧窄边栏静态展示单个会话；SuperSwarm 直接在聊天正文内嵌 **81 只像素蜜蜂实时总控卡**（支持一键切换 `蜜蜂` ↔ `协作` 流动边图）与 **可直跳每个 Worker 的角色胶囊**。
+- **能力层差异**：多会话 `+++ sss` 编排、零 Token 确定性 **`context-pack`** 跨轮保鲜脊（`46–121ms`）、三层额度自愈（`quota-guard` + 原地热切 + `auto-heal`）、`off_limits` SHA-256 零篡改校验，且**零侵入官方内置文件**（客户端升级不碎）。
+
+| 6 路并行 · 81 只像素蜜蜂实时总控卡 | `蜜蜂` ↔ `协作` 实时流动（`129+` 边） | 原生右栏 vs SuperSwarm 动态对比 |
+| :---: | :---: | :---: |
+| ![81 只像素蜜蜂 6 路并行实时动图](docs/screens/fleet-81w-bees-live.gif) | ![蜜蜂视图切协作边流动动图](docs/screens/fleet-81w-bees-to-flow.gif) | ![官方原生右栏与 SuperSwarm 聊天流对比动图](docs/screens/fleet-81w-native-vs-superswarm.gif) |
+
+| 实机截图：右栏静态列表 vs 聊天框直达胶囊 | 实机截图：聊天正文 81 蜜蜂活卡 | 实机截图：81-Worker 台账与核心机制 |
+| :---: | :---: | :---: |
+| ![实机原生右栏对比内嵌胶囊](docs/screens/fleet-81w-real-native-vs-capsules.png) | ![实机 81 像素蜜蜂内嵌活卡](docs/screens/fleet-81w-real-inline-card.png) | ![实机 81-Worker 协作台账与核心机制](docs/screens/fleet-81w-real-directory-evidence.png) |
+
+> **完整脱敏遥测与复现脚本**：查看 [`docs/experiments/2026-12-27-fleet-81-workers-live.md`](docs/experiments/2026-12-27-fleet-81-workers-live.md)（含 Antigravity × SuperSwarm **四层智能体角色拆解**，对应实机图 [`fleet-81w-real-4-layers.png`](docs/screens/fleet-81w-real-4-layers.png)）及零泄露脱敏数据集 [`examples/fleet-agentos-spider-kb-81w/`](examples/fleet-agentos-spider-kb-81w/)。
 
 ---
 

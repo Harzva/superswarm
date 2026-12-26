@@ -12,7 +12,8 @@
     "arms": {
       "arm_a_single": "Strict sequential single-agent baseline: 1 fresh cold-start worker per scale (single-s2, single-m6, single-l12) pinned to gemini-4-neon-xhigh, executed sequentially (S-2 -> M-6 -> L-12) on isolated fresh git clones of fixture-repo with zero parallel coding workers, zero git worktrees, zero independent verifier agent, and deterministic bench_timer.py verification plus off_limits SHA-256 audit.",
       "arm_b_native_swarm": "Native Antigravity single-session /swarm running S-2 (2w), M-6 (3w), and L-12 (6w) sequentially with fresh cold-start workers per scale + 1 stall monitor, all pinned to gemini-4-neon-xhigh, sharing ONE git working copy per scale (workspace='inherit', zero git worktrees, no frozen CONTRACT.md SHA gate, no independent cold-start verifier).",
-      "arm_c_superswarm": "Isolated git worktrees per vertical slice (S-2: 2 coders + 1 cold-start read-only verifier = 3 scale workers; M-6: 3 coders + 1 cold-start read-only verifier = 4 scale workers; L-12: 6 coders + 1 cold-start read-only verifier = 7 scale workers; plus 1 shared 3-min stall monitor) with frozen CONTRACT.md Owns/Off-limits boundaries, automated git merge --no-ff, launch SHA-256 off_limits gate, and cold-start independent verify-run inside the stopwatch."
+      "arm_c_superswarm": "Isolated git worktrees per vertical slice (S-2: 2 coders + 1 cold-start read-only verifier = 3 scale workers; M-6: 3 coders + 1 cold-start read-only verifier = 4 scale workers; L-12: 6 coders + 1 cold-start read-only verifier = 7 scale workers; plus 1 shared 3-min stall monitor) with frozen CONTRACT.md Owns/Off-limits boundaries, automated git merge --no-ff, launch SHA-256 off_limits gate, and cold-start independent verify-run inside the stopwatch.",
+      "arm_c_superswarm_berserk_12w": "Full-firepower 12-way Berserk Mode bonus trial on L-12: 12 pre-built isolated git worktrees (created inside the stopwatch in 0.657s) + 12 parallel slice coders (1 module per worker) + 2 cold-start read-only pipelined verifiers (6 modules each, verifying concurrently as slices finish) + streaming git merge --no-ff + 4/4 off_limits SHA-256 gate + full L-12 E2E integration inside the stopwatch."
     }
   },
   "dim1_scaling_crossover": {
@@ -392,6 +393,66 @@
             "coding_and_merge_sec": 332.0,
             "cold_verifier_sec": 32.0,
             "speedup_vs_single": 1.08
+          },
+          "arm_c_superswarm_berserk_12w": {
+            "scale": "L-12",
+            "workers_count": 14,
+            "coders_count": 12,
+            "verifiers_count": 2,
+            "wall_clock_sec": 291.57,
+            "started_at_utc": "2026-12-26T20:39:38Z",
+            "finished_at_utc": "2026-12-26T20:44:30Z",
+            "e2e_pass_at_1": true,
+            "final_e2e_pass": true,
+            "repair_rounds": 0,
+            "clean_merge": true,
+            "merge_conflict_count": 0,
+            "off_limits_intact": true,
+            "off_limits_tampered_count": 0,
+            "verifier_catches": 0,
+            "modules_resolved": 12,
+            "modules_total": 12,
+            "modules_per_min": 2.469,
+            "unit_tests_ran": 110,
+            "integration_tests_ran": 2,
+            "board_messages": 25,
+            "telemetry": {
+              "planner_turns": 81,
+              "input_tokens": 996292,
+              "cache_read_tokens": 3064801,
+              "output_tokens": 216672,
+              "effective_output_tokens": 203264,
+              "board_chatter_output_tokens": 13408,
+              "meta_output_tokens": 0,
+              "tool_calls_total": 127,
+              "productive_tool_calls": 73,
+              "coordination_tool_calls": 54,
+              "edit_tool_calls": 13,
+              "productive_tool_share_pct": 57.5,
+              "coordination_tool_share_pct": 42.5,
+              "effective_work_goodput_pct": 93.81,
+              "cache_hit_ratio_pct": 75.5,
+              "zero_token_parks": 22,
+              "polling_events": 0,
+              "zero_token_sleep_coverage_pct": 100.0,
+              "models_seen": [
+                "gemini-4-neon-xhigh"
+              ],
+              "total_prompt_tokens": 4061093
+            },
+            "worktree_prep_sec": 0.657,
+            "first_coder_done_sec": 82.16,
+            "last_coder_done_sec": 237.16,
+            "last_verifier_done_sec": 266.16,
+            "pipelined_verifier_tail_sec": 29.0,
+            "coding_and_merge_sec": 291.33,
+            "cold_verifier_sec": 29.0,
+            "total_git_merge_ms": 668.52,
+            "final_e2e_sec": 0.238,
+            "speedup_vs_single": 1.35,
+            "speedup_vs_native": 0.96,
+            "speedup_vs_superswarm_6w": 1.25,
+            "notes": "Full-firepower 12-way Berserk bonus trial: 12 pre-built isolated git worktrees (0.657s inside stopwatch) + 12 parallel coders (all 12/12 finished by 237.16s, 43.8s faster than Native Swarm) + 2 pipelined cold-start verifiers (all 12/12 audited by 266.16s; 29.0s residual tail after last coder) + streaming git merge --no-ff (0 conflicts, 668.5ms total merge compute) + 4/4 off_limits SHA-256 & 112/112 E2E gate (0.238s). Cuts SuperSwarm 6w wall-clock by -72.61s (-19.9%) at only +2.9% extra output tokens while maintaining 93.81% output Goodput and 100.0% zero-token sleep coverage."
           }
         }
       }
@@ -402,7 +463,9 @@
       "l12_superswarm_vs_single_speedup": 1.08,
       "s2_winner": "arm_a_single",
       "m6_winner": "arm_b_native_swarm",
-      "l12_winner": "arm_b_native_swarm"
+      "l12_winner": "arm_b_native_swarm",
+      "l12_superswarm_berserk_12w_vs_single_speedup": 1.35,
+      "l12_superswarm_berserk_12w_vs_6w_speedup": 1.25
     }
   },
   "dim2_conflict_stress": {

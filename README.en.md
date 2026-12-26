@@ -50,37 +50,42 @@ Below is an **in-flight structural and telemetry snapshot** from a live `/supers
 
 ## 4-Dimension Empirical Benchmark & Crossover Guide (`SuperSwarm-Bench v1`)
 
-Instead of hand-waving multi-agent speedup claims, we open-sourced [`benchmarks/superswarm-bench-v1/`](benchmarks/superswarm-bench-v1/) (**12-module toolkit fixtures, 5 stale-handoff rework cases, exact public prompts, sanitized run logs, and canonical JSON scorecards**) comparing **Single Agent | Native `/swarm` | SuperSwarm** side-by-side under strict model parity (`gemini-4-neon-xhigh`) plus **`n = 108`** real completed production runs — publishing both wins and honest trade-offs:
+Instead of hand-waving multi-agent speedup claims, we open-sourced [`benchmarks/superswarm-bench-v1/`](benchmarks/superswarm-bench-v1/) (**12-module toolkit fixtures, 5 stale-handoff rework cases, exact public prompts, sanitized run logs, and canonical JSON scorecards**) comparing **Single Agent | Native `/swarm` | SuperSwarm (`6w` Guarded Parity & `12w` Full-Firepower Berserk)** under strict model parity (`gemini-4-neon-xhigh`) plus **`n = 108`** real completed production runs — publishing both crushing wins and honest trade-offs:
 
-![SuperSwarm-Bench v1 4-Dimension 3-Way Empirical Scorecard](docs/screens/bench-01-4dim-overview.png)
+![SuperSwarm-Bench v1 4-Dimension Empirical Scorecard (incl. L-12 Berserk 12w)](docs/screens/bench-01-4dim-overview.png)
 
-| 3-Scale Speedup Crossover (`S-2` / `M-6` / `L-12`) & Tool Split | Dim 3A Rework (`context-pack`) × Dim 3B `30/30` Resilience × Dim 4 Goodput |
+| 3-Scale Crossover + `L-12` Berserk `12w` Pipelining & Coord Tax | Dim 3A Rework (`context-pack`) × `30/30` Guardrails × `n=108` SSOT Audit |
 | :---: | :---: |
-| ![3-Scale crossover and coordination tax comparison](docs/screens/bench-02-speedup-crossover.png) | ![Rework convergence, fault resilience, and production corpus goodput](docs/screens/bench-03-rework-resilience-goodput.png) |
+| ![3-Scale crossover, Berserk 12w pipelining, and coordination tax comparison](docs/screens/bench-02-speedup-crossover.png) | ![Rework convergence, 30/30 fault resilience, and n=108 SSOT audit table](docs/screens/bench-03-rework-resilience-goodput.png) |
 
-### 3-Way Empirical Scorecard (`Single Agent` | `Native /swarm` | `SuperSwarm`)
+### Headline 4 Wins + `L-12` Full-Firepower Berserk `12w`
 
-| Dimension / Metric | Single Agent | Native `/swarm` (Shared Tree) | SuperSwarm (`+++ sss` Berserk Mode) | Honest Takeaway |
+| Core Pillar | Single Agent | Native `/swarm` (Shared Tree) | SuperSwarm (`6w` Guarded / `12w` Berserk) | Honest Reading |
 | :--- | :---: | :---: | :---: | :--- |
-| **Dim 1 · `S-2` (2 mods) E2E Wall-Clock** | **`107.63s`** (`1.00x`) | `129.11s` (`0.83x`) | `178.07s` (`0.60x`) | **Single Agent wins tiny tasks.** Do not spin up worktree fleets for 2 modules. |
-| **Dim 1 · `M-6` (6 mods) E2E Wall-Clock** | `267.81s` (`1.00x`) | **`261.03s`** (`1.03x`) | `290.67s` (**`266.0s`** build + `25.0s` verifier) | **Crossover inflection:** build+merge beats Single; cold verifier adds `+25s`. |
-| **Dim 1 · `L-12` (12 mods) E2E Wall-Clock** | `393.83s` (`1.00x`) | **`280.99s`** (`1.40x`, unguarded) | **`364.18s`** (**`1.08x`**; `332s` build + `32s` verifier) | Native wins unguarded speed; SuperSwarm beats Single *with* 6 worktrees + SHA gate + cold verifier. |
-| **Dim 2 · `L-12` Prod Tool Share / Coord Tax** | **`93.5%`** / `6.5%` | `51.6%` / **`48.4%` coord tax** | **`89.9%`** / **`10.1%` coord tax** | Isolated vertical slices slash coordination tax by **`-38.3 pp`** (lifting prod share from `55.6–59.2%` to **`89.9%`**). |
-| **Dim 3A · Rework (`context-pack`, 5 cases)** | OFF: `4.20` pre-edit tools · `53.09s` | OFF: `0/5` stale-first · `5/5` pre-edit fails | ON: **`5/5` stale-first** · **`-28.6%`** pre-edit tools · **`-20.4%`** tokens · **`-15.9%`** latency | Clears SuperSwarm's `25%` kill-switch; both arms hit `5/5` Pass@1 on compact 2-file fixtures. |
-| **Dim 3B · Fault Injection (`6 × 5` trials)** | No built-in SHA gate / breaker / `auto-heal` | Single-session `monitor` only | **`30 / 30 (100.0%)`** (`164–784 ms` median) | Verifies 429 hot-swap, benchmark subject lock, 1-byte SHA tamper, `R4>3` breaker & `auto-heal`. |
-| **Dim 4 · Corpus Goodput / Prod Share (`n=108`)** | **`93.53%`** / **`77.03%`** | `83.99%` / `55.59%` | **`84.33%`** / **`59.22%`** (`96.45%` / `89.9%` in `L-12`) | Solo is most token-thrifty; SuperSwarm holds Goodput steady across multi-session scale. |
-| **Dim 4 · Burst Output (`eff_tok/min`, `n=108`)** | `2,997` (`1.00x`) | `8,128` (`2.71x`) | **`27,186`** (**`9.07x` Solo / `3.34x` Native**) | **`6.31x`** productive tool calls/min vs Solo — concrete proof for Berserk Mode acceleration & quota burn. |
-| **Dim 4 · Zero-Token Sleep / `@all` / Honest Cost** | `75.6%` / N/A / `1.00x` burst | `78.4%` (`144` sleeps) / `0.34%` / `48.4%` `L-12` coord | **`84.5%`** (`2` sleeps) / **`0.10%`** / **`-4.11 pp`** fresh-coord cache tax, `3.29x` `L-12` out tok/mod | Explicitly trades extra tokens & cold-start cache tax for burst throughput, isolation, and automated gates. |
+| **1. Net Effective Burst (`n=108`)** | `2,997 eff tok/min` (`1.00×`) · `3.48/m` | `8,128 eff tok/min` (`2.71×`) · `9.20/m` | **`27,186 eff tok/min` (`9.07×` Solo / `3.34×` Native)** · **`21.96/m` (`6.31×`)** | *Anti-fluff audit footnote:* net rate already strips chatter & retries via median **`GP = 84.3%`** (`L-12` **`96.5%`** 6w / **`93.8%`** 12w) — zero fake-burn padding (`2` vs `144` shell sleeps). |
+| **2. Controlled `L-12` Scaling (4 Tracks)** | `393.83s` (`1.00×`, `1w`) | **`280.99s`** (`1.40×`, `6w` unguarded, **`48.4%`** coord tax) | **`6w` Guarded:** `364.18s` (`1.08×`, `332s` + `32s` ver, **`10.1%`** coord = **`-38.3 pp`**, **`96.5%`** GP)<br>**`12w` Berserk:** **`291.57s` (`1.35×` Solo / `-19.9%` vs `6w`)**, `12` coders **`237.16s`**, **`41,828 eff tok/m`** | `12` pre-built worktrees (`0.66s` inside clock) + `2` pipelined cold verifiers + `4/4` SHA-256 gate lands within `+10.6s` of unguarded Native while cutting `6w` time `-72.6s` at only `+2.9%` extra tokens (`18,056` vs `17,546` out/mod). |
+| **3. Dim 2 Conflict Stress (`6w`)** | *Single-worker N/A* | `710.08s` (`76.2%` Data-Plane) | **`380.73s` (`1.87×` build+merge)** · **`0` conflicts** · `4/4` SHA intact · **`83.2%`** Data-Plane | Isolated `git merge --no-ff` runs `1.87×` faster with `+7.0 pp` Data-Plane share; optional 300-trial adversarial fuzzing verifier adds `+583.1s` (`963.86s` total). |
+| **4. Dim 3 Rework & Fault Guardrails** | `0/5` drift first · `0/6` auto gates · `75.6%` sleep | `0/5` drift first · `5/5` pre-edit fails · `0/6` SHA · `78.4%` (`144` sleeps) | **`Inspect [STALE] Helper First (Drift Caught): 0/5 → 5/5 (100%)`** · **`-28.6%`** pre-edit tools · **`-20.4%`** tokens · **`-15.9%`** latency · **`30/30 (100%)`** guardrails (`164–784 ms`) · **`84.5%`** sleep (`2` sleeps) | Clears SuperSwarm's `25%` kill-switch; enforces 429 hot-swap, subject lock, 1B SHA tamper reject, `R4>3` breaker & `auto-heal`; `@all` spam `0.10%`. |
+
+### Full SSOT Audit Appendix (`n = 108` Real Production Corpus & Honest Costs)
+
+> **Baseline Scope Note:** This appendix preserves 100% of raw `n = 108` production-corpus telemetry under **heterogeneous workloads** (not identical tasks). SuperSwarm (`n = 11`, per-campaign Data-Plane Tool % spanning **`51.2%–76.8%`**) averages **`~38.8` agents/campaign** (incl. **`54` dedicated meta monitor/verifier seats**, `12.65%` of `427` total seats) under full worktree/SHA/cold-verifier governance, whereas Single Agent (`n = 46`) reflects linear single-thread runs with `0/6` automated guardrails. For strictly same-task parity, see Dim 1 `L-12` above (`89.9%` Data-Plane Tool % and `96.5%` Goodput).
+
+| Production Cohort (`n=108`) | Runs (`n`) | Workers (+Meta) | Median Output Goodput | Data-Plane Tool % *(excl. Verification & Coord)* | Zero-Token Sleep (`shell sleeps`) | `@all` / Pooled Cache | Per-Coord Cache Hit | Honest Costs & Crossover Limits |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Single Agent (Solo)** | `46` | `46` | `93.53%` | `77.03%` | `75.6%` (`18`) | N/A / `92.28%` | `92.69%` | **Wins `S-2` (`107.63s`)** & token thrift (`5,331` `L-12` out/mod); `1.00×` burst |
+| **Native `/swarm`** | `51` | `875` | `83.99%` | `55.59%` | `78.4%` (`144`) | `0.34%` / `93.15%` | `89.97%` | `M-6` `261.03s`; `L-12` shared-tree coord tax hits **`48.4%`**, `0/6` gates |
+| **SuperSwarm Fleet** | `11` | `373 (+54)` | `84.33%` *(L-12 `96.5%`/`93.8%`)* | `59.22%` *(range `51.2%–76.8%`; L-12 `89.9%`)* | **`84.5%`** (`2`) | **`0.10%`** / **`93.81%`** | `88.58%` (**`-4.11 pp`**) | `S-2` `178.07s` (`0.60×` — use Single!); **`-4.11 pp`** cold-start coord cache tax; `L-12` isolated context + verifier footprint `17.5k` (`6w`) / `18.1k` (`12w`) out/mod (`75.5%` cache & `42.5%` streaming-verifier coord share in `12w`) |
 
 ### When to Choose Each Mode
 
 | Mode | Best Fit | Skip When |
 | :--- | :--- | :--- |
-| **Single Agent** | Small `1–3` file edits (`S-2`), strict token thrift, serial exploration | Large multi-module sprints or expiring subscription quota windows |
-| **Native `/swarm`** | Medium `3–6` loosely coupled files inside one repo without branch/SHA gates | Large `12+` module builds (shared-tree coordination tax hits `48.4%`) or multi-repo waves |
-| **SuperSwarm (`+++ sss` Berserk Mode)** | `6–12+` module parallel builds, governed merges (`off_limits` SHA + cold verifier), **or burning expiring quota efficiently** | Tiny `1–2` module tasks (`S-2` startup + verification slows wall-clock to `0.60x`) |
+| **Single Agent** | Small `1–3` independent file edits (`S-2`), strict token thrift, serial exploration | Large multi-module sprints or expiring subscription quota windows |
+| **Native `/swarm`** | Medium `3–6` loosely coupled files inside one repo without branch/SHA gates | Large `12+` module builds (shared-tree coordination tax hits `48.4%`) or unattended overnight runs |
+| **SuperSwarm (`6w` Guarded / `12w` Berserk `+++ sss`)** | `≥4–12+` module parallel builds (`12w` Berserk `291.6s`), governed merges (`off_limits` SHA + cold verifier), **or burning expiring quota efficiently** | Tiny `1–3` simple module tasks (`S-2` startup + verification slows wall-clock to `0.60×`) |
 
-> **100% Open-Source & Reproducible:** [`Full Report (REPORT.md)`](benchmarks/superswarm-bench-v1/REPORT.md) · [`Fixtures & Scales`](benchmarks/superswarm-bench-v1/README.md) · [`Public Prompts`](benchmarks/superswarm-bench-v1/prompts/README.md) · [`Sanitized Logs`](benchmarks/superswarm-bench-v1/logs/EXECUTION_LOG.md) · [`Canonical JSON Results`](benchmarks/superswarm-bench-v1/results/dim1_dim2_ab_results.json) · [`Wave 6 Log`](docs/experiments/2026-12-27-benchmark-v1.md)
+> **100% Open-Source & Reproducible:** [`Full Report (REPORT.md)`](benchmarks/superswarm-bench-v1/REPORT.md) · [`Fixtures & Scales`](benchmarks/superswarm-bench-v1/README.md) · [`Public Prompts`](benchmarks/superswarm-bench-v1/prompts/README.md) · [`Sanitized Logs`](benchmarks/superswarm-bench-v1/logs/EXECUTION_LOG.md) · [`Canonical JSON Results`](benchmarks/superswarm-bench-v1/results/dim1_dim2_ab_results.json) · [`Wave 6 + 12w Log`](docs/experiments/2026-12-27-benchmark-v1.md)
 
 ---
 

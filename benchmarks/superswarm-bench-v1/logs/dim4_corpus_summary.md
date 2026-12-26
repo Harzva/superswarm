@@ -33,10 +33,12 @@
 | `L-12` | `arm_a_single` | `1` | `393.83s` | `1.00x` | `12/12` | `1.828` | `27.4` | `93.5%` | `6.5%` | `96.1%` | `69.0%` | `5,331` |
 | `L-12` | `arm_b_native_swarm` | `6` | `280.99s` | `1.40x` | `12/12` | `2.562` | `38.4` | `51.6%` | `48.4%` | `89.1%` | `86.4%` | `11,860` |
 | `L-12` | `arm_c_superswarm` | `7` | `364.18s` | `1.08x` | `12/12` | `1.977` | `29.7` | `89.9%` | `10.1%` | `96.5%` | `81.7%` | `17,546` |
+| `L-12` | `arm_c_superswarm_berserk_12w` | `14` | `291.57s` | `1.35x` | `12/12` | `2.469` | `37.0` | `57.5%` | `42.5%` | `93.8%` | `75.5%` | `18,056` |
 
 - Small-scale crossover honesty (S-2): Arm A Single Agent wins both wall-clock (107.63s vs 178.07s) and token cost (5158 vs 16788 out_tok/module); worktree + cold-verifier setup hurts on 2-module tasks.
 - Large-scale orchestration contrast (L-12): Arm C SuperSwarm beats Single Agent (364.18s vs 393.83s, 29.7 vs 27.4 mods/15-min sprint) even with 6 isolated worktrees + SHA-256 gate + cold verifier, and cuts coordination tool-call tax by 38.2 pp vs Arm B Native Swarm (10.1% vs 48.4%).
 - L-12 output Goodput & quota cost: Arm C holds 96.5% effective output Goodput (vs 89.1% Native Swarm and 96.1% Single), while honestly spending 17546 out_tok/mod (vs 11860 Native and 5331 Single) due to independent cold-start verification + worktree isolation.
+- L-12 Full-Firepower Berserk 12w bonus trial (12 pre-built worktrees + 12 parallel coders + 2 pipelined cold verifiers): cuts SuperSwarm wall-clock from 364.18s to 291.57s (1.35x Single, -72.61s / -19.9% vs 6w parity, within +10.58s of unguarded Native Swarm 280.99s while keeping 12 worktrees + 4/4 SHA-256 gate + 2 independent cold verifiers; all 12 coders finished at 237.16s and both pipelined verifiers finished at 266.16s). Delivers 37.0 mods/15-min sprint and 41,828.2 eff tok/min (4.46x Single) with 93.81% output Goodput and 100.0% zero-token sleep coverage (22 parks, 0 polls), while honestly paying a 75.5% cold-start cache hit rate and 42.5% coordination tool-call share (driven by 2 streaming verifiers waking 5x each) at 18056 out_tok/mod (+2.9% vs 6w).
 
 ## Completed SuperSwarm Multi-Session Fleet Records (Anonymized)
 

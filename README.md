@@ -56,9 +56,19 @@
 
 ### 实机对照证据（真实会话 `motionarena-v2.1-motion`）
 
-| `⚡ boot` 置顶启动态 | `🔄 running` 实时并发态 | `🧪` 待验 + `🔄` 运行 + 悬停直跳提示 |
-| :---: | :---: | :---: |
-| ![实机左侧栏 boot 态](docs/screens/fleet-live-sidebar-boot.png) | ![实机左侧栏 running 态](docs/screens/fleet-live-sidebar-running.png) | ![主对话悬停打开对话实机截图](docs/screens/fleet-live-review-hover.jpg) |
+| `⚡ boot` 置顶启动态 | `🔄 running` 实时并发态 | `🧪` 待验 + `🔄` 运行 + 悬停直跳提示 | `✅ 🏁` 自动回收后（仅留总账） |
+| :---: | :---: | :---: | :---: |
+| ![实机左侧栏 boot 态](docs/screens/fleet-live-sidebar-boot.png) | ![实机左侧栏 running 态](docs/screens/fleet-live-sidebar-running.png) | ![主对话悬停打开对话实机截图](docs/screens/fleet-live-review-hover.jpg) | ![自动回收后仅留一条总账](docs/screens/fleet-live-reclaimed.png) |
+
+---
+
+## 「会话的会话（Meta-Session）」三层自动统计与 MCP App 示意
+
+`swarm_fleet.py report` 会自动扫描主控与全部副对话的 `members.json` 与 `board.jsonl`，生成三层谱系（Layer 0 元会话 → Layer 1 副对话 → Layer 2 子智能体明细与总消息数），并在 `FLEET_REPORT.md` 顶部输出完整统计树：
+
+| 三层架构实测统计树（`1 → 11 → 65`） | 实机 `6→1` 自动回收与 MCP App 可视化示意 |
+| :---: | :---: |
+| ![三层架构与实测子智能体统计树](docs/screens/wx-05-meta-session-hierarchy.png) | ![自动回收前后与 MCP App 示意](docs/screens/wx-06-auto-reclaim-and-mcp-app.png) |
 
 ---
 

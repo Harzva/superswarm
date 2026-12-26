@@ -2283,6 +2283,20 @@ def generate_fleet_report(
 
     all_screenshots: List[Dict[str, Any]] = []
     slice_details: List[Dict[str, Any]] = []
+    total_board_messages = 0
+
+    parent_cid_for_tree = status_data["parent_conversation_id"]
+    parent_workers: List[str] = []
+    if parent_cid_for_tree:
+        b_root = Path(brain_root) if brain_root else Path(DEFAULT_BRAIN_ROOT)
+        pm_path = b_root / parent_cid_for_tree / ".system_generated" / "swarm" / "members.json"
+        if pm_path.exists():
+            try:
+                pm_data = _load_json(pm_path)
+                members_map = pm_data.get("members", {}) if isinstance(pm_data, dict) else {}
+                parent_workers = sorted([k for k in members_map.keys() if k != "coordinator"])
+            except Exception:
+                parent_workers = []
 
     for st_item in status_data["sessions"]:
         sid = st_item["slice"]
@@ -2312,6 +2326,8 @@ def generate_fleet_report(
             shots_for_slice.append(rec)
             all_screenshots.append(rec)
 
+        bm_count = int(st_item.get("board_messages") or 0)
+        total_board_messages += bm_count
         slice_details.append({
             "slice": sid,
             "domain": st_item["domain"],
@@ -2362,12 +2378,36 @@ def generate_fleet_report(
         "summary": {
             "total_sessions": status_data["total_sessions"],
             "total_workers": status_data["total_workers"],
+            "parent_own_workers": len(parent_workers),
+            "cumulative_subagents": status_data["total_workers"] + len(parent_workers),
+            "total_board_messages": total_board_messages,
             "passed_slices": validation_data["passed_count"],
             "failed_slices": validation_data["failed_count"],
             "rework_rounds_total": status_data["rework_rounds_total"],
             "archived_count": status_data["archived_count"],
             "screenshots_total": len(all_screenshots),
             "state_counts": status_data["state_counts"],
+        },
+        "hierarchy": {
+            "meta_session": parent_cid_for_tree,
+            "parent_own_workers_count": len(parent_workers),
+            "parent_own_workers": parent_workers,
+            "child_session_count": status_data["total_sessions"],
+            "archived_session_count": status_data["archived_count"],
+            "total_child_workers": status_data["total_workers"],
+            "cumulative_subagents": status_data["total_workers"] + len(parent_workers),
+            "total_board_messages": total_board_messages,
+            "slices": [
+                {
+                    "slice": sd["slice"],
+                    "conversation_id": sd["conversation_id"],
+                    "state": sd["state"],
+                    "worker_count": sd["worker_count"],
+                    "workers": sd["workers"],
+                    "board_messages": sd["board_messages"],
+                }
+                for sd in slice_details
+            ],
         },
         "report_md": str(md_path),
         "report_json": str(json_path),
@@ -2392,11 +2432,30 @@ def generate_fleet_report(
         f"- **Total Workers:** `{status_data['total_workers']}` | **Rework Rounds:** `{status_data['rework_rounds_total']}` | **Archived:** `{status_data['archived_count']}` | **Screenshots:** `{len(all_screenshots)}`",
         f"- **Generated At:** `{now}`",
         "",
+        "## 0. Meta-Session Hierarchy & Sub-Agent Census",
+        "",
+        f"- **Layer 0 (Meta-Session):** {parent_link} — `{len(parent_workers)}` coordinator-level sub-agent(s)",
+        f"- **Layer 1 (Child Sessions):** `{status_data['total_sessions']}` session(s) (`{status_data['archived_count']}` archived into 📦, sidebar net clutter `+{status_data['total_sessions'] - status_data['archived_count']}`)",
+        f"- **Layer 2 (Sub-Agents):** `{status_data['total_workers']}` child sub-agent(s) + `{len(parent_workers)}` meta sub-agent(s) = **`{status_data['total_workers'] + len(parent_workers)}` cumulative sub-agents** | `{total_board_messages}` child board message(s)",
+        "",
+        "```text",
+        f"Meta-Session {parent_cid[:8] if parent_cid else 'N/A'} ({len(parent_workers)} own sub-agents)",
+    ]
+    for idx_sd, sd in enumerate(slice_details):
+        branch = "└──" if idx_sd == len(slice_details) - 1 else "├──"
+        worker_names = ", ".join(str(w) for w in (sd.get("workers") or [])) or "(none)"
+        md_lines.append(
+            f"{branch} {sd['badge']} {sd['slice']} [{sd['conversation_id'][:8]}] "
+            f"({sd['worker_count']} sub-agents, {sd['board_messages']} msgs): {worker_names}"
+        )
+    md_lines.extend([
+        "```",
+        "",
         "## 1. Slice Status & Layer-3 Gate Matrix",
         "",
         "| Slice | State | Round | Conversation | Files | Boundary | Tests | UI-KB | DELIVERY.md | Workers |",
         "| :--- | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
-    ]
+    ])
 
     for sd in slice_details:
         gates = (sd.get("validation") or {}).get("gates") or {}

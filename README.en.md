@@ -54,9 +54,17 @@ Combine freely:
 
 ### Live Captures (`motionarena-v2.1-motion`)
 
-| `⚡ boot` pinned | `🔄 running` live | `🧪` review + `🔄` running + hover tooltip |
-| :---: | :---: | :---: |
-| ![Sidebar boot state](docs/screens/fleet-live-sidebar-boot.png) | ![Sidebar running state](docs/screens/fleet-live-sidebar-running.png) | ![Hover tooltip to jump straight into child chat](docs/screens/fleet-live-review-hover.jpg) |
+| `⚡ boot` pinned | `🔄 running` live | `🧪` review + `🔄` running + hover tooltip | `✅ 🏁` auto-reclaimed ledger |
+| :---: | :---: | :---: | :---: |
+| ![Sidebar boot state](docs/screens/fleet-live-sidebar-boot.png) | ![Sidebar running state](docs/screens/fleet-live-sidebar-running.png) | ![Hover tooltip to jump straight into child chat](docs/screens/fleet-live-review-hover.jpg) | ![Auto-reclaimed sidebar keeping 1 ledger](docs/screens/fleet-live-reclaimed.png) |
+
+## Meta-Session Hierarchy (3-Tier Census) & MCP App View
+
+`swarm_fleet.py report` automatically aggregates Layer 0 (Meta-Session), Layer 1 (Child Sessions), and Layer 2 (exact per-slice sub-agent rosters & board message counts) directly into `FLEET_REPORT.md` and `fleet_report.json`:
+
+| 3-Tier Meta-Session Hierarchy (`1 → 11 → 65`) | Auto-Reclaim (`6→1`) & Optional MCP App Schematic |
+| :---: | :---: |
+| ![3-tier hierarchy tree](docs/screens/wx-05-meta-session-hierarchy.png) | ![Auto-reclaim and MCP App schematic](docs/screens/wx-06-auto-reclaim-and-mcp-app.png) |
 
 ## Works Beyond Antigravity? (Codex / Claude Code / OpenBot)
 

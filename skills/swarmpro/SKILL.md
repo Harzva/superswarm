@@ -76,10 +76,10 @@ All child sessions and the parent meta-coordinator share one idempotent sidebar 
 | `rework` | `🔁 R<n>` | `true` | `false` | `false` | Rework or reassigned iteration round `n >= 2` actively executing |
 | `blocked` | `⚠️` | `true` | **`true`** | `false` | Stuck, failed gate needing arbitration, or `max_rework_rounds` circuit breaker tripped |
 | `review` | `🧪` | `true` | `false` | `false` | `HANDOFF.json` / board `[done]` submitted; awaiting Layer-3 `validate` + integrator sign-off |
-| `done` | `✅` | `false` | `false` | `false` | Accepted with `--keep-visible` (optional cooling state) or restored via `unarchive` |
+| `done` | `✅ 🐝` | `false` | `false` | `false` | Accepted with `--keep-visible` (optional cooling state) or restored via `unarchive` |
 | `archived` | `📦` | `false` | `false` | **`true`** | **Plan B Default on Accept**: auto-archived the instant validation & sign-off pass (net `+0` sidebar clutter; 100% reversible) |
 
-- **Meta-Coordinator Identifier (`🏁`):** Synced with `--sync-meta` / `--include-meta` as `<badge> 🏁 <Base Title>` (e.g. `🔄 🏁 [MA-Top8] 总控` while active, `✅ 🏁 [MA-Top8] 总控` once all slices are signed off).
+- **Meta-Coordinator Identifier (`🏁`):** Synced with `--sync-meta` / `--include-meta` as `<badge> 🐝 🏁 <Base Title>` (e.g. `🔄 🐝 🏁 [MA-Top8] 总控` while active, `✅ 🐝 🏁 [MA-Top8] 总控` once all slices are signed off).
 - **Base Title Convention:** `[<Project>-<Initiative>][S<k>/<K> · <Domain>] <Deliverable> · SwarmPro`
 
 ### 2.2 Native Grouping, 4D Structured Tags & Two-Stage Archival
@@ -91,7 +91,7 @@ All child sessions and the parent meta-coordinator share one idempotent sidebar 
    - Every synced session carries `["fleet:<fleet_id>", "role:meta|slice", "domain:<domain>", "state:<state>"]` alongside preserved custom tags, enabling 1-call `ListConversations(tags=[...])` filtering.
 3. **Zero-Bloat Auto-Archive Default — Plan B (Visible While Running, Instant Archive on Accept; NEVER Call `DeleteConversation`!):**
    - **While running (`⚡ / 🔄 / 🔁 R<n> / ⚠️ / 🧪`):** Child sessions stay visible and `pinned: true` in the left sidebar so the user can watch or intervene live.
-   - **Instant Auto-Archive on Accept (`accept` / `finalize` default):** The instant Layer-3 `validate` passes and `swarm_fleet.py accept --manifest <manifest> --sync-meta` runs, every accepted child session is **immediately archived** (`📦` + `archived: true`, `pinned: false`), leaving **ONLY 1 meta-coordinator ledger (`✅ 🏁`)** visible in the main sidebar (net `+0` child clutter!). Pass `--keep-visible` only if the user explicitly asks to keep `✅` slices visible for cooling.
+   - **Instant Auto-Archive on Accept (`accept` / `finalize` default):** The instant Layer-3 `validate` passes and `swarm_fleet.py accept --manifest <manifest> --sync-meta` runs, every accepted child session is **immediately archived** (`📦` + `archived: true`, `pinned: false`), leaving **ONLY 1 meta-coordinator ledger (`✅ 🐝 🏁`)** visible in the main sidebar (net `+0` child clutter!). Pass `--keep-visible` only if the user explicitly asks to keep `✅` slices visible for cooling.
    - **Zero-Loss Reversibility:** Never delete child sessions; all transcripts, boards, and screenshots stay intact and reachable via `conversation://` links, the Archive drawer, EdgeDeck **`SuperSwarm · 舰队总控台`**, or `swarm_fleet.py unarchive --manifest <manifest> [--slice <id>]`.
 
 ### 2.3 Launch Choreography, 3-Lock Bootstrap & 3-Signal Completion Truth

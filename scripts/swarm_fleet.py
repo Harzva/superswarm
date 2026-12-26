@@ -52,6 +52,7 @@ DEFAULT_AGY_CLI_DIR = str(Path.home() / ".gemini" / "antigravity-cli")
 DEFAULT_FLEETS_REGISTRY = str(Path.home() / ".gemini" / "antigravity" / "superswarm" / "fleets.json")
 
 STATE_ORDER = ("boot", "running", "rework", "blocked", "review", "done", "archived")
+SUPERSWARM_ICON = "🐝"
 
 STATE_SPECS: Dict[str, Dict[str, Any]] = {
     "boot": {"icon": "⚡", "pinned": True, "starred": False, "archived": False, "label": "自举中"},
@@ -63,9 +64,9 @@ STATE_SPECS: Dict[str, Dict[str, Any]] = {
     "archived": {"icon": "📦", "pinned": False, "starred": False, "archived": True, "label": "已归档"},
 }
 
-# Repeatedly strips any leading state badges (including 🔁 R<n>, variation selectors, and 🏁)
+# Repeatedly strips any leading state badges (including 🔁 R<n>, variation selectors, 🐝, and 🏁)
 _BADGE_PREFIX_RE = re.compile(
-    r"^(?:\s*(?:🔁\s*R\d+|⚡|🔄|🔁|⚠️|⚠|🧪|✅|📦|🏁)\ufe0f?\s*)+"
+    r"^(?:\s*(?:🔁\s*R\d+|⚡|🔄|🔁|⚠️|⚠|🧪|✅|📦|🐝|🏁)\ufe0f?\s*)+"
 )
 _UI_KB_EXIT_RE = re.compile(
     r"ui-kb\s+audit[^\n.;]*?\bexit(?:\s*code)?[\s:=]+(\d+)",
@@ -165,7 +166,7 @@ def rpc(method: str, payload: Dict[str, Any]) -> Dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 def strip_state_badges(title: str) -> str:
-    """Idempotently strip any leading 7-state badges (including 🔁 R<n> and 🏁)."""
+    """Idempotently strip any leading 7-state badges (including 🔁 R<n>, 🐝, and 🏁)."""
     cleaned = (title or "").strip()
     while True:
         nxt = _BADGE_PREFIX_RE.sub("", cleaned).strip()
@@ -190,10 +191,15 @@ def format_state_title(
     round_num: int = 1,
     is_meta: bool = False,
 ) -> str:
-    """Apply canonical 7-state prefix (+ 🏁 for meta-coordinator) without ever duplicating badges."""
+    """Apply canonical 7-state prefix (+ 🐝 SuperSwarm emblem on meta & completed rows, + 🏁 for meta-coordinator)."""
     base = strip_state_badges(title)
     badge = format_badge(state, round_num=round_num)
-    prefix = f"{badge} 🏁" if is_meta else badge
+    if is_meta:
+        prefix = f"{badge} {SUPERSWARM_ICON} 🏁"
+    elif state == "done":
+        prefix = f"{badge} {SUPERSWARM_ICON}"
+    else:
+        prefix = badge
     return f"{prefix} {base}".strip()
 
 

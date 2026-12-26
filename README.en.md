@@ -8,7 +8,7 @@ No heavy wrapper — SuperSwarm unlocks all **12 native Antigravity Swarm capabi
 [![Python 3.9+ Zero Deps](https://img.shields.io/badge/Python-3.9%2B%20Zero%20Deps-2563eb.svg)](superswarm.py)
 [![Live Workbench](https://img.shields.io/badge/Interactive-Workbench-2563eb.svg)](https://harzva.github.io/superswarm/)
 
-**[Live Interactive Workbench](https://harzva.github.io/superswarm/)** · **[SSS Fleet Architecture (ZH)](docs/fleet-architecture.md)** · **[中文 README](README.md)**
+**[Live Interactive Workbench](https://harzva.github.io/superswarm/)** · **[Experiment Logs (4 Waves)](docs/experiments/README.md)** · **[SSS Fleet Architecture (ZH)](docs/fleet-architecture.md)** · **[中文 README](README.md)**
 
 ---
 

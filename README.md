@@ -8,7 +8,7 @@
 [![Python 3.9+ Zero Deps](https://img.shields.io/badge/Python-3.9%2B%20Zero%20Deps-2563eb.svg)](superswarm.py)
 [![Live Workbench](https://img.shields.io/badge/Interactive-Workbench-2563eb.svg)](https://harzva.github.io/superswarm/)
 
-**[打开原生交互式工作台](https://harzva.github.io/superswarm/)** · **[下载 ZIP](https://github.com/Harzva/superswarm/archive/refs/heads/main.zip)** · **[SSS Fleet 架构详解](docs/fleet-architecture.md)** · **[底层机制拆解](docs/internals.md)** · **[English README](README.en.md)**
+**[打开原生交互式工作台](https://harzva.github.io/superswarm/)** · **[实验日志（4 波实测）](docs/experiments/README.md)** · **[下载 ZIP](https://github.com/Harzva/superswarm/archive/refs/heads/main.zip)** · **[SSS Fleet 架构详解](docs/fleet-architecture.md)** · **[底层机制拆解](docs/internals.md)** · **[English README](README.en.md)**
 
 ---
 

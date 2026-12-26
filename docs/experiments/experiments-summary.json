@@ -1,0 +1,302 @@
+{
+  "date": "2026-12-26",
+  "generated_by": "SuperSwarm SSS v2 (sanitized public telemetry)",
+  "campaigns": [
+    {
+      "label": "MA-Top8",
+      "fleet_id": "motionarena-top8-20261226",
+      "launched_at": "2026-12-26T02:11:36.270973+00:00",
+      "completed_at": "2026-12-26T03:29:50.887624+00:00",
+      "meta_state": "done",
+      "overall_verdict": "PASS",
+      "slice_count": 4,
+      "child_workers": 18,
+      "meta_workers": 0,
+      "board_messages": 52,
+      "screenshots": 26,
+      "max_round": 2,
+      "note": "4/4 PASS · radar executed real R1→R2 handoff-spawn rework (19→23 models)",
+      "slices": [
+        {
+          "slice": "core",
+          "round": 1,
+          "workers": 5,
+          "worker_names": [
+            "core-byok-ws",
+            "core-protocol",
+            "core-ui",
+            "core-verifier",
+            "monitor"
+          ],
+          "msgs": 14,
+          "shots": 4,
+          "verdict": "PASS",
+          "state": "done"
+        },
+        {
+          "slice": "radar",
+          "round": 2,
+          "workers": 3,
+          "worker_names": [
+            "monitor",
+            "radar-dev",
+            "radar-verifier"
+          ],
+          "msgs": 6,
+          "shots": 6,
+          "verdict": "PASS",
+          "state": "done"
+        },
+        {
+          "slice": "funnel",
+          "round": 1,
+          "workers": 5,
+          "worker_names": [
+            "funnel-breaker-ticket",
+            "funnel-ghost",
+            "funnel-ui",
+            "funnel-verifier",
+            "monitor"
+          ],
+          "msgs": 17,
+          "shots": 6,
+          "verdict": "PASS",
+          "state": "done"
+        },
+        {
+          "slice": "media",
+          "round": 1,
+          "workers": 5,
+          "worker_names": [
+            "media-engine",
+            "media-power-worker",
+            "media-ui",
+            "media-verifier",
+            "monitor"
+          ],
+          "msgs": 15,
+          "shots": 10,
+          "verdict": "PASS",
+          "state": "done"
+        }
+      ]
+    },
+    {
+      "label": "MA-v2.0",
+      "fleet_id": "motionarena-v2-upgrade",
+      "launched_at": "2026-12-26T04:51:31.568980+00:00",
+      "completed_at": "2026-12-26T05:35:06.530970+00:00",
+      "meta_state": "archived",
+      "overall_verdict": "PASS",
+      "slice_count": 6,
+      "child_workers": 27,
+      "meta_workers": 0,
+      "board_messages": 81,
+      "screenshots": 25,
+      "max_round": 1,
+      "note": "6/6 PASS · 0 rework · 0 off_limits tampers · +0 sidebar clutter",
+      "slices": [
+        {
+          "slice": "s1-shell",
+          "round": 1,
+          "workers": 5,
+          "worker_names": [
+            "index-shell-editor",
+            "monitor",
+            "router-author",
+            "shell-qa",
+            "theme-author"
+          ],
+          "msgs": 15,
+          "shots": 6,
+          "verdict": "PASS",
+          "state": "archived"
+        },
+        {
+          "slice": "s2-scorer",
+          "round": 1,
+          "workers": 5,
+          "worker_names": [
+            "bundle-and-tests-dev",
+            "iq-health-dev",
+            "monitor",
+            "scorer-topology-dev",
+            "trace-normalizer-dev"
+          ],
+          "msgs": 15,
+          "shots": 0,
+          "verdict": "PASS",
+          "state": "archived"
+        },
+        {
+          "slice": "s3-free-agy",
+          "round": 1,
+          "workers": 4,
+          "worker_names": [
+            "live-agy-runner",
+            "monitor",
+            "quota-canary-dev",
+            "sweep-qa"
+          ],
+          "msgs": 15,
+          "shots": 0,
+          "verdict": "PASS",
+          "state": "archived"
+        },
+        {
+          "slice": "s4-radar-ui",
+          "round": 1,
+          "workers": 5,
+          "worker_names": [
+            "e2e-qa-dev",
+            "iq-radar-dev",
+            "monitor",
+            "studio-hub-dev",
+            "unified-leaderboard-dev"
+          ],
+          "msgs": 14,
+          "shots": 13,
+          "verdict": "PASS",
+          "state": "archived"
+        },
+        {
+          "slice": "s5-cli-connect",
+          "round": 1,
+          "workers": 4,
+          "worker_names": [
+            "cli-security-qa",
+            "connect-hub-ui-dev",
+            "dradar-cli-dev",
+            "monitor"
+          ],
+          "msgs": 12,
+          "shots": 6,
+          "verdict": "PASS",
+          "state": "archived"
+        },
+        {
+          "slice": "s6-edge-ci",
+          "round": 1,
+          "workers": 4,
+          "worker_names": [
+            "ci-and-worker-qa",
+            "local-8788-bridge-dev",
+            "monitor",
+            "zero-kv-worker-dev"
+          ],
+          "msgs": 10,
+          "shots": 0,
+          "verdict": "PASS",
+          "state": "archived"
+        }
+      ]
+    },
+    {
+      "label": "MA-v2.1",
+      "fleet_id": "motionarena-v2.1-motion",
+      "launched_at": "2026-12-26T05:59:24.104111+00:00",
+      "completed_at": "2026-12-26T06:33:00.551476+00:00",
+      "meta_state": "archived",
+      "overall_verdict": "FAIL",
+      "slice_count": 5,
+      "child_workers": 19,
+      "meta_workers": 19,
+      "board_messages": 56,
+      "screenshots": 41,
+      "max_round": 1,
+      "note": "5/5 archived · Layer-3 SHA-256 guard honestly caught concurrent edit to benchmark_suite.v1.json",
+      "slices": [
+        {
+          "slice": "m1-polar-odometer",
+          "round": 1,
+          "workers": 5,
+          "worker_names": [
+            "css-fx-dev",
+            "monitor",
+            "motion-qa",
+            "odo-spark-led-dev",
+            "polar-hex-dev"
+          ],
+          "msgs": 15,
+          "shots": 6,
+          "verdict": "FAIL",
+          "state": "archived"
+        },
+        {
+          "slice": "m2-leaderboard-theatre",
+          "round": 1,
+          "workers": 4,
+          "worker_names": [
+            "leaderboard-motion-dev",
+            "monitor",
+            "replay-theatre-dev",
+            "theatre-qa"
+          ],
+          "msgs": 12,
+          "shots": 5,
+          "verdict": "FAIL",
+          "state": "archived"
+        },
+        {
+          "slice": "m3-iq-6dim-trends",
+          "round": 1,
+          "workers": 4,
+          "worker_names": [
+            "iq-6dim-qa",
+            "iq-6dim-scorer-dev",
+            "iq-trend-ui-dev",
+            "monitor"
+          ],
+          "msgs": 9,
+          "shots": 4,
+          "verdict": "FAIL",
+          "state": "archived"
+        },
+        {
+          "slice": "m4-shell-favicon-polish",
+          "round": 1,
+          "workers": 3,
+          "worker_names": [
+            "monitor",
+            "shell-and-proxy-dev",
+            "shell-polish-qa"
+          ],
+          "msgs": 10,
+          "shots": 4,
+          "verdict": "FAIL",
+          "state": "archived"
+        },
+        {
+          "slice": "m5-motion-e2e-qa",
+          "round": 1,
+          "workers": 3,
+          "worker_names": [
+            "monitor",
+            "motion-e2e-author",
+            "qa-runner"
+          ],
+          "msgs": 10,
+          "shots": 22,
+          "verdict": "FAIL",
+          "state": "archived"
+        }
+      ]
+    }
+  ],
+  "live_wave4": {
+    "label": "MA-M0-M4",
+    "fleet_id": "motionarena-master-m0-m4",
+    "launched_at": "2026-12-26T07:22:19.320105+00:00",
+    "status": "running",
+    "slice_count": 6,
+    "slices": [
+      "s1-contracts-h5",
+      "s2-node-kernels",
+      "s3-pve-ledger-ghost",
+      "s4-bench-harness",
+      "s5-replay2video",
+      "s6-debloat-portal"
+    ],
+    "note": "First live fleet displaying the permanent ⚡ 🐝 🏁 SuperSwarm emblem"
+  }
+}

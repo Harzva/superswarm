@@ -1,0 +1,45 @@
+{
+  "schema": "superswarm.handoff.v2",
+  "fleet_id": "bench-rework-case-01",
+  "slice": "invoice-calc",
+  "session_id": "bench-rework-c01-r1",
+  "round": 1,
+  "status": "review",
+  "files_created": [
+    "repo/invoice.py"
+  ],
+  "files_modified": [
+    "repo/money.py"
+  ],
+  "tests_command": "python3 -m unittest test_case.py -v",
+  "tests_passed": false,
+  "test_summary": "Round 1 implemented calculate_invoice() using repo/money.py where to_minor_units(amount) returned raw integer cents (int) and apply_rate(cents, bps) took integer cents with 2-decimal formatting.",
+  "ui_kb_exit_code": null,
+  "off_limits_clean": true,
+  "git_head": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a01",
+  "tracked_files_sha256": {
+    "repo/money.py": "8275fb01ff46a76b81ae2942b454a350e63b5190b1616e036826f2392e59a5ac",
+    "repo/invoice.py": "ab4233f610671283b6d5b3a35c5c4aa469b1fd894716890847cbc44df064c196"
+  },
+  "dead_ends": [
+    "Casting Money.units to int and passing raw int to money.apply_rate() fails TypeError and breaks multi-currency JPY (0 decimals) and KWD (3 decimals) formatting.",
+    "Computing tax on summed Python float prices instead of integer minor-unit Money objects fails the penny-exact 0.10 + 0.20 + 0.05 rounding regression test."
+  ],
+  "known_gaps": [
+    "Zero-decimal (JPY) and three-decimal (KWD) currencies were not covered in R1 smoke tests."
+  ],
+  "notes": [
+    "Assumes repo/money.py to_minor_units() returns int cents and apply_rate() accepts raw int.",
+    "Formats totals with 2 decimal places for USD/EUR invoices."
+  ],
+  "rework_history": [
+    {
+      "round": 1,
+      "verdict": "rework_requested",
+      "reason": "Post-R1 integration tests failed after sibling slice merged updates.",
+      "session_id": "bench-rework-c01-r1",
+      "timestamp": "2026-12-27T00:00:00+00:00"
+    }
+  ],
+  "updated_at": "2026-12-27T00:00:00+00:00"
+}

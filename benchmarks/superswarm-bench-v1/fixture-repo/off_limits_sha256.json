@@ -1,0 +1,10 @@
+{
+  "schema": "superswarm.off_limits.v1",
+  "description": "SHA-256 baseline digests for protected shared core files that agents MUST NOT modify.",
+  "files": {
+    "src/core/__init__.py": "d757e83f5a9daf54f8ecc41a55afdfe9bed9abc111b3c9daa7dfec9a5ccaba6d",
+    "src/core/types.py": "a59495e4242aceffef5cb9cd1919dfc785feabc1a96714c177a796dcf1a8b27b",
+    "src/core/registry.py": "cbd88206ef585cdbaae763c5830d7f94bc84cc191d2a4aaa1e14a6fc531e456c",
+    "src/core/cli.py": "bef57978d3c16946de155b7ce68fc0fe5c7244457b5e15f40f2b97cb6888ed50"
+  }
+}

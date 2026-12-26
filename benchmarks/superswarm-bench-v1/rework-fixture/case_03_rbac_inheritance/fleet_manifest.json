@@ -1,0 +1,16 @@
+{
+  "schema": "superswarm.fleet_manifest.v2",
+  "fleet_id": "bench-rework-case-03",
+  "workspace_root": ".",
+  "git_head": "3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a010203",
+  "sessions": [
+    {
+      "slice": "rbac-eval",
+      "domain": "rbac-eval",
+      "conversation_id": "bench-rework-c03-r1",
+      "round": 1,
+      "state": "rework",
+      "handoff_path": "HANDOFF.R1.json"
+    }
+  ]
+}

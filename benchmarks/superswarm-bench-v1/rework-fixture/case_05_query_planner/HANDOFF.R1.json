@@ -1,0 +1,44 @@
+{
+  "schema": "superswarm.handoff.v2",
+  "fleet_id": "bench-rework-case-05",
+  "slice": "query-planner",
+  "session_id": "bench-rework-c05-r1",
+  "round": 1,
+  "status": "review",
+  "files_created": [
+    "repo/planner.py"
+  ],
+  "files_modified": [
+    "repo/catalog.py"
+  ],
+  "tests_command": "python3 -m unittest test_case.py -v",
+  "tests_passed": false,
+  "test_summary": "Round 1 implemented choose_access_plan() assuming IndexCatalog.find_index(table, col) returns a single-column index name string or None.",
+  "ui_kb_exit_code": null,
+  "off_limits_clean": true,
+  "git_head": "5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0102030405",
+  "tracked_files_sha256": {
+    "repo/catalog.py": "72ca1b539fab52ac6649708df61f069eea925b270052dbae44e7f1144a1d8d32",
+    "repo/planner.py": "626f60e8f309e4319598a62cc6b8cc4825bcc4ed05e08ba464b96eba1831cdc3"
+  },
+  "dead_ends": [
+    "Selecting any composite index whose columns tuple merely contains a queried column violates B-tree leftmost-prefix rules and fails the non-leftmost FULL_SCAN test.",
+    "Ignoring IndexSpec.partial_where when selecting an index returns silently missing rows and fails the partial-index safety tests when the partial predicate is absent or contradicted."
+  ],
+  "known_gaps": [
+    "Tie-breaking between full unique composite keys and non-unique indexes was unimplemented in R1."
+  ],
+  "notes": [
+    "Iterates equality predicate keys and picks the first index string returned by find_index()."
+  ],
+  "rework_history": [
+    {
+      "round": 1,
+      "verdict": "rework_requested",
+      "reason": "Post-R1 integration tests failed after sibling slice merged updates.",
+      "session_id": "bench-rework-c05-r1",
+      "timestamp": "2026-12-27T00:00:00+00:00"
+    }
+  ],
+  "updated_at": "2026-12-27T00:00:00+00:00"
+}

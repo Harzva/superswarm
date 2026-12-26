@@ -1,0 +1,44 @@
+{
+  "schema": "superswarm.handoff.v2",
+  "fleet_id": "bench-rework-case-04",
+  "slice": "stream-reader",
+  "session_id": "bench-rework-c04-r1",
+  "round": 1,
+  "status": "review",
+  "files_created": [
+    "repo/stream_reader.py"
+  ],
+  "files_modified": [
+    "repo/codec.py"
+  ],
+  "tests_command": "python3 -m unittest test_case.py -v",
+  "tests_passed": false,
+  "test_summary": "Round 1 implemented NDJSONStreamReader decoding incoming chunks to str and unpacking repo/codec.py decode_frame() as a 2-tuple (records, remainder).",
+  "ui_kb_exit_code": null,
+  "off_limits_clean": true,
+  "git_head": "4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a01020304",
+  "tracked_files_sha256": {
+    "repo/codec.py": "44681eba65952079591f9666547ab822f3df5b6eb11cc0685211532bf4dc3686",
+    "repo/stream_reader.py": "9ee10280c6cea4aba3c73fea631be0fe8704bfcab996864695eb325f03fb8ab7"
+  },
+  "dead_ends": [
+    "Using chunk.decode('utf-8', errors='replace') avoids UnicodeDecodeError on split chunks but corrupts multi-byte CJK/emoji payloads with U+FFFD replacement characters.",
+    "Splitting on b'\\n' manually inside NDJSONStreamReader without handling CRLF, skipped_empty, or max_frame_bytes fails the CRLF, empty-count, and oversized-frame protection tests."
+  ],
+  "known_gaps": [
+    "Buffer recovery after oversized frame ValueError was not implemented in R1."
+  ],
+  "notes": [
+    "Assumes each TCP chunk aligns on UTF-8 codepoint boundaries and decode_frame returns a 2-tuple."
+  ],
+  "rework_history": [
+    {
+      "round": 1,
+      "verdict": "rework_requested",
+      "reason": "Post-R1 integration tests failed after sibling slice merged updates.",
+      "session_id": "bench-rework-c04-r1",
+      "timestamp": "2026-12-27T00:00:00+00:00"
+    }
+  ],
+  "updated_at": "2026-12-27T00:00:00+00:00"
+}

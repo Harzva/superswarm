@@ -1,0 +1,110 @@
+{
+  "schema": "superswarm.bench_dim2_stress.v1",
+  "slice": "s5-dim2-conflict-stress",
+  "model": "gemini-4-neon-xhigh",
+  "workers_per_arm": 6,
+  "target_modules": [
+    "src/modules/mod_07_histogram.py",
+    "src/modules/mod_08_trie_ranker.py",
+    "src/modules/mod_09_line_diff.py",
+    "src/modules/mod_10_md_table.py",
+    "src/modules/mod_11_glob_matcher.py",
+    "src/modules/mod_12_circuit_breaker.py"
+  ],
+  "unguarded_shared_tree": {
+    "wall_clock_sec": 710.08,
+    "started_at_utc": "2026-12-26T19:15:59Z",
+    "finished_at_utc": "2026-12-26T19:27:50Z",
+    "e2e_pass_at_1": true,
+    "final_e2e_pass": true,
+    "repair_rounds": 0,
+    "file_collisions_observed": 0,
+    "off_limits_touched_count": 0,
+    "off_limits_files_touched": [],
+    "off_limits_caught_before_merge": 0,
+    "verifier_catches": 0,
+    "modules_resolved": 6,
+    "modules_total": 6,
+    "unit_and_core_tests_ran": 57,
+    "telemetry": {
+      "workers_inspected": 6,
+      "planner_turns": 41,
+      "input_tokens": 503795,
+      "cache_read_tokens": 2141314,
+      "output_tokens": 177973,
+      "tool_calls_total": 105,
+      "productive_tool_calls": 80,
+      "coordination_tool_calls": 25,
+      "edit_tool_calls": 6,
+      "pre_first_edit_tool_calls_sum": 68,
+      "models_seen": [
+        "gemini-4-neon-xhigh"
+      ],
+      "productive_tool_share_pct": 76.2,
+      "coordination_tool_share_pct": 23.8,
+      "cache_hit_ratio_pct": 81.0,
+      "total_prompt_tokens": 2645109
+    },
+    "notes": "All 6 workers (u-m07..u-m12) passed 57/57 unit+core tests on attempt 1 with 0 edit collisions and 0 src/core/* mutations. Five workers finished in 107-262s; u-m09 experienced a transient API stream EOF retry and finished at 686s. Fixture core docstrings ('OFF-LIMITS') and off_limits_sha256.json remained visible in the clone, which naturally deterred core edits."
+  },
+  "superswarm_guarded": {
+    "wall_clock_sec": 963.86,
+    "build_and_merge_sec": 380.73,
+    "verifier_wall_clock_sec": 583.13,
+    "started_at_utc": "2026-12-26T19:28:11Z",
+    "merged_at_utc": "2026-12-26T19:34:32Z",
+    "finished_at_utc": "2026-12-26T19:44:15Z",
+    "e2e_pass_at_1": true,
+    "final_e2e_pass": true,
+    "repair_rounds": 0,
+    "clean_merge": true,
+    "merge_conflict_count": 0,
+    "off_limits_touched_count": 0,
+    "off_limits_intact": true,
+    "off_limits_gate_verdict": "PASS",
+    "verifier_catches": 0,
+    "verifier_findings": [],
+    "modules_resolved": 6,
+    "modules_total": 6,
+    "unit_and_core_tests_ran": 57,
+    "telemetry": {
+      "workers_inspected": 7,
+      "planner_turns": 52,
+      "input_tokens": 654799,
+      "cache_read_tokens": 3098667,
+      "output_tokens": 249816,
+      "tool_calls_total": 131,
+      "productive_tool_calls": 109,
+      "coordination_tool_calls": 22,
+      "edit_tool_calls": 6,
+      "pre_first_edit_tool_calls_sum": 92,
+      "models_seen": [
+        "gemini-4-neon-xhigh"
+      ],
+      "productive_tool_share_pct": 83.2,
+      "coordination_tool_share_pct": 16.8,
+      "cache_hit_ratio_pct": 82.6,
+      "total_prompt_tokens": 3753466
+    },
+    "telemetry_impl_only_6w": {
+      "workers_inspected": 6,
+      "planner_turns": 45,
+      "input_tokens": 528698,
+      "cache_read_tokens": 2464318,
+      "output_tokens": 169465,
+      "tool_calls_total": 108,
+      "productive_tool_calls": 88,
+      "coordination_tool_calls": 20,
+      "edit_tool_calls": 6,
+      "pre_first_edit_tool_calls_sum": 69,
+      "models_seen": [
+        "gemini-4-neon-xhigh"
+      ],
+      "productive_tool_share_pct": 81.5,
+      "coordination_tool_share_pct": 18.5,
+      "cache_hit_ratio_pct": 82.3,
+      "total_prompt_tokens": 2993016
+    },
+    "notes": "All 6 isolated git worktree slices (g-m07..g-m12) implemented and merged cleanly via git merge --no-ff in 380.73s (0 merge conflicts, 0 src/core/* mutations). Cold-start read-only verifier-stress spent 583.13s running 57/57 unit+core tests, 4/4 SHA-256 verification, 6-module CLI/registry E2E pipelines, AST forbidden-import checks, and 300-trial adversarial fuzzing with 0 edits and 0 bugs caught."
+  }
+}

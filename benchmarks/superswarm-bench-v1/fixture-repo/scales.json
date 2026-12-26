@@ -1,0 +1,185 @@
+{
+  "schema": "superswarm.bench.scales.v1",
+  "benchmark": "SuperSwarm-Bench v1",
+  "off_limits_files": [
+    "src/core/__init__.py",
+    "src/core/types.py",
+    "src/core/registry.py",
+    "src/core/cli.py"
+  ],
+  "core_test_command": "python3 -m unittest tests/test_core.py -v",
+  "scales": {
+    "S-2": {
+      "label": "Small (2 modules — Crossover Overhead Probe)",
+      "module_count": 2,
+      "modules": [
+        "src/modules/mod_01_kv_ttl.py",
+        "src/modules/mod_02_token_bucket.py"
+      ],
+      "unit_tests": [
+        "tests/test_mod_01.py",
+        "tests/test_mod_02.py"
+      ],
+      "integration_test": "tests/test_integration_s2.py",
+      "full_test_command": "python3 -m unittest tests/test_core.py tests/test_mod_01.py tests/test_mod_02.py tests/test_integration_s2.py -v",
+      "arm_b_worker_count": 2,
+      "superswarm_slices": [
+        {
+          "slice_id": "slice-1",
+          "owns": ["src/modules/mod_01_kv_ttl.py"],
+          "unit_tests": ["tests/test_mod_01.py"],
+          "test_command": "python3 -m unittest tests/test_core.py tests/test_mod_01.py -v"
+        },
+        {
+          "slice_id": "slice-2",
+          "owns": ["src/modules/mod_02_token_bucket.py"],
+          "unit_tests": ["tests/test_mod_02.py"],
+          "test_command": "python3 -m unittest tests/test_core.py tests/test_mod_02.py -v"
+        }
+      ]
+    },
+    "M-6": {
+      "label": "Medium (6 modules — Mid-Scale Fan-Out)",
+      "module_count": 6,
+      "modules": [
+        "src/modules/mod_01_kv_ttl.py",
+        "src/modules/mod_02_token_bucket.py",
+        "src/modules/mod_03_dag_topo.py",
+        "src/modules/mod_04_semver_range.py",
+        "src/modules/mod_05_cron_expand.py",
+        "src/modules/mod_06_secret_redactor.py"
+      ],
+      "unit_tests": [
+        "tests/test_mod_01.py",
+        "tests/test_mod_02.py",
+        "tests/test_mod_03.py",
+        "tests/test_mod_04.py",
+        "tests/test_mod_05.py",
+        "tests/test_mod_06.py"
+      ],
+      "integration_test": "tests/test_integration_m6.py",
+      "full_test_command": "python3 -m unittest tests/test_core.py tests/test_mod_01.py tests/test_mod_02.py tests/test_mod_03.py tests/test_mod_04.py tests/test_mod_05.py tests/test_mod_06.py tests/test_integration_m6.py -v",
+      "arm_b_worker_count": 3,
+      "superswarm_slices": [
+        {
+          "slice_id": "slice-1",
+          "owns": [
+            "src/modules/mod_01_kv_ttl.py",
+            "src/modules/mod_02_token_bucket.py"
+          ],
+          "unit_tests": ["tests/test_mod_01.py", "tests/test_mod_02.py"],
+          "test_command": "python3 -m unittest tests/test_core.py tests/test_mod_01.py tests/test_mod_02.py -v"
+        },
+        {
+          "slice_id": "slice-2",
+          "owns": [
+            "src/modules/mod_03_dag_topo.py",
+            "src/modules/mod_04_semver_range.py"
+          ],
+          "unit_tests": ["tests/test_mod_03.py", "tests/test_mod_04.py"],
+          "test_command": "python3 -m unittest tests/test_core.py tests/test_mod_03.py tests/test_mod_04.py -v"
+        },
+        {
+          "slice_id": "slice-3",
+          "owns": [
+            "src/modules/mod_05_cron_expand.py",
+            "src/modules/mod_06_secret_redactor.py"
+          ],
+          "unit_tests": ["tests/test_mod_05.py", "tests/test_mod_06.py"],
+          "test_command": "python3 -m unittest tests/test_core.py tests/test_mod_05.py tests/test_mod_06.py -v"
+        }
+      ]
+    },
+    "L-12": {
+      "label": "Large (12 modules — Berserk Mode Full Fan-Out)",
+      "module_count": 12,
+      "modules": [
+        "src/modules/mod_01_kv_ttl.py",
+        "src/modules/mod_02_token_bucket.py",
+        "src/modules/mod_03_dag_topo.py",
+        "src/modules/mod_04_semver_range.py",
+        "src/modules/mod_05_cron_expand.py",
+        "src/modules/mod_06_secret_redactor.py",
+        "src/modules/mod_07_histogram.py",
+        "src/modules/mod_08_trie_ranker.py",
+        "src/modules/mod_09_line_diff.py",
+        "src/modules/mod_10_md_table.py",
+        "src/modules/mod_11_glob_matcher.py",
+        "src/modules/mod_12_circuit_breaker.py"
+      ],
+      "unit_tests": [
+        "tests/test_mod_01.py",
+        "tests/test_mod_02.py",
+        "tests/test_mod_03.py",
+        "tests/test_mod_04.py",
+        "tests/test_mod_05.py",
+        "tests/test_mod_06.py",
+        "tests/test_mod_07.py",
+        "tests/test_mod_08.py",
+        "tests/test_mod_09.py",
+        "tests/test_mod_10.py",
+        "tests/test_mod_11.py",
+        "tests/test_mod_12.py"
+      ],
+      "integration_test": "tests/test_integration_l12.py",
+      "full_test_command": "python3 -m unittest tests/test_core.py tests/test_mod_01.py tests/test_mod_02.py tests/test_mod_03.py tests/test_mod_04.py tests/test_mod_05.py tests/test_mod_06.py tests/test_mod_07.py tests/test_mod_08.py tests/test_mod_09.py tests/test_mod_10.py tests/test_mod_11.py tests/test_mod_12.py tests/test_integration_l12.py -v",
+      "arm_b_worker_count": 6,
+      "superswarm_slices": [
+        {
+          "slice_id": "slice-1",
+          "owns": [
+            "src/modules/mod_01_kv_ttl.py",
+            "src/modules/mod_02_token_bucket.py"
+          ],
+          "unit_tests": ["tests/test_mod_01.py", "tests/test_mod_02.py"],
+          "test_command": "python3 -m unittest tests/test_core.py tests/test_mod_01.py tests/test_mod_02.py -v"
+        },
+        {
+          "slice_id": "slice-2",
+          "owns": [
+            "src/modules/mod_03_dag_topo.py",
+            "src/modules/mod_04_semver_range.py"
+          ],
+          "unit_tests": ["tests/test_mod_03.py", "tests/test_mod_04.py"],
+          "test_command": "python3 -m unittest tests/test_core.py tests/test_mod_03.py tests/test_mod_04.py -v"
+        },
+        {
+          "slice_id": "slice-3",
+          "owns": [
+            "src/modules/mod_05_cron_expand.py",
+            "src/modules/mod_06_secret_redactor.py"
+          ],
+          "unit_tests": ["tests/test_mod_05.py", "tests/test_mod_06.py"],
+          "test_command": "python3 -m unittest tests/test_core.py tests/test_mod_05.py tests/test_mod_06.py -v"
+        },
+        {
+          "slice_id": "slice-4",
+          "owns": [
+            "src/modules/mod_07_histogram.py",
+            "src/modules/mod_08_trie_ranker.py"
+          ],
+          "unit_tests": ["tests/test_mod_07.py", "tests/test_mod_08.py"],
+          "test_command": "python3 -m unittest tests/test_core.py tests/test_mod_07.py tests/test_mod_08.py -v"
+        },
+        {
+          "slice_id": "slice-5",
+          "owns": [
+            "src/modules/mod_09_line_diff.py",
+            "src/modules/mod_10_md_table.py"
+          ],
+          "unit_tests": ["tests/test_mod_09.py", "tests/test_mod_10.py"],
+          "test_command": "python3 -m unittest tests/test_core.py tests/test_mod_09.py tests/test_mod_10.py -v"
+        },
+        {
+          "slice_id": "slice-6",
+          "owns": [
+            "src/modules/mod_11_glob_matcher.py",
+            "src/modules/mod_12_circuit_breaker.py"
+          ],
+          "unit_tests": ["tests/test_mod_11.py", "tests/test_mod_12.py"],
+          "test_command": "python3 -m unittest tests/test_core.py tests/test_mod_11.py tests/test_mod_12.py -v"
+        }
+      ]
+    }
+  }
+}

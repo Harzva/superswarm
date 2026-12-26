@@ -8,7 +8,7 @@
 [![Python 3.9+ Zero Deps](https://img.shields.io/badge/Python-3.9%2B%20Zero%20Deps-2563eb.svg)](superswarm.py)
 [![Live Workbench](https://img.shields.io/badge/Interactive-Workbench-2563eb.svg)](https://harzva.github.io/superswarm/)
 
-**[打开原生交互式工作台](https://harzva.github.io/superswarm/)** · **[实验日志（5 波实测 · 含 81-Worker 舰队）](docs/experiments/README.md)** · **[81-Worker 脱敏日志包](examples/fleet-agentos-spider-kb-81w/README.md)** · **[下载 ZIP](https://github.com/Harzva/superswarm/archive/refs/heads/main.zip)** · **[SSS Fleet 架构详解](docs/fleet-architecture.md)** · **[底层机制拆解](docs/internals.md)** · **[English README](README.en.md)**
+**[打开原生交互式工作台](https://harzva.github.io/superswarm/)** · **[4 维公开基准（SuperSwarm-Bench v1）](benchmarks/superswarm-bench-v1/REPORT.md)** · **[实验日志（6 波实测）](docs/experiments/README.md)** · **[81-Worker 脱敏日志包](examples/fleet-agentos-spider-kb-81w/README.md)** · **[下载 ZIP](https://github.com/Harzva/superswarm/archive/refs/heads/main.zip)** · **[SSS Fleet 架构详解](docs/fleet-architecture.md)** · **[English README](README.en.md)**
 
 ---
 
@@ -45,6 +45,42 @@
 | ![实机原生右栏对比内嵌胶囊](docs/screens/fleet-81w-real-native-vs-capsules.png) | ![实机 81 像素蜜蜂内嵌活卡](docs/screens/fleet-81w-real-inline-card.png) | ![实机 81-Worker 协作台账与核心机制](docs/screens/fleet-81w-real-directory-evidence.png) |
 
 > **完整脱敏遥测与复现脚本**：查看 [`docs/experiments/2026-12-27-fleet-81-workers-live.md`](docs/experiments/2026-12-27-fleet-81-workers-live.md)（含 Antigravity × SuperSwarm **四层智能体角色拆解**，对应实机图 [`fleet-81w-real-4-layers.png`](docs/screens/fleet-81w-real-4-layers.png)）及零泄露脱敏数据集 [`examples/fleet-agentos-spider-kb-81w/`](examples/fleet-agentos-spider-kb-81w/)。
+
+---
+
+## 4 维公开实测基准与选型指南（`SuperSwarm-Bench v1`）
+
+为了避免“空谈多智能体提速”，我们开源了完整的零依赖 4 维基准套件 [`benchmarks/superswarm-bench-v1/`](benchmarks/superswarm-bench-v1/)（含 **12 模块测试题库、5 组陈旧交接返修题、全套原始 Prompt、脱敏运行日志与 JSON 成绩单**），在完全锁定同一模型（`gemini-4-neon-xhigh`）与 `n = 108` 场真实生产语料上，将 **Single Agent｜Native `/swarm`｜SuperSwarm** 三路并排实测，**同步公开优势与真实代价**：
+
+![SuperSwarm-Bench v1 四维三路对比总览](docs/screens/bench-01-4dim-overview.png)
+
+| 三规模加速拐点与生产工具占比（`S-2` / `M-6` / `L-12`） | 返修收敛（`context-pack`）× `30/30` 故障韧性 × `n=108` 吞吐 |
+| :---: | :---: |
+| ![三规模加速拐点与协调税对比](docs/screens/bench-02-speedup-crossover.png) | ![返修收敛、故障注入与真实语料吞吐对比](docs/screens/bench-03-rework-resilience-goodput.png) |
+
+### 三路核心实测成绩单（`Single Agent` ｜ `Native /swarm` ｜ `SuperSwarm`）
+
+| 维度 / 指标 | Single Agent（单代理） | Native `/swarm`（原生共享树） | SuperSwarm（`+++ sss` 狂暴模式） | 诚实结论 |
+| :--- | :---: | :---: | :---: | :--- |
+| **Dim 1 · `S-2` (2 模块) 端到端耗时** | **`107.63s`** (`1.00x`) | `129.11s` (`0.83x`) | `178.07s` (`0.60x`) | **小任务单代理最快**；2 模块不要开多工作树编队 |
+| **Dim 1 · `M-6` (6 模块) 端到端耗时** | `267.81s` (`1.00x`) | **`261.03s`** (`1.03x`) | `290.67s`（构建合并 **`266.0s`** + 验收 `25.0s`） | **规模拐点**：构建合并已反超单代理，冷启动验收占 `+25s` |
+| **Dim 1 · `L-12` (12 模块) 端到端耗时** | `393.83s` (`1.00x`) | **`280.99s`** (`1.40x`，无门禁) | **`364.18s`**（**`1.08x`**；构建 `332s` + 验收 `32s`） | 原生裸跑最快；SuperSwarm **带着 6 工作树 + SHA 门禁 + 冷验收仍快于单代理** |
+| **Dim 2 · `L-12` 生产工具占比 / 协调税** | **`93.5%`** / `6.5%` | `51.6%` / **`48.4%` 协调税** | **`89.9%`** / **`10.1%` 协调税** | 隔离垂直切片把协调税压低 **`-38.3 pp`**（生产占比从 `55.6–59.2%` 拉到 **`89.9%`**） |
+| **Dim 3A · 返修收敛（`context-pack` 5 题）** | OFF：`4.20` 改前工具 · `53.09s` | OFF：`0/5` 首读漂移文件 · `5/5` 预跑报错 | ON：**`5/5` 首读漂移** · **`-28.6%`** 改前工具 · **`-20.4%`** Token · **`-15.9%`** 耗时 | 跨过 `25%` 淘汰红线；精简 2 文件题两路均 `5/5` Pass@1 |
+| **Dim 3B · 故障注入韧性（6 类 × 5 轮）** | 无内置 SHA 门禁 / 熔断 / 自愈 | 仅单会话 `monitor` | **`30 / 30 (100.0%)`**（`164–784 ms` 响应） | 覆盖 429 热切、基准锁防替跑、1 字节篡改拒收、`R4>3` 熔断与 `auto-heal` |
+| **Dim 4 · 真实语料 Goodput / 生产占比 (`n=108`)** | **`93.53%`** / **`77.03%`** | `83.99%` / `55.59%` | **`84.33%`** / **`59.22%`**（`L-12` 达 `96.45%` / `89.9%`） | 单代理最省 Token；SuperSwarm 多会话规模下有效产出率与原生持平 |
+| **Dim 4 · 真实语料爆发吞吐 (`eff_tok/min`)** | `2,997` (`1.00x`) | `8,128` (`2.71x`) | **`27,186`**（**`9.07x` 单代理 / `3.34x` 原生**） | 生产工具速率 **`6.31x`** 单代理，精准兑现「狂暴模式」高并发与清额度价值 |
+| **Dim 4 · 零 Token 休眠 / `@all` 噪声 / 诚实代价** | `75.6%` / N/A / 最慢吞吐 | `78.4%` (`144` sleep) / `0.34%` / 高协调税 | **`84.5%`** (`2` sleep) / **`0.10%`** / 新切片首轮 **`-4.11 pp`** 缓存税、`L-12` 输出 Token `3.29x` 单代理 | 诚实披露：用额外 Token 与冷启动缓存税换取并发爆发、零冲突隔离与硬门禁 |
+
+### 一眼选型：什么时候用 Single Agent / Native `/swarm` / SuperSwarm？
+
+| 模式 | 最适合的场景 | 不建议使用的场景 |
+| :--- | :--- | :--- |
+| **Single Agent** | `1–3` 个文件小改（`S-2`）、严格省 Token、探索性单点调试 | 多模块大工程并行赶工、或临近刷新的额度冲刺 |
+| **Native `/swarm`** | 单仓库内 `3–6` 个松耦合文件快速并行（不需要独立分支与 SHA 验收） | `12+` 模块复杂交付（共享树协调税升至 `48.4%`）或跨仓多任务 |
+| **SuperSwarm 狂暴模式 (`+++ sss`)** | `6–12+` 模块大工程并行交付、需要 `off_limits` SHA 门禁与冷启动验收、**或要把快过期的订阅额度高效吃完** | `1–2` 文件微修（`S-2` 下工作树与冷验收开销会拉慢至 `0.60x`） |
+
+> **100% 开源可复现**：[`完整评测报告 (REPORT.md)`](benchmarks/superswarm-bench-v1/REPORT.md) · [`测试题库 (fixture-repo & rework-fixture)`](benchmarks/superswarm-bench-v1/README.md) · [`公开 Prompt`](benchmarks/superswarm-bench-v1/prompts/README.md) · [`脱敏运行日志`](benchmarks/superswarm-bench-v1/logs/EXECUTION_LOG.md) · [`原始 JSON 成绩单`](benchmarks/superswarm-bench-v1/results/dim1_dim2_ab_results.json) · [`Wave 6 实验记录`](docs/experiments/2026-12-27-benchmark-v1.md)
 
 ---
 

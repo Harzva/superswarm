@@ -1,0 +1,16 @@
+{
+  "schema": "superswarm.fleet_manifest.v2",
+  "fleet_id": "bench-rework-case-01",
+  "workspace_root": ".",
+  "git_head": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a01",
+  "sessions": [
+    {
+      "slice": "invoice-calc",
+      "domain": "invoice-calc",
+      "conversation_id": "bench-rework-c01-r1",
+      "round": 1,
+      "state": "rework",
+      "handoff_path": "HANDOFF.R1.json"
+    }
+  ]
+}

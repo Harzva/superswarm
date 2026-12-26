@@ -1,0 +1,44 @@
+{
+  "schema": "superswarm.handoff.v2",
+  "fleet_id": "bench-rework-case-03",
+  "slice": "rbac-eval",
+  "session_id": "bench-rework-c03-r1",
+  "round": 1,
+  "status": "review",
+  "files_created": [
+    "repo/evaluator.py"
+  ],
+  "files_modified": [
+    "repo/role_store.py"
+  ],
+  "tests_command": "python3 -m unittest test_case.py -v",
+  "tests_passed": false,
+  "test_summary": "Round 1 implemented is_allowed() reading flat allow-only role dicts from repo/role_store.py with parent links under key 'parents'.",
+  "ui_kb_exit_code": null,
+  "off_limits_clean": true,
+  "git_head": "3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a010203",
+  "tracked_files_sha256": {
+    "repo/role_store.py": "04b27906d2f2dd49c8451ff23f11fcc711ac13d841e3bde80c5b19d8e1328fc6",
+    "repo/evaluator.py": "e003f58e7cae713dc6e3c049e77fb7fa829b89a71226bd61bb5771aab8660848"
+  },
+  "dead_ends": [
+    "Reading role_def.get('parents') with a hardcoded fallback map misses dynamic inherited roles defined via 'inherits' in RoleStore.",
+    "Short-circuiting and returning True on the first matching 'allow' breaks explicit-deny-overrides-allow when a parent or sibling role denies the action."
+  ],
+  "known_gaps": [
+    "Cyclic role definitions caused RecursionError during stress tests."
+  ],
+  "notes": [
+    "DFS traverses role_def.get('parents', ()) and returns True on first allow match."
+  ],
+  "rework_history": [
+    {
+      "round": 1,
+      "verdict": "rework_requested",
+      "reason": "Post-R1 integration tests failed after sibling slice merged updates.",
+      "session_id": "bench-rework-c03-r1",
+      "timestamp": "2026-12-27T00:00:00+00:00"
+    }
+  ],
+  "updated_at": "2026-12-27T00:00:00+00:00"
+}

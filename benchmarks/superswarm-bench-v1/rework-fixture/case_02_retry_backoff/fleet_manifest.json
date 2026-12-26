@@ -1,0 +1,16 @@
+{
+  "schema": "superswarm.fleet_manifest.v2",
+  "fleet_id": "bench-rework-case-02",
+  "workspace_root": ".",
+  "git_head": "2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0102",
+  "sessions": [
+    {
+      "slice": "retry-policy",
+      "domain": "retry-policy",
+      "conversation_id": "bench-rework-c02-r1",
+      "round": 1,
+      "state": "rework",
+      "handoff_path": "HANDOFF.R1.json"
+    }
+  ]
+}

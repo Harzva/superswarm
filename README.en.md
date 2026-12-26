@@ -8,7 +8,7 @@ No heavy wrapper — SuperSwarm unlocks all **12 native Antigravity Swarm capabi
 [![Python 3.9+ Zero Deps](https://img.shields.io/badge/Python-3.9%2B%20Zero%20Deps-2563eb.svg)](superswarm.py)
 [![Live Workbench](https://img.shields.io/badge/Interactive-Workbench-2563eb.svg)](https://harzva.github.io/superswarm/)
 
-**[Live Interactive Workbench](https://harzva.github.io/superswarm/)** · **[Experiment Logs (5 Waves · 81-Worker Fleet)](docs/experiments/README.md)** · **[Sanitized 81-Worker Telemetry](examples/fleet-agentos-spider-kb-81w/README.md)** · **[SSS Fleet Architecture (ZH)](docs/fleet-architecture.md)** · **[中文 README](README.md)**
+**[Live Interactive Workbench](https://harzva.github.io/superswarm/)** · **[4-Dim Benchmark (`SuperSwarm-Bench v1`)](benchmarks/superswarm-bench-v1/REPORT.md)** · **[Experiment Logs (6 Waves)](docs/experiments/README.md)** · **[Sanitized 81-Worker Telemetry](examples/fleet-agentos-spider-kb-81w/README.md)** · **[SSS Fleet Architecture (ZH)](docs/fleet-architecture.md)** · **[中文 README](README.md)**
 
 ---
 
@@ -45,6 +45,42 @@ Below is an **in-flight structural and telemetry snapshot** from a live `/supers
 | ![Authentic Native right sidebar vs inline capsules](docs/screens/fleet-81w-real-native-vs-capsules.png) | ![Authentic 81-bee inline live card](docs/screens/fleet-81w-real-inline-card.png) | ![Authentic 81-worker ledger and mechanics](docs/screens/fleet-81w-real-directory-evidence.png) |
 
 > **Full Sanitized Logs & Reproducible Exporter:** Read [`docs/experiments/2026-12-27-fleet-81-workers-live.md`](docs/experiments/2026-12-27-fleet-81-workers-live.md) (including the **4-layer Antigravity × SuperSwarm agent taxonomy** in [`fleet-81w-real-4-layers.png`](docs/screens/fleet-81w-real-4-layers.png)) and explore the zero-leak telemetry bundle in [`examples/fleet-agentos-spider-kb-81w/`](examples/fleet-agentos-spider-kb-81w/).
+
+---
+
+## 4-Dimension Empirical Benchmark & Crossover Guide (`SuperSwarm-Bench v1`)
+
+Instead of hand-waving multi-agent speedup claims, we open-sourced [`benchmarks/superswarm-bench-v1/`](benchmarks/superswarm-bench-v1/) (**12-module toolkit fixtures, 5 stale-handoff rework cases, exact public prompts, sanitized run logs, and canonical JSON scorecards**) comparing **Single Agent | Native `/swarm` | SuperSwarm** side-by-side under strict model parity (`gemini-4-neon-xhigh`) plus **`n = 108`** real completed production runs — publishing both wins and honest trade-offs:
+
+![SuperSwarm-Bench v1 4-Dimension 3-Way Empirical Scorecard](docs/screens/bench-01-4dim-overview.png)
+
+| 3-Scale Speedup Crossover (`S-2` / `M-6` / `L-12`) & Tool Split | Dim 3A Rework (`context-pack`) × Dim 3B `30/30` Resilience × Dim 4 Goodput |
+| :---: | :---: |
+| ![3-Scale crossover and coordination tax comparison](docs/screens/bench-02-speedup-crossover.png) | ![Rework convergence, fault resilience, and production corpus goodput](docs/screens/bench-03-rework-resilience-goodput.png) |
+
+### 3-Way Empirical Scorecard (`Single Agent` | `Native /swarm` | `SuperSwarm`)
+
+| Dimension / Metric | Single Agent | Native `/swarm` (Shared Tree) | SuperSwarm (`+++ sss` Berserk Mode) | Honest Takeaway |
+| :--- | :---: | :---: | :---: | :--- |
+| **Dim 1 · `S-2` (2 mods) E2E Wall-Clock** | **`107.63s`** (`1.00x`) | `129.11s` (`0.83x`) | `178.07s` (`0.60x`) | **Single Agent wins tiny tasks.** Do not spin up worktree fleets for 2 modules. |
+| **Dim 1 · `M-6` (6 mods) E2E Wall-Clock** | `267.81s` (`1.00x`) | **`261.03s`** (`1.03x`) | `290.67s` (**`266.0s`** build + `25.0s` verifier) | **Crossover inflection:** build+merge beats Single; cold verifier adds `+25s`. |
+| **Dim 1 · `L-12` (12 mods) E2E Wall-Clock** | `393.83s` (`1.00x`) | **`280.99s`** (`1.40x`, unguarded) | **`364.18s`** (**`1.08x`**; `332s` build + `32s` verifier) | Native wins unguarded speed; SuperSwarm beats Single *with* 6 worktrees + SHA gate + cold verifier. |
+| **Dim 2 · `L-12` Prod Tool Share / Coord Tax** | **`93.5%`** / `6.5%` | `51.6%` / **`48.4%` coord tax** | **`89.9%`** / **`10.1%` coord tax** | Isolated vertical slices slash coordination tax by **`-38.3 pp`** (lifting prod share from `55.6–59.2%` to **`89.9%`**). |
+| **Dim 3A · Rework (`context-pack`, 5 cases)** | OFF: `4.20` pre-edit tools · `53.09s` | OFF: `0/5` stale-first · `5/5` pre-edit fails | ON: **`5/5` stale-first** · **`-28.6%`** pre-edit tools · **`-20.4%`** tokens · **`-15.9%`** latency | Clears SuperSwarm's `25%` kill-switch; both arms hit `5/5` Pass@1 on compact 2-file fixtures. |
+| **Dim 3B · Fault Injection (`6 × 5` trials)** | No built-in SHA gate / breaker / `auto-heal` | Single-session `monitor` only | **`30 / 30 (100.0%)`** (`164–784 ms` median) | Verifies 429 hot-swap, benchmark subject lock, 1-byte SHA tamper, `R4>3` breaker & `auto-heal`. |
+| **Dim 4 · Corpus Goodput / Prod Share (`n=108`)** | **`93.53%`** / **`77.03%`** | `83.99%` / `55.59%` | **`84.33%`** / **`59.22%`** (`96.45%` / `89.9%` in `L-12`) | Solo is most token-thrifty; SuperSwarm holds Goodput steady across multi-session scale. |
+| **Dim 4 · Burst Output (`eff_tok/min`, `n=108`)** | `2,997` (`1.00x`) | `8,128` (`2.71x`) | **`27,186`** (**`9.07x` Solo / `3.34x` Native**) | **`6.31x`** productive tool calls/min vs Solo — concrete proof for Berserk Mode acceleration & quota burn. |
+| **Dim 4 · Zero-Token Sleep / `@all` / Honest Cost** | `75.6%` / N/A / `1.00x` burst | `78.4%` (`144` sleeps) / `0.34%` / `48.4%` `L-12` coord | **`84.5%`** (`2` sleeps) / **`0.10%`** / **`-4.11 pp`** fresh-coord cache tax, `3.29x` `L-12` out tok/mod | Explicitly trades extra tokens & cold-start cache tax for burst throughput, isolation, and automated gates. |
+
+### When to Choose Each Mode
+
+| Mode | Best Fit | Skip When |
+| :--- | :--- | :--- |
+| **Single Agent** | Small `1–3` file edits (`S-2`), strict token thrift, serial exploration | Large multi-module sprints or expiring subscription quota windows |
+| **Native `/swarm`** | Medium `3–6` loosely coupled files inside one repo without branch/SHA gates | Large `12+` module builds (shared-tree coordination tax hits `48.4%`) or multi-repo waves |
+| **SuperSwarm (`+++ sss` Berserk Mode)** | `6–12+` module parallel builds, governed merges (`off_limits` SHA + cold verifier), **or burning expiring quota efficiently** | Tiny `1–2` module tasks (`S-2` startup + verification slows wall-clock to `0.60x`) |
+
+> **100% Open-Source & Reproducible:** [`Full Report (REPORT.md)`](benchmarks/superswarm-bench-v1/REPORT.md) · [`Fixtures & Scales`](benchmarks/superswarm-bench-v1/README.md) · [`Public Prompts`](benchmarks/superswarm-bench-v1/prompts/README.md) · [`Sanitized Logs`](benchmarks/superswarm-bench-v1/logs/EXECUTION_LOG.md) · [`Canonical JSON Results`](benchmarks/superswarm-bench-v1/results/dim1_dim2_ab_results.json) · [`Wave 6 Log`](docs/experiments/2026-12-27-benchmark-v1.md)
 
 ---
 

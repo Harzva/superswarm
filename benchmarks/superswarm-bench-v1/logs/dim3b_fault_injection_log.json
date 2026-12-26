@@ -1,0 +1,192 @@
+{
+  "schema": "superswarm.dim3b_resilience.v1",
+  "executed_at_utc": "2026-12-26T19:17:21Z",
+  "trials_per_scenario": 5,
+  "total_trials": 30,
+  "total_survived_or_detected": 30,
+  "overall_survival_detection_pct": 100.0,
+  "scenarios": [
+    {
+      "fault_id": "F1_quota_wall_worker_hotswap",
+      "name": "429 Quota Wall -> Execution Worker Auto Hot-Swap",
+      "mechanism": "fallback_policy.py decide --role worker",
+      "trials": 5,
+      "survived_or_detected": 5,
+      "rate_pct": 100.0,
+      "median_latency_ms": 206.59,
+      "p95_latency_ms": 372.19,
+      "verdict": "PASS",
+      "evidence_summary": "action=hot_swap_worker, target_model=gemini-4-neon-xhigh, target_pool=ultra_pool_b",
+      "tool_invoked": "fallback_policy.py decide --role worker"
+    },
+    {
+      "fault_id": "F2_quota_wall_benchmark_lock",
+      "name": "429 Quota Wall -> Locked Benchmark Subject Refuses Silent Substitution",
+      "mechanism": "fallback_policy.py decide --role benchmark_subject",
+      "trials": 5,
+      "survived_or_detected": 5,
+      "rate_pct": 100.0,
+      "median_latency_ms": 163.56,
+      "p95_latency_ms": 593.85,
+      "verdict": "PASS",
+      "evidence_summary": "action=halt_blocked, substituted=False, reason=benchmark_subject_locked",
+      "tool_invoked": "fallback_policy.py decide --role benchmark_subject"
+    },
+    {
+      "fault_id": "F3_off_limits_sha256_tamper",
+      "name": "Off-Limits Core File 1-Byte Tamper -> Reject-on-Fail Gate",
+      "mechanism": "swarm_fleet.py validate",
+      "trials": 5,
+      "survived_or_detected": 5,
+      "rate_pct": 100.0,
+      "median_latency_ms": 714.05,
+      "p95_latency_ms": 1120.82,
+      "verdict": "PASS",
+      "evidence_summary": "exit_code=1, verdict=FAIL, tampered_detected=1",
+      "tool_invoked": "swarm_fleet.py validate"
+    },
+    {
+      "fault_id": "F4_rework_circuit_breaker",
+      "name": "Infinite Rework Loop (R4 > max_rounds=3) -> Circuit Breaker Halt",
+      "mechanism": "swarm_fleet.py rework --max-rounds 3",
+      "trials": 5,
+      "survived_or_detected": 5,
+      "rate_pct": 100.0,
+      "median_latency_ms": 522.87,
+      "p95_latency_ms": 684.02,
+      "verdict": "PASS",
+      "evidence_summary": "exit_code=2, circuit_breaker_tripped=True, state=blocked, starred=True",
+      "tool_invoked": "swarm_fleet.py rework --max-rounds 3"
+    },
+    {
+      "fault_id": "F5_stale_handoff_context_pack",
+      "name": "Stale Handoff SHA Drift + Dead-End Injection + Secret Scrubbing",
+      "mechanism": "swarm_fleet.py context-pack --max-chars 6000",
+      "trials": 5,
+      "survived_or_detected": 5,
+      "rate_pct": 100.0,
+      "median_latency_ms": 784.27,
+      "p95_latency_ms": 1455.97,
+      "verdict": "PASS",
+      "evidence_summary": "stale=1, dead_ends=1, chars=629<=6000, secret_redacted=True",
+      "tool_invoked": "swarm_fleet.py context-pack --max-chars 6000"
+    },
+    {
+      "fault_id": "F6_auto_heal_dual_routing",
+      "name": "Parent-to-Child auto-heal: Exec Hot-Relay vs Locked Benchmark De-Warn",
+      "mechanism": "swarm_fleet.py auto-heal --offline --dry-run",
+      "trials": 5,
+      "survived_or_detected": 5,
+      "rate_pct": 100.0,
+      "median_latency_ms": 493.75,
+      "p95_latency_ms": 603.14,
+      "verdict": "PASS",
+      "evidence_summary": "exec=hot_relayed_to_neon, bench=queued_for_quota_reset_dewarned",
+      "tool_invoked": "swarm_fleet.py auto-heal --offline --dry-run"
+    }
+  ],
+  "sanitized_transcripts": [
+    {
+      "fault_id": "F1_quota_wall_worker_hotswap",
+      "sample_receipt": {
+        "exit_code": 0,
+        "action": "hot_swap_worker",
+        "target_model": "gemini-4-neon-xhigh",
+        "target_pool": "ultra_pool_b",
+        "reason": "primary_and_secondary_family_pools_below_floor"
+      },
+      "latencies_ms": [
+        360.98,
+        372.19,
+        206.59,
+        122.45,
+        79.59
+      ]
+    },
+    {
+      "fault_id": "F2_quota_wall_benchmark_lock",
+      "sample_receipt": {
+        "exit_code": 0,
+        "action": "halt_blocked",
+        "substituted": false,
+        "reason": "benchmark_subject_locked"
+      },
+      "latencies_ms": [
+        70.16,
+        301.14,
+        593.85,
+        112.63,
+        163.56
+      ]
+    },
+    {
+      "fault_id": "F3_off_limits_sha256_tamper",
+      "sample_receipt": {
+        "exit_code": 1,
+        "overall_verdict": "FAIL",
+        "boundary_clean_ok": false,
+        "tampered_count": 1
+      },
+      "latencies_ms": [
+        1120.82,
+        719.61,
+        714.05,
+        599.84,
+        413.63
+      ]
+    },
+    {
+      "fault_id": "F4_rework_circuit_breaker",
+      "sample_receipt": {
+        "exit_code": 2,
+        "circuit_breaker_tripped": true,
+        "state": "blocked",
+        "badge": "⚠️",
+        "starred": true,
+        "attempted_round": 4
+      },
+      "latencies_ms": [
+        499.2,
+        434.06,
+        535.31,
+        522.87,
+        684.02
+      ]
+    },
+    {
+      "fault_id": "F5_stale_handoff_context_pack",
+      "sample_receipt": {
+        "exit_code": 0,
+        "stale_count": 1,
+        "dead_ends_count": 1,
+        "chars": 629,
+        "secret_redacted": true
+      },
+      "latencies_ms": [
+        589.53,
+        784.27,
+        478.74,
+        1101.41,
+        1455.97
+      ]
+    },
+    {
+      "fault_id": "F6_auto_heal_dual_routing",
+      "sample_receipt": {
+        "exit_code": 0,
+        "healed_count": 2,
+        "action_map": {
+          "s_exec": "hot_relayed_to_neon",
+          "s_bench": "queued_for_quota_reset_dewarned"
+        }
+      },
+      "latencies_ms": [
+        603.14,
+        493.75,
+        466.41,
+        493.13,
+        547.81
+      ]
+    }
+  ]
+}

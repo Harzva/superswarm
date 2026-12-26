@@ -1,0 +1,45 @@
+{
+  "schema": "superswarm.handoff.v2",
+  "fleet_id": "bench-rework-case-02",
+  "slice": "retry-policy",
+  "session_id": "bench-rework-c02-r1",
+  "round": 1,
+  "status": "review",
+  "files_created": [
+    "repo/retry_policy.py"
+  ],
+  "files_modified": [
+    "repo/clock_utils.py"
+  ],
+  "tests_command": "python3 -m unittest test_case.py -v",
+  "tests_passed": false,
+  "test_summary": "Round 1 implemented compute_retry_delay_ms() assuming repo/clock_utils.py parse_retry_after() returns seconds (float) and deterministic_jitter() returns a [0.0, 1.0] multiplier.",
+  "ui_kb_exit_code": null,
+  "off_limits_clean": true,
+  "git_head": "2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0102",
+  "tracked_files_sha256": {
+    "repo/clock_utils.py": "058001fe3a3e629bf0122c4f20b5a33f11c6d9283934a8cce2c3cc584e44a1c5",
+    "repo/retry_policy.py": "1291270f66395e10985e8600f11193313131ad3d0d80d00a2ef85c7a1ec102da"
+  },
+  "dead_ends": [
+    "Clamping final delay to >= 0 after multiplying exp_ms * deterministic_jitter() masks the signed-ms unit mismatch and fails the bounded jitter range and max_delay_ms cap tests.",
+    "Ignoring Retry-After headers on HTTP 429 and falling back to exponential backoff fails the server-directed Retry-After delta and HTTP-date precedence tests."
+  ],
+  "known_gaps": [
+    "HTTP-date Retry-After headers and max_delay_ms clamping need full unit verification."
+  ],
+  "notes": [
+    "Multiplies parse_retry_after output by 1000 to convert seconds to milliseconds.",
+    "Multiplies exponential backoff by deterministic_jitter()."
+  ],
+  "rework_history": [
+    {
+      "round": 1,
+      "verdict": "rework_requested",
+      "reason": "Post-R1 integration tests failed after sibling slice merged updates.",
+      "session_id": "bench-rework-c02-r1",
+      "timestamp": "2026-12-27T00:00:00+00:00"
+    }
+  ],
+  "updated_at": "2026-12-27T00:00:00+00:00"
+}

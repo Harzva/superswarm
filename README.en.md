@@ -37,15 +37,17 @@ Combine freely:
 
 ## 7-State Sidebar HUD + Plan B Zero-Clutter Archival
 
-| State | Badge | Pinned | Starred | Archived | Trigger |
+The Meta-Coordinator carries the permanent **`🐝 🏁`** SuperSwarm emblem (`🔄 🐝 🏁` → **`✅ 🐝 🏁`**), and once any slice enters round 2+, **`R<n>` persists across every state** (including archived and meta rows):
+
+| State | Badge (`R1` / `R2+`) | Pinned | Starred | Archived | Trigger |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| `boot` | `⚡` | `true` | `false` | `false` | Freshly launched; awaiting 3-lock bootstrap |
-| `running` | `🔄` | `true` | `false` | `false` | `members.json` has active `wake_mode == "working"` workers |
-| `rework` | `🔁 R<n>` | `true` | `false` | `false` | Iteration `n >= 2` running |
-| `blocked` | `⚠️` | `true` | `true` | `false` | Stuck, failed gate, or 3-round circuit breaker tripped |
-| `review` | `🧪` | `true` | `false` | `false` | `HANDOFF.json v2` submitted; awaiting Layer-3 `validate` |
-| `done` | `✅` | `false` | `false` | `false` | Accepted with `--keep-visible` |
-| `archived` | `📦` | `false` | `false` | `true` | **Default on accept**: instant reversible archival (`+0` sidebar clutter) |
+| `boot` | `⚡` / `⚡ R2` | `true` | `false` | `false` | Freshly launched; awaiting 3-lock bootstrap |
+| `running` | `🔄` / `🔄 R2` | `true` | `false` | `false` | `members.json` has active `wake_mode == "working"` workers |
+| `rework` | `🔁 R1` / `🔁 R2` | `true` | `false` | `false` | Iteration `n >= 2` running (3-round breaker) |
+| `blocked` | `⚠️` / `⚠️ R2` | `true` | `true` | `false` | Stuck, failed gate, or 3-round circuit breaker tripped |
+| `review` | `🧪` / `🧪 R2` | `true` | `false` | `false` | `HANDOFF.json v2` submitted; awaiting Layer-3 `validate` |
+| `done` | `✅ 🐝` / `✅ 🐝 R2` | `false` | `false` | `false` | Accepted with `--keep-visible` (keeps `🐝` emblem) |
+| `archived` | `📦` / `📦 R2` | `false` | `false` | `true` | **Default on accept**: instant reversible archival (`+0` sidebar clutter) |
 
 ### Verified Campaign Proof (`motionarena-v2-upgrade`)
 - **`6 / 6`** parallel child sessions passed Layer-3 gates
@@ -54,7 +56,7 @@ Combine freely:
 
 ### Live Captures (`motionarena-v2.1-motion`)
 
-| `⚡ boot` pinned | `🔄 running` live | `🧪` review + `🔄` running + hover tooltip | `✅ 🏁` auto-reclaimed ledger |
+| `⚡ boot` pinned | `🔄 running` live | `🧪` review + `🔄` running + hover tooltip | `✅ 🐝 🏁` auto-reclaimed ledger |
 | :---: | :---: | :---: | :---: |
 | ![Sidebar boot state](docs/screens/fleet-live-sidebar-boot.png) | ![Sidebar running state](docs/screens/fleet-live-sidebar-running.png) | ![Hover tooltip to jump straight into child chat](docs/screens/fleet-live-review-hover.jpg) | ![Auto-reclaimed sidebar keeping 1 ledger](docs/screens/fleet-live-reclaimed.png) |
 

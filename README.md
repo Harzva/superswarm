@@ -42,21 +42,23 @@
 
 ## 左侧栏 7 态 HUD 状态机 + Plan B 零冗余归档
 
-主对话（Meta-Coordinator `🏁`）通过 `scripts/swarm_fleet.py` 调度并行副对话，自动同步 `conversationGroupId`、4 维结构化标签与左侧栏状态徽章：
+主对话（Meta-Coordinator `🐝 🏁`）通过 `scripts/swarm_fleet.py` 调度并行副对话，自动同步 `conversationGroupId`、4 维结构化标签与左侧栏状态徽章；**第 2 轮（`R2+`）起会在全部状态与主控标题上持久保留轮次徽章**：
 
-| 状态 | 徽章 | `pinned` | `starred` | `archived` | 含义 |
+| 状态 | 徽章（`R1` / `R2+`） | `pinned` | `starred` | `archived` | 含义 |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| `boot` | `⚡` | `true` | `false` | `false` | 刚拉起，等待 3-Lock 初始化与 `plan.json` |
-| `running` | `🔄` | `true` | `false` | `false` | `members.json` 检测到 `wake_mode == "working"` 活跃工人 |
-| `rework` | `🔁 R<n>` | `true` | `false` | `false` | 第 `n >= 2` 轮返修或续派迭代中 |
-| `blocked` | `⚠️` | `true` | **`true`** | `false` | 卡死、门禁失败或触发 3 轮返修熔断，自动标星等待裁决 |
-| `review` | `🧪` | `true` | `false` | `false` | 已提交 `HANDOFF.json v2` 与 `DELIVERY.md`，待 Layer-3 验收 |
-| `done` | `✅` | `false` | `false` | `false` | 验收通过（显式 `--keep-visible` 冷却态） |
-| `archived` | `📦` | `false` | `false` | **`true`** | **Plan B 默认**：通过验收即自动归档，零删除且 100% 可逆 |
+| `boot` | `⚡` / `⚡ R2` | `true` | `false` | `false` | 刚拉起，等待 3-Lock 初始化与 `plan.json` |
+| `running` | `🔄` / `🔄 R2` | `true` | `false` | `false` | `members.json` 检测到 `wake_mode == "working"` 活跃工人 |
+| `rework` | `🔁 R1` / `🔁 R2` | `true` | `false` | `false` | 第 `n >= 2` 轮返修或续派迭代中（满 3 轮熔断） |
+| `blocked` | `⚠️` / `⚠️ R2` | `true` | **`true`** | `false` | 卡死、门禁失败或触发 3 轮返修熔断，自动标星等待裁决 |
+| `review` | `🧪` / `🧪 R2` | `true` | `false` | `false` | 已提交 `HANDOFF.json v2` 与 `DELIVERY.md`，待 Layer-3 验收 |
+| `done` | `✅ 🐝` / `✅ 🐝 R2` | `false` | `false` | `false` | 验收通过（显式 `--keep-visible` 冷却态，常驻 SuperSwarm 徽章） |
+| `archived` | `📦` / `📦 R2` | `false` | `false` | **`true`** | **Plan B 默认**：通过验收即自动归档，零删除且 100% 可逆 |
+
+> **主控元会话标识**：运行中 `🔄 🐝 🏁`、完成后常驻 **`✅ 🐝 🏁`**；任一切片进入第 2 轮以上时自动升为 `🔄 🐝 🏁 R2` / `✅ 🐝 🏁 R2`。
 
 ### 实机对照证据（真实会话 `motionarena-v2.1-motion`）
 
-| `⚡ boot` 置顶启动态 | `🔄 running` 实时并发态 | `🧪` 待验 + `🔄` 运行 + 悬停直跳提示 | `✅ 🏁` 自动回收后（仅留总账） |
+| `⚡ boot` 置顶启动态 | `🔄 running` 实时并发态 | `🧪` 待验 + `🔄` 运行 + 悬停直跳提示 | `✅ 🐝 🏁` 自动回收后（仅留总账） |
 | :---: | :---: | :---: | :---: |
 | ![实机左侧栏 boot 态](docs/screens/fleet-live-sidebar-boot.png) | ![实机左侧栏 running 态](docs/screens/fleet-live-sidebar-running.png) | ![主对话悬停打开对话实机截图](docs/screens/fleet-live-review-hover.jpg) | ![自动回收后仅留一条总账](docs/screens/fleet-live-reclaimed.png) |
 

@@ -79,7 +79,8 @@ All child sessions and the parent meta-coordinator share one idempotent sidebar 
 | `done` | `✅ 🐝` | `false` | `false` | `false` | Accepted with `--keep-visible` (optional cooling state) or restored via `unarchive` |
 | `archived` | `📦` | `false` | `false` | **`true`** | **Plan B Default on Accept**: auto-archived the instant validation & sign-off pass (net `+0` sidebar clutter; 100% reversible) |
 
-- **Meta-Coordinator Identifier (`🏁`):** Synced with `--sync-meta` / `--include-meta` as `<badge> 🐝 🏁 <Base Title>` (e.g. `🔄 🐝 🏁 [MA-Top8] 总控` while active, `✅ 🐝 🏁 [MA-Top8] 总控` once all slices are signed off).
+- **Meta-Coordinator & SuperSwarm Emblem (`🐝 🏁`):** Synced with `--sync-meta` / `--include-meta` as `<badge> 🐝 🏁 [R<n>] <Base Title>` (e.g. `🔄 🐝 🏁 [MA-Top8] 总控` on round 1, `✅ 🐝 🏁 R2 [MA-Top8] 总控` once any slice reaches round 2+).
+- **Persistent Round Badges (`R2+`):** Round 1 stays uncluttered (except `🔁 R1` in `rework`); once a slice enters round `n >= 2`, `R<n>` persists across **every** state (`⚡ R2`, `🔄 R2`, `🔁 R2`, `⚠️ R2`, `🧪 R2`, `✅ 🐝 R2`, `📦 R2`), stripped idempotently so badges never duplicate.
 - **Base Title Convention:** `[<Project>-<Initiative>][S<k>/<K> · <Domain>] <Deliverable> · SwarmPro`
 
 ### 2.2 Native Grouping, 4D Structured Tags & Two-Stage Archival

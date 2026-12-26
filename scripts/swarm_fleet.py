@@ -64,9 +64,9 @@ STATE_SPECS: Dict[str, Dict[str, Any]] = {
     "archived": {"icon": "📦", "pinned": False, "starred": False, "archived": True, "label": "已归档"},
 }
 
-# Repeatedly strips any leading state badges (including 🔁 R<n>, variation selectors, 🐝, and 🏁)
+# Repeatedly strips any leading state badges (including 🔁 R<n>, standalone R<n>, 🐝, and 🏁)
 _BADGE_PREFIX_RE = re.compile(
-    r"^(?:\s*(?:🔁\s*R\d+|⚡|🔄|🔁|⚠️|⚠|🧪|✅|📦|🐝|🏁)\ufe0f?\s*)+"
+    r"^(?:\s*(?:🔁\s*R\d+|⚡|🔄|🔁|⚠️|⚠|🧪|✅|📦|🐝|🏁|R\d+(?=\s|$))\ufe0f?\s*)+"
 )
 _UI_KB_EXIT_RE = re.compile(
     r"ui-kb\s+audit[^\n.;]*?\bexit(?:\s*code)?[\s:=]+(\d+)",
@@ -191,15 +191,20 @@ def format_state_title(
     round_num: int = 1,
     is_meta: bool = False,
 ) -> str:
-    """Apply canonical 7-state prefix (+ 🐝 SuperSwarm emblem on meta & completed rows, + 🏁 for meta-coordinator)."""
+    """Apply canonical 7-state prefix (+ 🐝 emblem on meta & done, + 🏁 on meta, + persistent R<n> for round >= 2)."""
     base = strip_state_badges(title)
-    badge = format_badge(state, round_num=round_num)
+    r = max(1, int(round_num))
+    badge = format_badge(state, round_num=r)
     if is_meta:
         prefix = f"{badge} {SUPERSWARM_ICON} 🏁"
+        if r >= 2 and state != "rework":
+            prefix = f"{prefix} R{r}"
     elif state == "done":
-        prefix = f"{badge} {SUPERSWARM_ICON}"
+        prefix = f"{badge} {SUPERSWARM_ICON}" + (f" R{r}" if r >= 2 else "")
+    elif state == "rework":
+        prefix = badge  # already "🔁 R<r>"
     else:
-        prefix = badge
+        prefix = f"{badge} R{r}" if r >= 2 else badge
     return f"{prefix} {base}".strip()
 
 
@@ -1224,6 +1229,7 @@ def get_fleet_status(
         })
 
     slice_states = [x["state"] for x in summary]
+    max_round = max((int(x.get("round") or 1) for x in summary), default=1)
     meta_state = derive_meta_state(slice_states)
     all_done = bool(summary) and all(st in ("done", "archived") for st in slice_states)
 
@@ -1238,7 +1244,7 @@ def get_fleet_status(
             fleet_id=fleet_id,
             role="meta",
             domain="meta",
-            round_num=1,
+            round_num=max_round,
             extra_tags=[fleet_tag, "swarmpro", "sss"],
             is_meta=True,
             dry_run=dry_run,
@@ -1249,6 +1255,10 @@ def get_fleet_status(
         manifest["status"] = meta_state
         _atomic_write_json(manifest_path, manifest)
 
+    meta_badge = f"{format_badge(meta_state, round_num=max_round)} {SUPERSWARM_ICON} 🏁"
+    if max_round >= 2 and meta_state != "rework":
+        meta_badge = f"{meta_badge} R{max_round}"
+
     return {
         "schema": SCHEMA_STATUS_V2,
         "fleet_id": fleet_id,
@@ -1256,8 +1266,9 @@ def get_fleet_status(
         "group_id": group_id,
         "parent_conversation_id": parent_cid,
         "all_done": all_done,
+        "max_round": max_round,
         "meta_state": meta_state,
-        "meta_badge": f"{format_badge(meta_state)} 🏁",
+        "meta_badge": meta_badge,
         "total_sessions": len(summary),
         "total_workers": total_workers,
         "running_workers": total_running_workers,

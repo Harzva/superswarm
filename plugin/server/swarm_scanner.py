@@ -832,8 +832,8 @@ RE_SLICE_SAFE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$")
 RE_REWORK_FILE = re.compile(r"^REWORK_R(\d+)\.md$", re.IGNORECASE)
 RE_REASSIGN_FILE = re.compile(r"^REASSIGN_R(\d+)\.md$", re.IGNORECASE)
 RE_HANDOFF_ROUND_FILE = re.compile(r"^HANDOFF\.R(\d+)\.json$", re.IGNORECASE)
-RE_TITLE_PREFIX = re.compile(r"^(?:(?:📦|✅|🧪|⚠️|🔁(?:\s*R\d+)?|🔄|⚡|🐝|🏁)\s*)+")
-RE_TITLE_REWORK_ROUND = re.compile(r"^🔁\s*R(\d+)", re.IGNORECASE)
+RE_TITLE_PREFIX = re.compile(r"^(?:(?:📦|✅|🧪|⚠️|🔁(?:\s*R\d+)?|🔄|⚡|🐝|🏁|R\d+(?=\s|$))\s*)+")
+RE_TITLE_REWORK_ROUND = re.compile(r"^(?:(?:📦|✅|🧪|⚠️|🔁|🔄|⚡|🐝|🏁)\s*)+R(\d+)(?=\s|$)", re.IGNORECASE)
 RE_SLICE_BRACKET = re.compile(r"\[(S\d+/\d+[^\]]*)\]")
 RE_CAMPAIGN_BRACKET = re.compile(r"^\[([^\]]+)\]")
 RE_TESTS_RATIO = re.compile(
@@ -879,29 +879,35 @@ def _detect_title_state(title: str) -> Tuple[Optional[str], Optional[int]]:
     text = str(title or "").strip()
     if not text:
         return (None, None)
-    if text.startswith("📦"):
-        return ("archived", None)
-    if text.startswith("⚠️"):
-        return ("blocked", None)
     m_rw = RE_TITLE_REWORK_ROUND.match(text)
-    if m_rw:
-        return ("rework", int(m_rw.group(1)))
+    rnd = int(m_rw.group(1)) if m_rw else None
+    if text.startswith("📦"):
+        return ("archived", rnd)
+    if text.startswith("⚠️"):
+        return ("blocked", rnd)
     if text.startswith("🔁"):
-        return ("rework", None)
+        return ("rework", rnd)
     if text.startswith("🧪"):
-        return ("review", None)
+        return ("review", rnd)
     if text.startswith("✅"):
-        return ("done", None)
+        return ("done", rnd)
     if text.startswith("🔄"):
-        return ("running", None)
+        return ("running", rnd)
     if text.startswith("⚡"):
-        return ("boot", None)
-    return (None, None)
+        return ("boot", rnd)
+    return (None, rnd)
 
 
 def _format_sidebar_title(title: str, state: str, round_num: int) -> str:
     base = _strip_state_prefixes(title)
-    badge = f"🔁 R{round_num}" if state == "rework" else FLEET_STATE_ICONS.get(state, "🔄")
+    r = max(1, int(round_num or 1))
+    if state == "rework":
+        badge = f"🔁 R{r}"
+    elif state == "done":
+        badge = f"✅ 🐝 R{r}" if r >= 2 else "✅ 🐝"
+    else:
+        icon = FLEET_STATE_ICONS.get(state, "🔄")
+        badge = f"{icon} R{r}" if r >= 2 else icon
     return f"{badge} {base}".strip() if base else badge
 
 

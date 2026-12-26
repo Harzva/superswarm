@@ -46,10 +46,40 @@ class TestSuperSwarmCLI(unittest.TestCase):
             self.assertEqual(r1.returncode, 0, r1.stderr)
             p_ss = Path(td) / ".gemini" / "config" / "skills" / "superswarm" / "SKILL.md"
             p_sp = Path(td) / ".gemini" / "config" / "skills" / "swarmpro" / "SKILL.md"
+            p_fl = Path(td) / ".gemini" / "config" / "skills" / "superswarm" / "scripts" / "swarm_fleet.py"
+            p_sc = Path(td) / ".gemini" / "config" / "skills" / "superswarm" / "schemas" / "handoff.v2.schema.json"
             self.assertTrue(p_ss.exists())
             self.assertTrue(p_sp.exists())
+            self.assertTrue(p_fl.exists())
+            self.assertTrue(p_sc.exists())
             r2 = run_cli("install", "--home", td, "--target", "antigravity", "--json")
             self.assertEqual(json.loads(r2.stdout)["results"][0]["status"], "up-to-date")
+
+    def test_compose_two_axis_sessions(self) -> None:
+        r = run_cli(
+            "compose", "--preset", "fullstack-feature", "--mode", "+++",
+            "--sessions", "sss", "--format", "json"
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+        d = json.loads(r.stdout)
+        self.assertTrue(d["fleet_mode"])
+        self.assertEqual(d["session_symbol"], "sss")
+        self.assertEqual(d["session_count"], 6)
+        self.assertIn("/superswarm +++ sss", d["command"])
+        self.assertIn("swarm_fleet.py", d["command"])
+
+        r_exact = run_cli(
+            "compose", "--preset", "fullstack-feature", "--mode", "+",
+            "--sessions", "4s", "--workers", "6", "--format", "json"
+        )
+        self.assertEqual(r_exact.returncode, 0, r_exact.stderr)
+        de = json.loads(r_exact.stdout)
+        self.assertEqual(de["session_symbol"], "4s")
+        self.assertEqual(de["session_count"], 4)
+        self.assertEqual(de["worker_count"], 6)
+
+        r_bad = run_cli("compose", "--sessions", "invalid_s")
+        self.assertEqual(r_bad.returncode, 1)
 
     def test_compose_tiers_plus_pro_ultra_uncapped(self) -> None:
         for mode, expect_sym, min_w in (("+", "+", 6), ("++", "++", 8), ("+++", "+++", 16)):

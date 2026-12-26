@@ -9,9 +9,14 @@ when no local sessions exist or when explicitly requested.
 from __future__ import annotations
 
 import datetime as dt
+import fnmatch
+import hashlib
 import json
 import os
 import re
+import urllib.error
+import urllib.parse
+import urllib.request
 from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
@@ -801,3 +806,1398 @@ def get_swarm_detail(
         return _parse_swarm_dir(demo_id, demo_dir, is_demo=True)["detail"]
 
     raise FileNotFoundError("No local swarm sessions found and no bundled demo available.")
+
+
+# =============================================================================
+# SuperSwarm SSS v2 Multi-Session Fleet Scanner
+# =============================================================================
+
+FLEET_SCHEMA = "superswarm.fleet.v2"
+FLEET_SNAPSHOT_SCHEMA = "superswarm.fleet_snapshot.v2"
+DEFAULT_FLEETS_REGISTRY = Path.home() / ".gemini" / "antigravity" / "superswarm" / "fleets.json"
+DEFAULT_CLI_CONV_DIR = Path.home() / ".gemini" / "antigravity-cli" / "conversations"
+
+FLEET_VALID_STATES = ("boot", "running", "rework", "blocked", "review", "done", "archived")
+FLEET_STATE_ICONS: Dict[str, str] = {
+    "boot": "⚡",
+    "running": "🔄",
+    "rework": "🔁",
+    "blocked": "⚠️",
+    "review": "🧪",
+    "done": "✅",
+    "archived": "📦",
+}
+
+RE_SLICE_SAFE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$")
+RE_REWORK_FILE = re.compile(r"^REWORK_R(\d+)\.md$", re.IGNORECASE)
+RE_REASSIGN_FILE = re.compile(r"^REASSIGN_R(\d+)\.md$", re.IGNORECASE)
+RE_HANDOFF_ROUND_FILE = re.compile(r"^HANDOFF\.R(\d+)\.json$", re.IGNORECASE)
+RE_TITLE_PREFIX = re.compile(r"^(?:(?:📦|✅|🧪|⚠️|🔁(?:\s*R\d+)?|🔄|⚡|🏁)\s*)+")
+RE_TITLE_REWORK_ROUND = re.compile(r"^🔁\s*R(\d+)", re.IGNORECASE)
+RE_SLICE_BRACKET = re.compile(r"\[(S\d+/\d+[^\]]*)\]")
+RE_CAMPAIGN_BRACKET = re.compile(r"^\[([^\]]+)\]")
+RE_TESTS_RATIO = re.compile(
+    r"(\d+\s*/\s*\d+)\s*(?:gates?\s*)?(?:tests?\s*)?pass(?:ed)?",
+    re.IGNORECASE,
+)
+RE_UI_KB_EXIT = re.compile(r"ui-kb\s+audit[^.;\n]*?exit\s*[=:]?\s*(\d+)", re.IGNORECASE)
+
+
+def _resolve_fleets_registry(fleets_registry: Optional[Any] = None) -> Path:
+    if fleets_registry is not None and str(fleets_registry).strip():
+        return Path(str(fleets_registry)).expanduser()
+    env_reg = os.environ.get("SUPERSWARM_FLEETS_REGISTRY", "").strip()
+    if env_reg:
+        return Path(env_reg).expanduser()
+    return DEFAULT_FLEETS_REGISTRY
+
+
+def _resolve_cli_conv_dir(cli_conv_dir: Optional[Any] = None) -> Path:
+    if cli_conv_dir is not None and str(cli_conv_dir).strip():
+        return Path(str(cli_conv_dir)).expanduser()
+    env_dir = os.environ.get("SUPERSWARM_CLI_CONV_DIR", "").strip()
+    if env_dir:
+        return Path(env_dir).expanduser()
+    return DEFAULT_CLI_CONV_DIR
+
+
+def _sanitize_secret_only(text: str, max_len: Optional[int] = None) -> str:
+    if not text:
+        return ""
+    cleaned = RE_SECRET.sub("<REDACTED_SECRET>", str(text))
+    cleaned = " ".join(cleaned.split())
+    if max_len is not None and len(cleaned) > max_len:
+        return cleaned[: max(0, max_len - 1)].rstrip() + "…"
+    return cleaned
+
+
+def _strip_state_prefixes(title: str) -> str:
+    return RE_TITLE_PREFIX.sub("", str(title or "").strip()).strip()
+
+
+def _detect_title_state(title: str) -> Tuple[Optional[str], Optional[int]]:
+    text = str(title or "").strip()
+    if not text:
+        return (None, None)
+    if text.startswith("📦"):
+        return ("archived", None)
+    if text.startswith("⚠️"):
+        return ("blocked", None)
+    m_rw = RE_TITLE_REWORK_ROUND.match(text)
+    if m_rw:
+        return ("rework", int(m_rw.group(1)))
+    if text.startswith("🔁"):
+        return ("rework", None)
+    if text.startswith("🧪"):
+        return ("review", None)
+    if text.startswith("✅"):
+        return ("done", None)
+    if text.startswith("🔄"):
+        return ("running", None)
+    if text.startswith("⚡"):
+        return ("boot", None)
+    return (None, None)
+
+
+def _format_sidebar_title(title: str, state: str, round_num: int) -> str:
+    base = _strip_state_prefixes(title)
+    badge = f"🔁 R{round_num}" if state == "rework" else FLEET_STATE_ICONS.get(state, "🔄")
+    return f"{badge} {base}".strip() if base else badge
+
+
+def _derive_slice_label(session_raw: Dict[str, Any], idx: int, total: int) -> str:
+    explicit = str(session_raw.get("label") or "").strip()
+    if explicit:
+        return explicit
+    title = str(session_raw.get("title") or "")
+    m = RE_SLICE_BRACKET.search(title)
+    if m:
+        return m.group(1).strip()
+    slice_id = str(session_raw.get("slice") or f"slice-{idx + 1}").strip()
+    return f"S{idx + 1}/{max(1, total)} · {slice_id.title()}"
+
+
+def _derive_fleet_title(manifest: Dict[str, Any]) -> str:
+    for key in ("title", "name", "display_name"):
+        val = str(manifest.get(key) or "").strip()
+        if val:
+            return _sanitize_secret_only(val, 120)
+    sessions = manifest.get("sessions")
+    if isinstance(sessions, list) and sessions:
+        first_title = _strip_state_prefixes(str(sessions[0].get("title") or ""))
+        m = RE_CAMPAIGN_BRACKET.match(first_title)
+        if m:
+            return _sanitize_secret_only(m.group(1).strip(), 80)
+    return _sanitize_secret_only(str(manifest.get("fleet_tag") or manifest.get("fleet_id") or "SuperSwarm Fleet"), 80)
+
+
+def _parse_members_entries(members_raw: Any) -> List[Tuple[str, Dict[str, Any]]]:
+    """Parse members.json supporting both dict and list layouts cleanly."""
+    if members_raw is None:
+        return []
+    container: Any = members_raw
+    if isinstance(members_raw, dict) and "members" in members_raw:
+        container = members_raw.get("members")
+
+    entries: List[Tuple[str, Dict[str, Any]]] = []
+    if isinstance(container, dict):
+        for key, val in container.items():
+            if not isinstance(val, dict):
+                continue
+            name = str(val.get("name") or key or "").strip()
+            if name:
+                entries.append((name, val))
+    elif isinstance(container, list):
+        for idx, val in enumerate(container):
+            if not isinstance(val, dict):
+                continue
+            name = str(val.get("name") or val.get("id") or f"worker-{idx + 1}").strip()
+            if name:
+                entries.append((name, val))
+    return entries
+
+
+def _sha256_file(path: Path) -> Optional[str]:
+    try:
+        h = hashlib.sha256()
+        with path.open("rb") as f:
+            for chunk in iter(lambda: f.read(65536), b""):
+                h.update(chunk)
+        return h.hexdigest()
+    except OSError:
+        return None
+
+
+def _query_live_conversation(conv_id: str, timeout: float = 0.8) -> Optional[Dict[str, Any]]:
+    """Best-effort live ConversationService GetConversation overlay (only when query_rpc=True)."""
+    ls_addr = os.environ.get("ANTIGRAVITY_LS_ADDRESS", "").strip()
+    csrf = os.environ.get("ANTIGRAVITY_CSRF_TOKEN", "").strip()
+    if not ls_addr or not csrf or not conv_id:
+        return None
+    url = f"http://{ls_addr}/product.v1.ConversationService/GetConversation"
+    req = urllib.request.Request(
+        url,
+        data=json.dumps({"conversationId": conv_id}).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "Connect-Protocol-Version": "1",
+            "x-antigravity-csrf-token": csrf,
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    conv = data.get("conversation") if isinstance(data.get("conversation"), dict) else data
+    ann = conv.get("annotations") if isinstance(conv.get("annotations"), dict) else {}
+    st = data.get("state") if isinstance(data.get("state"), dict) else {}
+    return {
+        "title": str(ann.get("title") or "").strip(),
+        "pinned": ann.get("pinned") if isinstance(ann.get("pinned"), bool) else None,
+        "starred": ann.get("starred") if isinstance(ann.get("starred"), bool) else None,
+        "archived": ann.get("archived") if isinstance(ann.get("archived"), bool) else None,
+        "tags": ann.get("tags") if isinstance(ann.get("tags"), list) else None,
+        "conversation_group_id": str(
+            ann.get("conversationGroupId") or conv.get("conversationGroupId") or ""
+        ).strip(),
+        "run_state": str(st.get("runState") or "").strip(),
+    }
+
+
+def _file_mtime(path: Path) -> float:
+    try:
+        return path.stat().st_mtime
+    except OSError:
+        return 0.0
+
+
+def _read_text_excerpt(path: Path, max_len: int = 360) -> str:
+    try:
+        raw = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+    lines = [ln.strip().lstrip("#").strip() for ln in raw.splitlines() if ln.strip()]
+    joined = " · ".join(lines[:6])
+    return _sanitize_text(joined, max_len)
+
+
+def _extract_test_badge(tests_passed: bool, test_summary: str, handoff_exists: bool) -> str:
+    if not handoff_exists:
+        return "待运行"
+    m = RE_TESTS_RATIO.search(test_summary or "")
+    if m:
+        ratio = m.group(1).replace(" ", "")
+        return f"{ratio} {'PASS' if tests_passed else 'FAIL'}"
+    return "PASS" if tests_passed else "FAIL"
+
+
+def _evaluate_ui_kb(handoff: Dict[str, Any], handoff_exists: bool) -> Tuple[bool, Dict[str, Any]]:
+    if not handoff_exists:
+        return (False, {"status": "pending", "ok": False, "label": "待运行", "exit_code": None})
+
+    raw_exit = handoff.get("ui_kb_exit_code")
+    if isinstance(raw_exit, int) and not isinstance(raw_exit, bool):
+        ok = raw_exit == 0
+        return (
+            ok,
+            {
+                "status": "pass" if ok else "fail",
+                "ok": ok,
+                "label": f"exit {raw_exit}",
+                "exit_code": raw_exit,
+            },
+        )
+
+    raw_passed = handoff.get("ui_kb_passed")
+    if isinstance(raw_passed, bool):
+        return (
+            raw_passed,
+            {
+                "status": "pass" if raw_passed else "fail",
+                "ok": raw_passed,
+                "label": "exit 0" if raw_passed else "FAIL",
+                "exit_code": 0 if raw_passed else 1,
+            },
+        )
+
+    summary = str(handoff.get("test_summary") or "")
+    matches = [int(x) for x in RE_UI_KB_EXIT.findall(summary)]
+    if matches:
+        ok = all(code == 0 for code in matches)
+        code = 0 if ok else next(c for c in matches if c != 0)
+        return (
+            ok,
+            {
+                "status": "pass" if ok else "fail",
+                "ok": ok,
+                "label": f"exit {code}",
+                "exit_code": code,
+            },
+        )
+
+    has_ui = bool(str(handoff.get("ui_preview_html") or "").strip()) or bool(handoff.get("screenshots"))
+    if not has_ui:
+        return (True, {"status": "na", "ok": True, "label": "N/A", "exit_code": None})
+
+    return (False, {"status": "pending", "ok": False, "label": "待复验", "exit_code": None})
+
+
+def _check_boundary_clean(
+    handoff: Dict[str, Any],
+    handoff_exists: bool,
+    manifest: Dict[str, Any],
+    session_raw: Dict[str, Any],
+) -> Tuple[bool, List[str], List[str]]:
+    """Verify files_created exist and off-limits files/hashes are untouched."""
+    files_created = [
+        str(p).strip()
+        for p in (handoff.get("files_created") or [])
+        if isinstance(p, str) and p.strip()
+    ]
+    files_missing: List[str] = []
+    for fpath in files_created:
+        if not Path(fpath).expanduser().exists():
+            files_missing.append(fpath)
+
+    violated: List[str] = []
+    if handoff_exists and handoff.get("off_limits_clean") is False:
+        violated.append("off_limits_clean=false")
+
+    off_limits_patterns: List[str] = []
+    for src in (manifest.get("off_limits"), session_raw.get("off_limits")):
+        if isinstance(src, list):
+            for item in src:
+                if isinstance(item, str) and item.strip():
+                    off_limits_patterns.append(item.strip())
+
+    for fpath in files_created:
+        for pat in off_limits_patterns:
+            if fnmatch.fnmatch(fpath, pat) or fpath == pat or fpath.startswith(pat.rstrip("*") + "/"):
+                if fpath not in violated:
+                    violated.append(fpath)
+
+    sha_baselines: Dict[str, str] = {}
+    for src in (manifest.get("off_limits_sha256"), session_raw.get("off_limits_sha256")):
+        if isinstance(src, dict):
+            for k, v in src.items():
+                if isinstance(k, str) and isinstance(v, str) and v.strip():
+                    sha_baselines[k] = v.strip().lower()
+
+    for fpath, expected in sha_baselines.items():
+        actual = _sha256_file(Path(fpath).expanduser())
+        if actual is None or actual.lower() != expected:
+            if fpath not in violated:
+                violated.append(fpath)
+
+    boundary_clean = len(violated) == 0
+    return (boundary_clean, files_missing, violated)
+
+
+def _scan_fleet_session(
+    fleet_id: str,
+    manifest: Dict[str, Any],
+    session_raw: Dict[str, Any],
+    idx: int,
+    total_sessions: int,
+    brain_root: Path,
+    cli_conv_dir: Path,
+    query_rpc: bool = False,
+) -> Dict[str, Any]:
+    slice_id = str(session_raw.get("slice") or f"slice-{idx + 1}").strip()
+    conv_id = str(session_raw.get("conversation_id") or "").strip()
+    short_id = conv_id[:8] if conv_id else slice_id[:8]
+    raw_title = str(session_raw.get("title") or slice_id).strip()
+    label = _derive_slice_label(session_raw, idx, total_sessions)
+    model = str(session_raw.get("model") or "pro").strip()
+    tags = [str(t) for t in (session_raw.get("tags") or []) if isinstance(t, str)]
+    max_rework_rounds = int(
+        session_raw.get("max_rework_rounds")
+        or manifest.get("max_rework_rounds")
+        or 3
+    )
+
+    live_conv = _query_live_conversation(conv_id) if (query_rpc and conv_id) else None
+    if live_conv and live_conv.get("tags"):
+        tags = [str(t) for t in live_conv["tags"] if isinstance(t, str)]
+    effective_title = (live_conv.get("title") if live_conv and live_conv.get("title") else raw_title)
+
+    # 1. Swarm directory artifacts (members.json, board.jsonl, plan.json, swarm.json)
+    swarm_dir = brain_root / conv_id / ".system_generated" / "swarm" if conv_id else Path("__missing__")
+    swarm_meta_path = swarm_dir / "swarm.json"
+    members_path = swarm_dir / "members.json"
+    plan_path = swarm_dir / "plan.json"
+    board_path = swarm_dir / "board.jsonl"
+
+    swarm_active = swarm_meta_path.exists() or plan_path.exists() or board_path.exists() or members_path.exists()
+    members_raw = _load_json(members_path) if members_path.exists() else None
+    plan_raw = _load_json(plan_path) if plan_path.exists() else None
+    board_msgs = _load_board(board_path) if board_path.exists() else []
+    board_mtime = _file_mtime(board_path)
+
+    has_plan_json = _is_valid_plan(plan_raw) or (isinstance(plan_raw, dict) and bool(plan_raw.get("tasks")))
+    goal_title = ""
+    planned_tasks = 0
+    if isinstance(plan_raw, dict):
+        goal_obj = plan_raw.get("goal")
+        if isinstance(goal_obj, dict):
+            goal_title = _sanitize_text(str(goal_obj.get("title") or ""), 120)
+        tasks_obj = plan_raw.get("tasks")
+        if isinstance(tasks_obj, dict):
+            planned_tasks = len(tasks_obj)
+
+    # Parse board signals
+    agent_last_seq: Dict[str, int] = {}
+    agent_done_seq: Dict[str, int] = {}
+    agent_quota_seq: Dict[str, int] = {}
+    latest_brief_seq = 0
+    coord_done_seq = 0
+    coord_done_has_mention = False
+
+    known_names: Set[str] = {name for name, _ in _parse_members_entries(members_raw)}
+    for m in board_msgs:
+        ag = str(m.get("agent") or m.get("sender") or "").strip()
+        if ag:
+            known_names.add(ag)
+
+    for m in board_msgs:
+        seq = int(m.get("seq", 0) or 0)
+        ag = str(m.get("agent") or m.get("sender") or "unknown").strip()
+        txt = str(m.get("text") or "")
+        kind = str(m.get("kind") or "normal")
+        agent_last_seq[ag] = max(agent_last_seq.get(ag, 0), seq)
+        if kind == "brief":
+            latest_brief_seq = max(latest_brief_seq, seq)
+        if RE_DONE.search(txt):
+            agent_done_seq[ag] = max(agent_done_seq.get(ag, 0), seq)
+            if ag == "coordinator":
+                coord_done_seq = max(coord_done_seq, seq)
+                mentions = _extract_mentions(txt, known_names)
+                coord_done_has_mention = bool(mentions)
+        if RE_QUOTA.search(txt):
+            agent_quota_seq[ag] = max(agent_quota_seq.get(ag, 0), seq)
+
+    last_msg = board_msgs[-1] if board_msgs else None
+    last_seq = int(last_msg.get("seq", 0) or 0) if last_msg else 0
+    last_agent = str(last_msg.get("agent") or last_msg.get("sender") or "") if last_msg else ""
+    last_time = str(last_msg.get("time") or "") if last_msg else ""
+    if last_msg:
+        last_txt = _sanitize_text(str(last_msg.get("text") or ""), 150)
+        last_excerpt = f"#{last_seq} @{last_agent}: {last_txt}"
+    else:
+        last_excerpt = ""
+
+    board_done = bool(
+        coord_done_seq > 0
+        and coord_done_seq >= latest_brief_seq
+        and (coord_done_seq == last_seq or not coord_done_has_mention)
+    )
+
+    # 2. HANDOFF.json (v1/v2), DELIVERY.md, REWORK_R*.md, REASSIGN_R*.md, HANDOFF.R*.json
+    handoff_path_str = str(session_raw.get("handoff_path") or "").strip()
+    handoff_path = Path(handoff_path_str).expanduser() if handoff_path_str else None
+    handoff_dir = handoff_path.parent if handoff_path else None
+    handoff_exists = bool(handoff_path and handoff_path.is_file())
+    handoff_mtime = _file_mtime(handoff_path) if handoff_exists and handoff_path else 0.0
+    handoff_raw = _load_json(handoff_path) if handoff_exists and handoff_path else None
+    if not isinstance(handoff_raw, dict):
+        handoff_raw = {}
+        if handoff_exists:
+            handoff_exists = False
+
+    handoff_schema = ""
+    if handoff_exists:
+        handoff_schema = str(handoff_raw.get("schema") or "superswarm.handoff.v1").strip()
+    handoff_status = str(handoff_raw.get("status") or "").strip().lower()
+    handoff_round = int(handoff_raw.get("round") or 1) if handoff_exists else 0
+    handoff_tests_passed = bool(handoff_raw.get("tests_passed", False)) if handoff_exists else False
+    handoff_test_summary = _sanitize_secret_only(str(handoff_raw.get("test_summary") or ""), 600)
+    handoff_tests_cmd = _sanitize_secret_only(str(handoff_raw.get("tests_command") or ""), 240)
+    handoff_files_created = [
+        str(p).strip()
+        for p in (handoff_raw.get("files_created") or [])
+        if isinstance(p, str) and p.strip()
+    ]
+    handoff_notes = [
+        _sanitize_secret_only(str(n), 240)
+        for n in (handoff_raw.get("notes") or [])
+        if isinstance(n, str) and n.strip()
+    ]
+
+    # DELIVERY.md
+    delivery_path_str = str(
+        handoff_raw.get("delivery_md")
+        or session_raw.get("delivery_path")
+        or (str(handoff_dir / "DELIVERY.md") if handoff_dir else "")
+    ).strip()
+    delivery_path = Path(delivery_path_str).expanduser() if delivery_path_str else None
+    delivery_exists = bool(delivery_path and delivery_path.is_file())
+    delivery_excerpt = _read_text_excerpt(delivery_path) if delivery_exists and delivery_path else ""
+
+    # Discover REWORK_R*.md, REASSIGN_R*.md, HANDOFF.R*.json in handoff_dir
+    rework_entries: List[Tuple[int, str, float, Path]] = []
+    reassign_entries: List[Tuple[int, str, float, Path]] = []
+    backup_entries: List[Tuple[int, str, float, Path]] = []
+    if handoff_dir and handoff_dir.is_dir():
+        try:
+            for child in sorted(handoff_dir.iterdir()):
+                if not child.is_file():
+                    continue
+                fname = child.name
+                m_rw = RE_REWORK_FILE.match(fname)
+                if m_rw:
+                    rework_entries.append((int(m_rw.group(1)), fname, _file_mtime(child), child))
+                    continue
+                m_ra = RE_REASSIGN_FILE.match(fname)
+                if m_ra:
+                    reassign_entries.append((int(m_ra.group(1)), fname, _file_mtime(child), child))
+                    continue
+                m_bk = RE_HANDOFF_ROUND_FILE.match(fname)
+                if m_bk:
+                    backup_entries.append((int(m_bk.group(1)), fname, _file_mtime(child), child))
+        except OSError:
+            pass
+
+    rework_entries.sort(key=lambda x: x[0])
+    reassign_entries.sort(key=lambda x: x[0])
+    backup_entries.sort(key=lambda x: x[0])
+
+    max_rework_round = rework_entries[-1][0] if rework_entries else 0
+    latest_rework_mtime = rework_entries[-1][2] if rework_entries else 0.0
+    max_reassign_round = reassign_entries[-1][0] if reassign_entries else 0
+    latest_reassign_mtime = reassign_entries[-1][2] if reassign_entries else 0.0
+    max_backup_round = backup_entries[-1][0] if backup_entries else 0
+
+    title_state, title_round = _detect_title_state(effective_title)
+    manifest_round = int(session_raw.get("round") or 1)
+    round_num = max(
+        1,
+        handoff_round,
+        manifest_round,
+        max_rework_round,
+        max_reassign_round,
+        (max_backup_round + 1) if (max_backup_round > 0 and not handoff_exists) else 1,
+        title_round or 1,
+    )
+
+    pending_rework = bool(
+        rework_entries
+        and (
+            max_rework_round > handoff_round
+            or (handoff_exists and latest_rework_mtime > handoff_mtime + 1.0)
+        )
+    )
+    pending_reassign = bool(
+        reassign_entries
+        and (
+            max_reassign_round > handoff_round
+            or (handoff_exists and latest_reassign_mtime > handoff_mtime + 1.0)
+        )
+    )
+    if pending_rework and board_mtime > 0 and latest_rework_mtime > board_mtime + 2.0:
+        board_done = False
+
+    # 3. Parse workers (dict and list members.json supported)
+    parsed_members = _parse_members_entries(members_raw)
+    workers: List[Dict[str, Any]] = []
+    running_workers = 0
+    has_stuck_worker = False
+
+    for name, info in parsed_members:
+        role = str(info.get("role") or ("coordinator" if name == "coordinator" else "worker")).strip()
+        if role == "coordinator" or name == "coordinator":
+            continue
+        killed = bool(info.get("killed", False))
+        phase = str(info.get("phase") or info.get("status") or "unknown").strip()
+        phase_lower = phase.lower()
+        raw_state = str(info.get("state") or "").strip().lower()
+        wake_mode = str(info.get("wake_mode") or "").strip().lower()
+        wait_since = int(info.get("wait_since", 0) or 0)
+        last_read_seq = int(info.get("last_read_seq", 0) or 0)
+        last_park_blocked_seq = int(info.get("last_park_blocked_seq", 0) or 0)
+        w_last_seq = agent_last_seq.get(name, 0)
+        w_done_seq = agent_done_seq.get(name, 0)
+        w_quota_seq = agent_quota_seq.get(name, 0)
+
+        w_is_done = w_done_seq > 0 and w_done_seq >= w_quota_seq and not pending_rework
+        w_has_quota = w_quota_seq > 0 and w_quota_seq > w_done_seq and w_last_seq <= w_quota_seq
+        w_park_blocked = last_park_blocked_seq > 0 and last_park_blocked_seq >= last_read_seq
+
+        if killed:
+            w_state = "killed"
+        elif w_has_quota or w_park_blocked or (phase_lower in STUCK_PHASES and not board_done):
+            w_state = "stuck"
+        elif raw_state in ("stuck", "blocked", "error", "failed", "crashed"):
+            w_state = "stuck"
+        elif name == "monitor":
+            if raw_state in ("working", "running", "active") or wake_mode == "working":
+                w_state = "working"
+            elif (
+                wake_mode in ("mentions", "anything")
+                or wait_since > 0
+                or board_done
+                or phase_lower in WAITING_PHASES
+                or raw_state in ("waiting", "idle", "parked")
+            ):
+                w_state = "waiting"
+            elif phase_lower in MOVING_PHASES:
+                w_state = "working"
+            else:
+                w_state = "waiting"
+        elif w_is_done:
+            w_state = "done"
+        elif raw_state in ("done", "completed", "finished"):
+            w_state = "done"
+        elif raw_state in ("working", "running", "active", "executing") or wake_mode == "working":
+            w_state = "working"
+        elif raw_state in ("waiting", "idle", "parked", "sleeping"):
+            w_state = "waiting"
+        elif wake_mode in ("mentions", "anything"):
+            w_state = "done" if board_done else "waiting"
+        elif wait_since > 0 and last_read_seq >= wait_since:
+            w_state = "done" if board_done else "waiting"
+        elif phase_lower in MOVING_PHASES:
+            w_state = "done" if board_done else "working"
+        elif phase_lower in WAITING_PHASES:
+            w_state = "done" if board_done else "waiting"
+        elif w_last_seq == 0 and last_read_seq == 0:
+            w_state = "not_started"
+        else:
+            w_state = "waiting"
+
+        if killed:
+            continue
+        if w_state == "working":
+            running_workers += 1
+        elif w_state == "stuck":
+            has_stuck_worker = True
+        workers.append(
+            {
+                "name": name,
+                "role": role,
+                "phase": phase,
+                "state": w_state,
+                "killed": False,
+                "last_seq": w_last_seq,
+            }
+        )
+
+    # 4. Evaluate 4 gates: tests_passed, ui_kb, boundary_clean, handoff_ok
+    boundary_clean, files_missing, violated_files = _check_boundary_clean(
+        handoff_raw, handoff_exists, manifest, session_raw
+    )
+    ui_kb_ok, ui_kb_detail = _evaluate_ui_kb(handoff_raw, handoff_exists)
+    tests_gate_ok = bool(handoff_exists and handoff_tests_passed and not pending_rework)
+    handoff_gate_ok = bool(
+        handoff_exists
+        and handoff_status == "done"
+        and handoff_tests_passed
+        and len(files_missing) == 0
+        and not pending_rework
+    )
+    gates_all_passed = bool(tests_gate_ok and ui_kb_ok and boundary_clean and handoff_gate_ok)
+
+    # 5. Compute exact 7-state
+    explicit_state = str(session_raw.get("state") or "").strip().lower()
+    if explicit_state not in FLEET_VALID_STATES:
+        explicit_state = ""
+
+    live_archived = live_conv.get("archived") if live_conv else None
+    live_pinned = live_conv.get("pinned") if live_conv else None
+    live_starred = live_conv.get("starred") if live_conv else None
+
+    is_archived = bool(
+        session_raw.get("archived") is True
+        or live_archived is True
+        or explicit_state == "archived"
+        or title_state == "archived"
+    )
+    is_starred_hint = bool(session_raw.get("starred") is True or live_starred is True)
+    pinned_explicit_true = bool(
+        live_pinned is True or (live_pinned is None and session_raw.get("pinned") is True)
+    )
+    is_accepted = bool(
+        session_raw.get("accepted") is True
+        or explicit_state == "done"
+        or title_state == "done"
+    )
+
+    if is_archived:
+        state = "archived"
+    elif (
+        explicit_state == "blocked"
+        or title_state == "blocked"
+        or handoff_status == "blocked"
+        or (is_starred_hint and not is_accepted)
+        or (round_num > max_rework_rounds and not is_accepted)
+        or (has_stuck_worker and not (handoff_gate_ok and board_done))
+    ):
+        state = "blocked"
+    elif (
+        pending_rework
+        or (explicit_state == "rework" and not (handoff_gate_ok and handoff_round >= round_num))
+        or (title_state == "rework" and not (handoff_gate_ok and handoff_round >= round_num))
+    ):
+        state = "rework"
+    elif pending_reassign:
+        state = "running"
+    elif is_accepted and (handoff_gate_ok or explicit_state == "done" or title_state == "done"):
+        state = "done"
+    elif handoff_gate_ok:
+        if explicit_state == "review" or title_state == "review" or pinned_explicit_true or not gates_all_passed:
+            state = "review"
+        elif board_done and gates_all_passed:
+            state = "done"
+        else:
+            state = "review"
+    elif explicit_state == "review" or title_state == "review":
+        state = "review"
+    elif (
+        swarm_active
+        or has_plan_json
+        or len(workers) > 0
+        or len(board_msgs) > 0
+        or explicit_state == "running"
+        or title_state == "running"
+    ):
+        state = "running"
+    else:
+        state = "boot"
+
+    archived = state == "archived"
+    starred = bool(is_starred_hint or state == "blocked")
+    if live_pinned is not None:
+        pinned = live_pinned
+    elif isinstance(session_raw.get("pinned"), bool):
+        pinned = bool(session_raw["pinned"])
+    else:
+        pinned = state in ("boot", "running", "rework", "blocked", "review")
+
+    # Gate display labels
+    if pending_rework:
+        handoff_label = f"R{round_num} 返工中"
+    elif not handoff_exists:
+        handoff_label = "未落盘"
+    elif files_missing:
+        handoff_label = f"缺 {len(files_missing)} 文件"
+    elif state in ("done", "archived") and handoff_gate_ok:
+        handoff_label = f"R{round_num} 已签收"
+    elif handoff_gate_ok:
+        handoff_label = f"R{round_num} 待审阅"
+    else:
+        handoff_label = f"R{round_num} {handoff_status or '未通过'}"
+
+    boundary_label = "0 越界" if boundary_clean else f"{len(violated_files)} 越界"
+    tests_label = _extract_test_badge(handoff_tests_passed, handoff_test_summary, handoff_exists)
+    if pending_rework:
+        tests_label = f"待 R{round_num} 复验"
+
+    gates = {
+        "tests_passed": tests_gate_ok,
+        "ui_kb": ui_kb_ok,
+        "boundary_clean": boundary_clean,
+        "handoff_ok": handoff_gate_ok,
+        "all_passed": gates_all_passed,
+        "details": {
+            "tests_passed": {
+                "status": "pass" if tests_gate_ok else ("pending" if (not handoff_exists or pending_rework) else "fail"),
+                "ok": tests_gate_ok,
+                "label": tests_label,
+                "command": handoff_tests_cmd,
+            },
+            "ui_kb": ui_kb_detail,
+            "boundary_clean": {
+                "status": "pass" if boundary_clean else "fail",
+                "ok": boundary_clean,
+                "label": boundary_label,
+                "missing_files": files_missing,
+                "violated_files": violated_files,
+            },
+            "handoff_ok": {
+                "status": "pass" if handoff_gate_ok else ("pending" if (not handoff_exists or pending_rework) else "fail"),
+                "ok": handoff_gate_ok,
+                "label": handoff_label,
+                "schema": handoff_schema or "missing",
+                "round": round_num,
+            },
+        },
+    }
+
+    # 6. Screenshots
+    screenshots: List[Dict[str, Any]] = []
+    raw_shots = handoff_raw.get("screenshots") if isinstance(handoff_raw.get("screenshots"), list) else []
+    for shot_idx, raw_shot in enumerate(raw_shots):
+        if isinstance(raw_shot, dict):
+            shot_path_str = str(raw_shot.get("path") or "").strip()
+            shot_name = str(raw_shot.get("name") or (Path(shot_path_str).name if shot_path_str else "")).strip()
+        elif isinstance(raw_shot, str) and raw_shot.strip():
+            shot_path_str = raw_shot.strip()
+            shot_name = Path(shot_path_str).name
+        else:
+            continue
+        if not shot_path_str:
+            continue
+        shot_p = Path(shot_path_str).expanduser()
+        if not shot_p.is_absolute() and handoff_dir:
+            shot_p = handoff_dir / shot_p
+        screenshots.append(
+            {
+                "name": shot_name or shot_p.name,
+                "path": str(shot_p),
+                "exists": shot_p.is_file(),
+                "asset_url": (
+                    f"/api/asset?fleet_id={urllib.parse.quote(fleet_id, safe='')}"
+                    f"&slice={urllib.parse.quote(slice_id, safe='')}&idx={shot_idx}"
+                ),
+            }
+        )
+
+    # 7. Rework trajectory (combine v2 handoff.rework_history + manifest history + disk REWORK/REASSIGN/HANDOFF.R* files)
+    rework_history: List[Dict[str, Any]] = []
+    seen_hist: Set[Tuple[int, str]] = set()
+
+    for item in (handoff_raw.get("rework_history") or []):
+        if not isinstance(item, dict):
+            continue
+        r_no = int(item.get("round") or 1)
+        verdict = str(item.get("verdict") or "recorded").strip()
+        summary = _sanitize_secret_only(str(item.get("summary") or item.get("reason") or ""), 220)
+        reason = _sanitize_secret_only(str(item.get("reason") or ""), 220)
+        key = (r_no, verdict)
+        if key not in seen_hist:
+            seen_hist.add(key)
+            rec: Dict[str, Any] = {
+                "round": r_no,
+                "kind": "rework" if "rework" in verdict else "delivery",
+                "verdict": verdict,
+                "summary": summary or f"R{r_no} {verdict}",
+                "reason": reason,
+            }
+            for cid_key in ("session_id", "conversation_id", "previous_conversation_id", "new_conversation_id", "timestamp"):
+                if item.get(cid_key):
+                    rec[cid_key] = str(item[cid_key]).strip()
+            rework_history.append(rec)
+
+    for item in (session_raw.get("history") or session_raw.get("rework_history") or []):
+        if isinstance(item, dict):
+            r_no = int(item.get("round") or 1)
+            kind = str(item.get("kind") or item.get("action") or "event").strip()
+            summary = _sanitize_secret_only(
+                str(item.get("summary") or item.get("reason") or item.get("note") or ""), 220
+            )
+            key = (r_no, kind)
+            if key not in seen_hist:
+                seen_hist.add(key)
+                rec = {
+                    "round": r_no,
+                    "kind": kind,
+                    "verdict": str(item.get("verdict") or kind),
+                    "summary": summary or f"R{r_no} {kind}",
+                    "reason": _sanitize_secret_only(str(item.get("reason") or ""), 220),
+                }
+                for cid_key in ("session_id", "conversation_id", "previous_conversation_id", "new_conversation_id", "timestamp"):
+                    if item.get(cid_key):
+                        rec[cid_key] = str(item[cid_key]).strip()
+                rework_history.append(rec)
+        elif isinstance(item, str) and item.strip():
+            key = (round_num, item[:40])
+            if key not in seen_hist:
+                seen_hist.add(key)
+                rework_history.append(
+                    {
+                        "round": round_num,
+                        "kind": "note",
+                        "verdict": "recorded",
+                        "summary": _sanitize_secret_only(item, 220),
+                        "reason": "",
+                    }
+                )
+
+    for r_no, fname, _, fpath in rework_entries:
+        key = (r_no, "rework_file")
+        if key not in seen_hist:
+            seen_hist.add(key)
+            excerpt = _read_text_excerpt(fpath, 180)
+            rework_history.append(
+                {
+                    "round": r_no,
+                    "kind": "rework",
+                    "verdict": "rework_requested",
+                    "summary": f"{fname}: {excerpt}" if excerpt else f"已下发 {fname}",
+                    "reason": excerpt,
+                }
+            )
+
+    for r_no, fname, _, fpath in reassign_entries:
+        key = (r_no, "reassign_file")
+        if key not in seen_hist:
+            seen_hist.add(key)
+            excerpt = _read_text_excerpt(fpath, 180)
+            rework_history.append(
+                {
+                    "round": r_no,
+                    "kind": "reassign",
+                    "verdict": "reassigned",
+                    "summary": f"{fname}: {excerpt}" if excerpt else f"已下发 {fname}",
+                    "reason": excerpt,
+                }
+            )
+
+    for r_no, fname, _, _ in backup_entries:
+        key = (r_no, "backup")
+        if key not in seen_hist and not any(h["round"] == r_no for h in rework_history):
+            seen_hist.add(key)
+            rework_history.append(
+                {
+                    "round": r_no,
+                    "kind": "handoff",
+                    "verdict": "archived_round",
+                    "summary": f"已归档历史回执 {fname}",
+                    "reason": "",
+                }
+            )
+
+    if not rework_history and handoff_exists:
+        rework_history.append(
+            {
+                "round": round_num,
+                "kind": "delivery",
+                "verdict": "accepted" if state in ("done", "archived") else "review",
+                "summary": f"R{round_num} {handoff_label} ({tests_label})",
+                "reason": "",
+            }
+        )
+
+    rework_history.sort(key=lambda h: int(h.get("round") or 0))
+    rework_files = [fn for _, fn, _, _ in rework_entries] + [fn for _, fn, _, _ in reassign_entries]
+
+    # Channel availability check (real physical DB check per SSS v2)
+    cli_db = cli_conv_dir / f"{conv_id}.db" if conv_id else None
+    channel_hint = "cli-resume" if (cli_db and cli_db.is_file()) else "handoff-spawn"
+
+    # Updated timestamp
+    latest_ts = max(
+        _dir_mtime(swarm_dir) if swarm_dir.is_dir() else 0.0,
+        handoff_mtime,
+        latest_rework_mtime,
+        latest_reassign_mtime,
+        _file_mtime(delivery_path) if delivery_exists and delivery_path else 0.0,
+    )
+    updated_at = _iso_from_ts(latest_ts) if latest_ts > 0 else str(session_raw.get("created_at") or "")
+
+    state_icon = FLEET_STATE_ICONS.get(state, "🔄")
+    state_badge = f"🔁 R{round_num}" if state == "rework" else state_icon
+
+    prev_cids: List[str] = []
+    def _add_prev_cid(val: Any) -> None:
+        if isinstance(val, str):
+            c = val.strip()
+            if c and c != conv_id and c not in prev_cids:
+                prev_cids.append(c)
+
+    for x in (session_raw.get("previous_conversation_ids") or []):
+        _add_prev_cid(x)
+    _add_prev_cid(session_raw.get("previous_conversation_id"))
+    for src_list in (
+        session_raw.get("history") or [],
+        session_raw.get("rework_history") or [],
+        handoff_raw.get("rework_history") or [],
+    ):
+        for item in src_list:
+            if isinstance(item, dict):
+                for key_name in (
+                    "previous_conversation_id",
+                    "old_conversation_id",
+                    "conversation_id",
+                    "new_conversation_id",
+                    "session_id",
+                ):
+                    _add_prev_cid(item.get(key_name))
+
+    return {
+        "slice": slice_id,
+        "label": label,
+        "conversation_id": conv_id,
+        "short_id": short_id,
+        "conversation_uri": f"conversation://{conv_id}" if conv_id else "",
+        "title": _strip_state_prefixes(effective_title),
+        "sidebar_title": _format_sidebar_title(effective_title, state, round_num),
+        "state": state,
+        "state_icon": state_icon,
+        "state_badge": state_badge,
+        "round": round_num,
+        "max_rework_rounds": max_rework_rounds,
+        "rework_rounds": max(0, round_num - 1),
+        "pinned": pinned,
+        "starred": starred,
+        "archived": archived,
+        "tags": tags,
+        "model": model,
+        "channel_hint": channel_hint,
+        "swarm_active": swarm_active,
+        "has_plan_json": has_plan_json,
+        "goal_title": goal_title,
+        "planned_tasks": planned_tasks,
+        "worker_count": len(workers),
+        "running_workers": running_workers,
+        "workers": workers,
+        "board": {
+            "message_count": len(board_msgs),
+            "last_seq": last_seq,
+            "last_agent": last_agent,
+            "last_time": last_time,
+            "last_excerpt": last_excerpt,
+            "board_done": board_done,
+        },
+        "gates": gates,
+        "handoff": {
+            "exists": handoff_exists,
+            "path": str(handoff_path) if handoff_path else "",
+            "schema": handoff_schema,
+            "session_id": str(handoff_raw.get("session_id") or "").strip(),
+            "status": handoff_status,
+            "round": handoff_round,
+            "tests_passed": handoff_tests_passed,
+            "tests_command": handoff_tests_cmd,
+            "test_summary": handoff_test_summary,
+            "files_created": handoff_files_created,
+            "files_missing": files_missing,
+            "routes_prefix": str(handoff_raw.get("routes_prefix") or ""),
+            "global_mount": str(handoff_raw.get("global_mount") or ""),
+            "ui_preview_html": str(handoff_raw.get("ui_preview_html") or ""),
+            "notes": handoff_notes,
+        },
+        "delivery": {
+            "exists": delivery_exists,
+            "path": str(delivery_path) if delivery_path else "",
+            "excerpt": delivery_excerpt,
+        },
+        "screenshots": screenshots,
+        "rework_files": rework_files,
+        "rework_history": rework_history,
+        "previous_conversation_ids": prev_cids,
+        "updated_at": updated_at,
+    }
+
+
+def _collect_fleet_manifests(
+    brain_root: Path,
+    fleets_registry: Path,
+) -> List[Tuple[Dict[str, Any], str]]:
+    """Discover fleet manifests from fleets.json registry and brain/*/scratch/fleet_manifest.json."""
+    discovered: Dict[str, Tuple[Dict[str, Any], str, float]] = {}
+
+    def _register_candidate(manifest_obj: Dict[str, Any], mpath: str, mtime: float) -> None:
+        if not isinstance(manifest_obj, dict):
+            return
+        sessions = manifest_obj.get("sessions")
+        if not isinstance(sessions, list):
+            return
+        fid = str(manifest_obj.get("fleet_id") or "").strip()
+        if not fid:
+            fid = Path(mpath).parent.parent.name if mpath else f"fleet-{len(discovered) + 1}"
+        existing = discovered.get(fid)
+        if existing is None:
+            merged = dict(manifest_obj)
+            merged["fleet_id"] = fid
+            discovered[fid] = (merged, mpath, mtime)
+            return
+        old_obj, old_path, old_mtime = existing
+        # Keep the one with more sessions or newer mtime, preserving non-empty metadata fields
+        if len(sessions) > len(old_obj.get("sessions") or []) or mtime >= old_mtime:
+            merged = dict(old_obj)
+            merged.update(manifest_obj)
+            for meta_k in ("contract_path", "report_path", "report_md", "group_id", "title", "workspace_root"):
+                if not merged.get(meta_k) and old_obj.get(meta_k):
+                    merged[meta_k] = old_obj[meta_k]
+            merged["fleet_id"] = fid
+            discovered[fid] = (merged, mpath or old_path, max(mtime, old_mtime))
+        else:
+            merged = dict(manifest_obj)
+            merged.update(old_obj)
+            for meta_k in ("contract_path", "report_path", "report_md", "group_id", "title", "workspace_root"):
+                if not merged.get(meta_k) and manifest_obj.get(meta_k):
+                    merged[meta_k] = manifest_obj[meta_k]
+            merged["fleet_id"] = fid
+            discovered[fid] = (merged, old_path or mpath, max(mtime, old_mtime))
+
+    # 1. Registry file (~/.gemini/antigravity/superswarm/fleets.json)
+    reg_raw = _load_json(fleets_registry) if fleets_registry.is_file() else None
+    reg_items: List[Dict[str, Any]] = []
+    if isinstance(reg_raw, list):
+        reg_items = [x for x in reg_raw if isinstance(x, dict)]
+    elif isinstance(reg_raw, dict):
+        fleets_val = reg_raw.get("fleets")
+        if isinstance(fleets_val, list):
+            reg_items = [x for x in fleets_val if isinstance(x, dict)]
+        elif isinstance(fleets_val, dict):
+            for k, v in fleets_val.items():
+                if isinstance(v, dict):
+                    item = dict(v)
+                    item.setdefault("fleet_id", str(k))
+                    reg_items.append(item)
+        elif isinstance(reg_raw.get("sessions"), list):
+            reg_items = [reg_raw]
+
+    for entry in reg_items:
+        mpath_str = str(entry.get("manifest_path") or entry.get("manifest") or "").strip()
+        if mpath_str:
+            mp = Path(mpath_str).expanduser()
+            if mp.is_file():
+                loaded = _load_json(mp)
+                if isinstance(loaded, dict):
+                    merged = dict(entry)
+                    merged.update(loaded)
+                    _register_candidate(merged, str(mp), _file_mtime(mp))
+                    continue
+        if isinstance(entry.get("sessions"), list):
+            _register_candidate(entry, mpath_str or str(fleets_registry), _file_mtime(fleets_registry))
+
+    # 2. Brain scratch discovery (<brain_root>/*/scratch/fleet_manifest.json and <brain_root>/*/fleet_manifest.json)
+    if brain_root.is_dir():
+        try:
+            children = sorted(brain_root.iterdir())
+        except OSError:
+            children = []
+        for child in children:
+            if not child.is_dir():
+                continue
+            for rel in (child / "scratch" / "fleet_manifest.json", child / "fleet_manifest.json"):
+                if rel.is_file():
+                    loaded = _load_json(rel)
+                    if isinstance(loaded, dict):
+                        _register_candidate(loaded, str(rel), _file_mtime(rel))
+
+    items = list(discovered.values())
+    items.sort(key=lambda x: x[2], reverse=True)
+    return [(obj, path) for obj, path, _ in items]
+
+
+def _rollup_fleet_status(counts: Dict[str, int]) -> str:
+    total = counts.get("total_sessions", 0)
+    if total <= 0:
+        return "boot"
+    if counts.get("archived", 0) == total:
+        return "archived"
+    if counts.get("blocked", 0) > 0:
+        return "blocked"
+    if counts.get("rework", 0) > 0:
+        return "rework"
+    if counts.get("running", 0) > 0:
+        return "running"
+    if counts.get("boot", 0) > 0:
+        return "boot"
+    if counts.get("review", 0) > 0:
+        return "review"
+    if counts.get("done", 0) + counts.get("archived", 0) == total:
+        return "done"
+    return "running"
+
+
+def scan_fleets(
+    brain_root: Optional[Any] = None,
+    fleets_registry: Optional[Any] = None,
+    query_rpc: bool = False,
+    cli_conv_dir: Optional[Any] = None,
+) -> List[Dict[str, Any]]:
+    """Scan all registered & brain-discovered SuperSwarm multi-session fleets."""
+    resolved_brain = _resolve_brain_root(brain_root)
+    resolved_registry = _resolve_fleets_registry(fleets_registry)
+    resolved_cli_dir = _resolve_cli_conv_dir(cli_conv_dir)
+
+    manifests = _collect_fleet_manifests(resolved_brain, resolved_registry)
+    fleets_out: List[Dict[str, Any]] = []
+
+    for manifest, manifest_path in manifests:
+        fleet_id = str(manifest.get("fleet_id") or "").strip()
+        fleet_tag = str(manifest.get("fleet_tag") or fleet_id).strip()
+        group_id = str(
+            manifest.get("conversation_group_id")
+            or manifest.get("group_id")
+            or f"fleet-{fleet_id}"
+        ).strip()
+        parent_cid = str(manifest.get("parent_conversation_id") or "").strip()
+        project_id = str(manifest.get("project_id") or "").strip()
+        contract_path = str(manifest.get("contract_path") or "").strip()
+        report_path = str(manifest.get("report_path") or manifest.get("report_md") or "").strip()
+        if not report_path and manifest_path:
+            cand_report = Path(manifest_path).parent / "FLEET_REPORT.md"
+            if cand_report.is_file():
+                report_path = str(cand_report)
+
+        raw_sessions = [s for s in (manifest.get("sessions") or []) if isinstance(s, dict)]
+        scanned_sessions: List[Dict[str, Any]] = []
+        for idx, s_raw in enumerate(raw_sessions):
+            scanned_sessions.append(
+                _scan_fleet_session(
+                    fleet_id=fleet_id,
+                    manifest=manifest,
+                    session_raw=s_raw,
+                    idx=idx,
+                    total_sessions=len(raw_sessions),
+                    brain_root=resolved_brain,
+                    cli_conv_dir=resolved_cli_dir,
+                    query_rpc=query_rpc,
+                )
+            )
+
+        counts: Dict[str, int] = {st: 0 for st in FLEET_VALID_STATES}
+        counts["total_sessions"] = len(scanned_sessions)
+        counts["pinned"] = 0
+        counts["starred"] = 0
+        total_workers = 0
+        running_workers = 0
+        rework_rounds = 0
+        gates_summary = {
+            "tests_passed": 0,
+            "ui_kb": 0,
+            "boundary_clean": 0,
+            "handoff_ok": 0,
+            "all_passed": 0,
+            "total": len(scanned_sessions),
+        }
+
+        updated_candidates = [str(manifest.get("launched_at") or "")]
+        for s in scanned_sessions:
+            st = s["state"]
+            if st in counts:
+                counts[st] += 1
+            if s.get("pinned"):
+                counts["pinned"] += 1
+            if s.get("starred"):
+                counts["starred"] += 1
+            total_workers += int(s.get("worker_count") or 0)
+            running_workers += int(s.get("running_workers") or 0)
+            rework_rounds += int(s.get("rework_rounds") or 0)
+            g = s.get("gates") or {}
+            if g.get("tests_passed"):
+                gates_summary["tests_passed"] += 1
+            if g.get("ui_kb"):
+                gates_summary["ui_kb"] += 1
+            if g.get("boundary_clean"):
+                gates_summary["boundary_clean"] += 1
+            if g.get("handoff_ok"):
+                gates_summary["handoff_ok"] += 1
+            if g.get("all_passed"):
+                gates_summary["all_passed"] += 1
+            if s.get("updated_at"):
+                updated_candidates.append(str(s["updated_at"]))
+
+        counts["active"] = counts["boot"] + counts["running"] + counts["rework"] + counts["blocked"]
+        counts["delivered"] = counts["done"] + counts["archived"]
+        total_s = counts["total_sessions"]
+        progress_pct = round(counts["delivered"] / total_s * 100) if total_s > 0 else 0
+        fleet_status = _rollup_fleet_status(counts)
+        updated_at = max((u for u in updated_candidates if u), default=_iso_from_ts(dt.datetime.now(dt.timezone.utc).timestamp()))
+
+        fleets_out.append(
+            {
+                "schema": FLEET_SCHEMA,
+                "fleet_id": fleet_id,
+                "fleet_tag": fleet_tag,
+                "group_id": group_id,
+                "title": _derive_fleet_title(manifest),
+                "parent_conversation_id": parent_cid,
+                "project_id": project_id,
+                "manifest_path": manifest_path,
+                "contract_path": contract_path,
+                "report_path": report_path,
+                "launched_at": str(manifest.get("launched_at") or ""),
+                "updated_at": updated_at,
+                "status": fleet_status,
+                "progress_pct": progress_pct,
+                "counts": counts,
+                "total_workers": total_workers,
+                "running_workers": running_workers,
+                "rework_rounds": rework_rounds,
+                "gates_summary": gates_summary,
+                "sessions": scanned_sessions,
+            }
+        )
+
+    fleets_out.sort(key=lambda f: str(f.get("updated_at") or f.get("launched_at") or ""), reverse=True)
+    return fleets_out
+
+
+def find_active_fleet(
+    fleets: List[Dict[str, Any]],
+    swarm_id: Optional[str],
+) -> Optional[Dict[str, Any]]:
+    """Locate the fleet matching a swarm_id (parent, active child, handoff, or archived historical round)."""
+    target = str(swarm_id or "").strip()
+    if not target or not fleets:
+        return None
+
+    def _matches_id(candidate: Any) -> bool:
+        cid = str(candidate or "").strip()
+        if not cid:
+            return False
+        return cid == target or (len(target) >= 8 and cid.startswith(target))
+
+    for fleet in fleets:
+        if _matches_id(fleet.get("fleet_id")) or _matches_id(fleet.get("parent_conversation_id")):
+            return fleet
+        for sess in fleet.get("sessions") or []:
+            if _matches_id(sess.get("conversation_id")):
+                return fleet
+            if _matches_id((sess.get("handoff") or {}).get("session_id")):
+                return fleet
+            for prev_cid in (sess.get("previous_conversation_ids") or []):
+                if _matches_id(prev_cid):
+                    return fleet
+            for hist in (sess.get("rework_history") or []):
+                if not isinstance(hist, dict):
+                    continue
+                for k in ("session_id", "previous_conversation_id", "conversation_id", "new_conversation_id"):
+                    if _matches_id(hist.get(k)):
+                        return fleet
+    return None
+
+
+def validate_fleet(
+    fleet: Dict[str, Any],
+    target_slice: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Run read-only Layer-3 gate validation across fleet slices."""
+    sessions = fleet.get("sessions") or []
+    if target_slice:
+        sessions = [s for s in sessions if s.get("slice") == target_slice]
+    results: List[Dict[str, Any]] = []
+    passed = 0
+    for s in sessions:
+        g = s.get("gates") or {}
+        details = g.get("details") or {}
+        issues: List[str] = []
+        if not g.get("handoff_ok"):
+            issues.append(f"handoff_ok failed ({(details.get('handoff_ok') or {}).get('label', 'missing')})")
+        if not g.get("tests_passed"):
+            issues.append(f"tests_passed failed ({(details.get('tests_passed') or {}).get('label', 'fail')})")
+        if not g.get("ui_kb"):
+            issues.append(f"ui_kb failed ({(details.get('ui_kb') or {}).get('label', 'fail')})")
+        if not g.get("boundary_clean"):
+            viol = (details.get("boundary_clean") or {}).get("violated_files") or []
+            issues.append(f"boundary_clean failed ({', '.join(viol) or 'violation'})")
+        missing = (details.get("boundary_clean") or {}).get("missing_files") or []
+        if missing:
+            issues.append(f"missing files_created: {len(missing)}")
+        slice_ok = len(issues) == 0
+        if slice_ok:
+            passed += 1
+        results.append(
+            {
+                "slice": s.get("slice"),
+                "label": s.get("label"),
+                "state": s.get("state"),
+                "round": s.get("round"),
+                "ok": slice_ok,
+                "gates": {
+                    "tests_passed": bool(g.get("tests_passed")),
+                    "ui_kb": bool(g.get("ui_kb")),
+                    "boundary_clean": bool(g.get("boundary_clean")),
+                    "handoff_ok": bool(g.get("handoff_ok")),
+                },
+                "issues": issues,
+            }
+        )
+    total = len(results)
+    return {
+        "ok": total > 0 and passed == total,
+        "fleet_id": fleet.get("fleet_id"),
+        "passed": passed,
+        "failed": total - passed,
+        "total": total,
+        "slices": results,
+    }
+
+
+def build_fleet_report_markdown(fleet: Dict[str, Any]) -> str:
+    """Render a Layer-4 FLEET_REPORT.md summary from a scanned fleet object."""
+    counts = fleet.get("counts") or {}
+    lines: List[str] = [
+        f"# SuperSwarm Fleet Report — {fleet.get('title') or fleet.get('fleet_id')}",
+        "",
+        f"- **Fleet ID**: `{fleet.get('fleet_id')}`",
+        f"- **Group ID**: `{fleet.get('group_id')}`",
+        f"- **Parent Conversation**: `conversation://{fleet.get('parent_conversation_id')}`",
+        f"- **Status**: `{fleet.get('status')}` ({fleet.get('progress_pct', 0)}% · {counts.get('delivered', 0)}/{counts.get('total_sessions', 0)} delivered)",
+        f"- **Workers**: {fleet.get('total_workers', 0)} total ({fleet.get('running_workers', 0)} active) · Rework rounds: {fleet.get('rework_rounds', 0)}",
+        f"- **Updated**: `{fleet.get('updated_at')}`",
+        "",
+        "## Slice Delivery Matrix",
+        "",
+        "| Slice | State | Round | Workers | Tests | UI-KB | Boundary | Handoff | Conversation |",
+        "| :--- | :--- | :---: | :---: | :--- | :--- | :--- | :--- | :--- |",
+    ]
+    for s in fleet.get("sessions") or []:
+        gd = (s.get("gates") or {}).get("details") or {}
+        t_lbl = (gd.get("tests_passed") or {}).get("label", "-")
+        u_lbl = (gd.get("ui_kb") or {}).get("label", "-")
+        b_lbl = (gd.get("boundary_clean") or {}).get("label", "-")
+        h_lbl = (gd.get("handoff_ok") or {}).get("label", "-")
+        cid = s.get("conversation_id") or ""
+        lines.append(
+            f"| {s.get('label')} (`{s.get('slice')}`) | {s.get('state_badge')} `{s.get('state')}` "
+            f"| R{s.get('round', 1)} | {s.get('worker_count', 0)} | {t_lbl} | {u_lbl} | {b_lbl} | {h_lbl} "
+            f"| [{s.get('short_id')}](conversation://{cid}) |"
+        )
+    lines.append("")
+    lines.append("## Evidence & Rework Trajectory")
+    lines.append("")
+    for s in fleet.get("sessions") or []:
+        lines.append(f"### {s.get('label')} (`{s.get('slice')}`)")
+        ho = s.get("handoff") or {}
+        if ho.get("path"):
+            lines.append(f"- Handoff (`{ho.get('schema') or 'missing'}`): `{ho.get('path')}`")
+        dlv = s.get("delivery") or {}
+        if dlv.get("exists") and dlv.get("path"):
+            lines.append(f"- Delivery Card: `{dlv.get('path')}`")
+        shots = s.get("screenshots") or []
+        if shots:
+            lines.append(f"- Screenshots ({len(shots)}): " + ", ".join(f"`{sh.get('name')}`" for sh in shots[:8]))
+        for h in s.get("rework_history") or []:
+            lines.append(f"- [R{h.get('round', 1)} · {h.get('verdict')}] {h.get('summary')}")
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"

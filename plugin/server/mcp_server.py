@@ -4,9 +4,12 @@
 from __future__ import annotations
 
 import contextlib
+import datetime as dt
 import importlib.util
 import json
 import os
+import shlex
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -174,6 +177,49 @@ TOOLS_SPEC: List[Dict[str, Any]] = [
         },
         "_meta": {"ui": {"visibility": ["app"]}},
     },
+    {
+        "name": "app_fleet_action",
+        "title": "SuperSwarm Fleet Action",
+        "description": "Internal MCP App tool for SSS v2 multi-session fleet refresh, Layer-3 validation, Layer-4 report, confirmed archive, and safe rework/reassign command generation or execution.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "type": "string",
+                    "enum": [
+                        "fleet_refresh",
+                        "fleet_validate",
+                        "fleet_report",
+                        "fleet_archive_done",
+                        "fleet_rework_cmd",
+                        "fleet_accept",
+                        "fleet_unarchive",
+                    ],
+                },
+                "fleet_id": {"type": ["string", "null"]},
+                "swarm_id": {"type": ["string", "null"]},
+                "slice": {"type": ["string", "null"]},
+                "mode": {
+                    "type": ["string", "null"],
+                    "enum": ["rework", "reassign", "handoff-spawn", "accept", "archive", "unarchive", None],
+                },
+                "reason": {"type": ["string", "null"]},
+                "task": {"type": ["string", "null"]},
+                "channel": {
+                    "type": ["string", "null"],
+                    "enum": ["auto", "cli-resume", "handoff-spawn", "in-place-only", None],
+                },
+                "confirm": {"type": "boolean"},
+                "execute": {"type": "boolean"},
+                "unarchive": {"type": "boolean"},
+                "write": {"type": "boolean"},
+                "query_rpc": {"type": "boolean"},
+            },
+            "required": ["action"],
+            "additionalProperties": False,
+        },
+        "_meta": {"ui": {"visibility": ["app"]}},
+    },
 ]
 
 _CLI_MOD: Any = None
@@ -256,6 +302,39 @@ def _brain_root_override() -> Optional[Path]:
     return Path(env_root).expanduser() if env_root else None
 
 
+def _fleets_registry_override() -> Optional[Path]:
+    env_reg = os.environ.get("SUPERSWARM_FLEETS_REGISTRY", "").strip()
+    return Path(env_reg).expanduser() if env_reg else None
+
+
+def _resolve_fleet_script() -> Optional[Path]:
+    env_script = os.environ.get("SUPERSWARM_FLEET_SCRIPT", "").strip()
+    if env_script:
+        p = Path(env_script).expanduser()
+        if p.is_file():
+            return p
+    for cand in (
+        Path.home() / ".agents" / "skills" / "superswarm" / "scripts" / "swarm_fleet.py",
+        Path.home() / ".gemini" / "config" / "skills" / "superswarm" / "scripts" / "swarm_fleet.py",
+    ):
+        if cand.is_file():
+            return cand
+    return None
+
+
+def _scan_fleets(
+    brain_root: Optional[Path] = None,
+    fleets_registry: Optional[Path] = None,
+    query_rpc: bool = False,
+) -> List[Dict[str, Any]]:
+    with contextlib.redirect_stdout(sys.stderr):
+        return swarm_scanner.scan_fleets(
+            brain_root=brain_root if brain_root is not None else _brain_root_override(),
+            fleets_registry=fleets_registry if fleets_registry is not None else _fleets_registry_override(),
+            query_rpc=query_rpc,
+        )
+
+
 def _load_cli_module() -> Any:
     global _CLI_MOD, _CLI_LOADED
     if _CLI_LOADED:
@@ -308,6 +387,28 @@ def _compact_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
     swarms = out.get("swarms")
     if isinstance(swarms, list) and len(swarms) > 25:
         out["swarms"] = swarms[:25]
+    encoded = json.dumps(out, ensure_ascii=False).encode("utf-8")
+    if len(encoded) > MAX_STRUCTURED_BYTES and isinstance(out.get("fleets"), list):
+        slim_fleets = []
+        for fl in out["fleets"][:15]:
+            if not isinstance(fl, dict):
+                continue
+            fl_copy = dict(fl)
+            slim_sessions = []
+            for s in (fl.get("sessions") or []):
+                if not isinstance(s, dict):
+                    continue
+                s_copy = dict(s)
+                ho = s_copy.get("handoff")
+                if isinstance(ho, dict):
+                    ho_copy = dict(ho)
+                    ho_copy["test_summary"] = str(ho_copy.get("test_summary") or "")[:240]
+                    ho_copy["files_created"] = list(ho_copy.get("files_created") or [])[:12]
+                    s_copy["handoff"] = ho_copy
+                slim_sessions.append(s_copy)
+            fl_copy["sessions"] = slim_sessions
+            slim_fleets.append(fl_copy)
+        out["fleets"] = slim_fleets
     encoded = json.dumps(out, ensure_ascii=False).encode("utf-8")
     if len(encoded) > MAX_STRUCTURED_BYTES and isinstance(out.get("swarm"), dict):
         sw = dict(out["swarm"])
@@ -524,6 +625,12 @@ def _handle_open_or_card(args: Dict[str, Any], include_list: bool = True) -> Dic
     if include_list:
         sc["swarms"] = _list_swarms(limit=30, include_demo=True)
 
+    fleets = _scan_fleets(query_rpc=False)
+    lookup_id = swarm_id or str(((detail or {}).get("meta") or {}).get("id") or "")
+    active_fleet = swarm_scanner.find_active_fleet(fleets, lookup_id) if lookup_id else None
+    sc["fleets"] = fleets
+    sc["active_fleet"] = active_fleet
+
     if detail:
         meta = detail.get("meta") or {}
         if meta.get("initializing"):
@@ -537,6 +644,11 @@ def _handle_open_or_card(args: Dict[str, Any], include_list: bool = True) -> Dic
                 f"(moving={states.get('moving', 0)}, waiting={states.get('waiting', 0)}, "
                 f"stuck={states.get('stuck', 0)}, caps={caps_active}/{len(caps) or 12})"
             )
+            if active_fleet:
+                summary += (
+                    f" | Fleet `{active_fleet.get('title') or active_fleet.get('fleet_id')}` "
+                    f"({active_fleet.get('progress_pct', 0)}%, {active_fleet.get('status')})"
+                )
     else:
         summary = "No swarm sessions found."
     return {
@@ -571,9 +683,18 @@ def _handle_app_get_swarm(args: Dict[str, Any]) -> Dict[str, Any]:
     else:
         detail = _get_swarm(None)
     meta = (detail or {}).get("meta") or {}
+    fleets = _scan_fleets(query_rpc=False)
+    lookup_id = swarm_id or str(meta.get("id") or "")
+    active_fleet = swarm_scanner.find_active_fleet(fleets, lookup_id) if lookup_id else None
     return {
         "content": [{"type": "text", "text": str(meta.get("id") or "none")}],
-        "structuredContent": _compact_payload({"swarm": detail, "requested_swarm_id": swarm_id}),
+        "structuredContent": _compact_payload(
+            {
+                "swarm": detail,
+                "requested_swarm_id": swarm_id,
+                "active_fleet": active_fleet,
+            }
+        ),
     }
 
 
@@ -681,6 +802,411 @@ def _handle_app_first_aid_action(args: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _clean_single_line(raw: Any, max_len: int = 400) -> str:
+    if raw is None:
+        return ""
+    text = str(raw).replace("\x00", " ").replace("\r", " ").replace("\n", " ")
+    text = swarm_scanner.RE_SECRET.sub("<REDACTED_SECRET>", text)
+    text = " ".join(text.split()).strip()
+    return text[:max_len]
+
+
+def _format_cmd(argv: List[str]) -> str:
+    return " ".join(shlex.quote(arg) for arg in argv)
+
+
+def _run_fleet_cli(argv: List[str], timeout: int = 30) -> Dict[str, Any]:
+    try:
+        proc = subprocess.run(
+            argv,
+            shell=False,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+        )
+        return {
+            "executed": True,
+            "ok": proc.returncode == 0,
+            "returncode": proc.returncode,
+            "stdout": _clean_single_line(proc.stdout, 1200),
+            "stderr": _clean_single_line(proc.stderr, 1200),
+        }
+    except subprocess.TimeoutExpired:
+        return {
+            "executed": True,
+            "ok": False,
+            "returncode": -1,
+            "stdout": "",
+            "stderr": f"Command timed out after {timeout}s",
+        }
+    except OSError as exc:
+        return {
+            "executed": False,
+            "ok": False,
+            "returncode": -1,
+            "stdout": "",
+            "stderr": str(exc),
+        }
+
+
+def execute_fleet_action(
+    args: Dict[str, Any],
+    brain_root: Optional[Path] = None,
+    fleets_registry: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Safe, validated SSS v2 fleet action dispatcher shared by MCP server and HTTP bridge."""
+    action = str(args.get("action") or "").strip()
+    fleet_id = str(args.get("fleet_id") or "").strip()
+    swarm_id = _sanitize_swarm_id(args.get("swarm_id"))
+    raw_slice = str(args.get("slice") or "").strip()
+    confirm = args.get("confirm") is True
+    execute = args.get("execute") is True
+    query_rpc = args.get("query_rpc") is True
+    now_iso = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    fleets = _scan_fleets(
+        brain_root=brain_root,
+        fleets_registry=fleets_registry,
+        query_rpc=query_rpc,
+    )
+
+    if action == "fleet_refresh":
+        active_fleet = (
+            swarm_scanner.find_active_fleet(fleets, fleet_id or swarm_id)
+            if (fleet_id or swarm_id)
+            else (fleets[0] if fleets else None)
+        )
+        return {
+            "ok": True,
+            "action": action,
+            "generated_at": now_iso,
+            "fleet_count": len(fleets),
+            "fleets": fleets,
+            "active_fleet": active_fleet,
+        }
+
+    # Resolve target fleet strictly against scanned fleets (never trust arbitrary manifest paths)
+    target_fleet: Optional[Dict[str, Any]] = None
+    if fleet_id:
+        target_fleet = next((f for f in fleets if f.get("fleet_id") == fleet_id), None)
+    if target_fleet is None and swarm_id:
+        target_fleet = swarm_scanner.find_active_fleet(fleets, swarm_id)
+    if target_fleet is None and not fleet_id and not swarm_id and fleets:
+        target_fleet = fleets[0]
+
+    if target_fleet is None:
+        return {
+            "ok": False,
+            "action": action,
+            "error_code": "fleet_not_found",
+            "message": f"Fleet not found: {fleet_id or swarm_id or '(none)'}",
+        }
+
+    resolved_fid = str(target_fleet.get("fleet_id") or "")
+    manifest_path = str(target_fleet.get("manifest_path") or "").strip()
+    sessions = target_fleet.get("sessions") or []
+
+    if raw_slice:
+        if not swarm_scanner.RE_SLICE_SAFE.match(raw_slice):
+            return {
+                "ok": False,
+                "action": action,
+                "fleet_id": resolved_fid,
+                "error_code": "invalid_slice",
+                "message": f"Invalid slice identifier: {raw_slice}",
+            }
+        matched_session = next((s for s in sessions if s.get("slice") == raw_slice), None)
+        if matched_session is None:
+            return {
+                "ok": False,
+                "action": action,
+                "fleet_id": resolved_fid,
+                "error_code": "slice_not_found",
+                "message": f"Slice '{raw_slice}' not found in fleet '{resolved_fid}'",
+            }
+    else:
+        matched_session = None
+
+    if action == "fleet_validate":
+        validation = swarm_scanner.validate_fleet(target_fleet, target_slice=raw_slice or None)
+        return {
+            "ok": bool(validation.get("ok")),
+            "action": action,
+            "fleet_id": resolved_fid,
+            "validation": validation,
+            "fleet": target_fleet,
+        }
+
+    if action == "fleet_report":
+        markdown = swarm_scanner.build_fleet_report_markdown(target_fleet)
+        write_flag = args.get("write") is True
+        report_path = str(target_fleet.get("report_path") or "")
+        if not report_path and manifest_path:
+            report_path = str(Path(manifest_path).parent / "FLEET_REPORT.md")
+        written = False
+        if write_flag:
+            if not confirm:
+                return {
+                    "ok": False,
+                    "requires_confirm": True,
+                    "action": action,
+                    "fleet_id": resolved_fid,
+                    "report_path": report_path,
+                    "message": "Pass confirm=true with write=true to write FLEET_REPORT.md to disk.",
+                }
+            if report_path:
+                try:
+                    rp = Path(report_path)
+                    rp.parent.mkdir(parents=True, exist_ok=True)
+                    rp.write_text(markdown, encoding="utf-8")
+                    written = True
+                except OSError as exc:
+                    return {
+                        "ok": False,
+                        "action": action,
+                        "fleet_id": resolved_fid,
+                        "error_code": "write_failed",
+                        "message": str(exc),
+                    }
+        return {
+            "ok": True,
+            "action": action,
+            "fleet_id": resolved_fid,
+            "report_path": report_path,
+            "written": written,
+            "markdown": markdown,
+            "summary": {
+                "status": target_fleet.get("status"),
+                "progress_pct": target_fleet.get("progress_pct"),
+                "counts": target_fleet.get("counts"),
+                "total_workers": target_fleet.get("total_workers"),
+            },
+        }
+
+    script_path = _resolve_fleet_script()
+    script_display = str(script_path) if script_path else "~/.agents/skills/superswarm/scripts/swarm_fleet.py"
+
+    if action in ("fleet_archive_done", "fleet_unarchive"):
+        do_unarchive = action == "fleet_unarchive" or (args.get("unarchive") is True)
+        subcmd = "unarchive" if do_unarchive else "archive"
+        if matched_session is not None:
+            target_slices = [str(matched_session.get("slice"))]
+        elif do_unarchive:
+            target_slices = [str(s.get("slice")) for s in sessions if s.get("state") == "archived"]
+        else:
+            target_slices = [str(s.get("slice")) for s in sessions if s.get("state") == "done" and not s.get("archived")]
+
+        exec_argv = [sys.executable or "python3", script_display, subcmd, "--manifest", manifest_path]
+        display_argv = ["python3", script_display, subcmd, "--manifest", manifest_path]
+        if matched_session is not None:
+            exec_argv.extend(["--slice", str(matched_session.get("slice"))])
+            display_argv.extend(["--slice", str(matched_session.get("slice"))])
+        cmd_str = _format_cmd(display_argv)
+
+        if not confirm:
+            return {
+                "ok": False,
+                "requires_confirm": True,
+                "action": action,
+                "fleet_id": resolved_fid,
+                "subcommand": subcmd,
+                "target_slices": target_slices,
+                "command": cmd_str,
+                "message": (
+                    f"Confirmation required (confirm=true) to {subcmd} "
+                    f"{len(target_slices)} slice(s): {', '.join(target_slices) or '(none)'}"
+                ),
+            }
+
+        if not target_slices:
+            return {
+                "ok": True,
+                "executed": False,
+                "action": action,
+                "fleet_id": resolved_fid,
+                "subcommand": subcmd,
+                "target_slices": [],
+                "command": cmd_str,
+                "message": f"No eligible slices to {subcmd}.",
+                "fleet": target_fleet,
+            }
+
+        if not script_path or not manifest_path or not Path(manifest_path).is_file():
+            return {
+                "ok": False,
+                "executed": False,
+                "action": action,
+                "fleet_id": resolved_fid,
+                "error_code": "cli_unavailable",
+                "command": cmd_str,
+                "message": "swarm_fleet.py or manifest_path not available for execution.",
+            }
+
+        run_res = _run_fleet_cli(exec_argv, timeout=30)
+        refreshed_fleets = _scan_fleets(
+            brain_root=brain_root,
+            fleets_registry=fleets_registry,
+            query_rpc=query_rpc,
+        )
+        refreshed = next((f for f in refreshed_fleets if f.get("fleet_id") == resolved_fid), target_fleet)
+        return {
+            **run_res,
+            "action": action,
+            "fleet_id": resolved_fid,
+            "subcommand": subcmd,
+            "target_slices": target_slices,
+            "command": cmd_str,
+            "fleet": refreshed,
+        }
+
+    if action in ("fleet_rework_cmd", "fleet_accept"):
+        mode = "accept" if action == "fleet_accept" else str(args.get("mode") or "rework").strip().lower()
+        allowed_modes = ("rework", "reassign", "handoff-spawn", "accept", "archive", "unarchive")
+        if mode not in allowed_modes:
+            return {
+                "ok": False,
+                "action": action,
+                "fleet_id": resolved_fid,
+                "error_code": "invalid_mode",
+                "message": f"Unsupported mode '{mode}'. Expected one of: {', '.join(allowed_modes)}",
+            }
+        if matched_session is None:
+            return {
+                "ok": False,
+                "action": action,
+                "fleet_id": resolved_fid,
+                "error_code": "missing_slice",
+                "message": "A valid 'slice' is required for fleet_rework_cmd.",
+            }
+
+        slice_name = str(matched_session.get("slice"))
+        cur_round = int(matched_session.get("round") or 1)
+        max_rounds = int(matched_session.get("max_rework_rounds") or 3)
+        reason = _clean_single_line(args.get("reason"), 400)
+        task_text = _clean_single_line(args.get("task"), 400)
+        channel = str(args.get("channel") or "auto").strip().lower()
+        if channel not in ("auto", "cli-resume", "handoff-spawn", "in-place-only"):
+            channel = "auto"
+
+        exec_argv = [sys.executable or "python3", script_display, mode, "--manifest", manifest_path]
+        display_argv = ["python3", script_display, mode, "--manifest", manifest_path]
+        if mode == "handoff-spawn":
+            extra_args = ["--from-slice", slice_name, "--task", task_text or reason or f"R{cur_round + 1} 热交接换班续跑"]
+        else:
+            extra_args = ["--slice", slice_name]
+            if mode == "rework":
+                extra_args.extend(["--reason", reason or f"R{cur_round + 1} 返工修复与门禁复验"])
+                if channel != "auto":
+                    extra_args.extend(["--channel", channel])
+            elif mode == "reassign":
+                extra_args.extend(["--task", task_text or reason or f"R{cur_round + 1} 增量任务复派"])
+                if channel != "auto":
+                    extra_args.extend(["--channel", channel])
+        exec_argv.extend(extra_args)
+        display_argv.extend(extra_args)
+
+        cmd_str = _format_cmd(display_argv)
+        circuit_breaker_warning = ""
+        if mode == "rework" and cur_round >= max_rounds:
+            circuit_breaker_warning = (
+                f"Slice '{slice_name}' is at R{cur_round}/{max_rounds}; next rework will trip "
+                "max_rework_rounds breaker (⚠️ + starred) for human review."
+            )
+
+        if mode == "rework":
+            prompt = (
+                f"对舰队 `{resolved_fid}` 的切片 `{slice_name}` 发起 R{cur_round + 1} 返工（原因：{reason or '修复问题并重跑门禁'}）。"
+                f"请运行：`{cmd_str}`"
+            )
+        elif mode == "reassign":
+            prompt = (
+                f"对舰队 `{resolved_fid}` 的切片 `{slice_name}` 复派新任务：{task_text or reason or '增量需求'}。"
+                f"请运行：`{cmd_str}`"
+            )
+        elif mode == "handoff-spawn":
+            prompt = (
+                f"基于舰队 `{resolved_fid}` 切片 `{slice_name}` 执行通道 B 热交接换班（新任务：{task_text or reason or '新阶段任务'}）。"
+                f"请运行：`{cmd_str}`"
+            )
+        elif mode == "accept":
+            prompt = f"签收舰队 `{resolved_fid}` 切片 `{slice_name}` 为 ✅ 冷却交付态：`{cmd_str}`"
+        else:
+            prompt = f"对舰队 `{resolved_fid}` 切片 `{slice_name}` 执行 `{mode}`：`{cmd_str}`"
+
+        base_resp: Dict[str, Any] = {
+            "ok": True,
+            "executed": False,
+            "action": action,
+            "mode": mode,
+            "fleet_id": resolved_fid,
+            "slice": slice_name,
+            "round": cur_round,
+            "next_round": cur_round + 1 if mode in ("rework", "reassign", "handoff-spawn") else cur_round,
+            "channel": channel,
+            "channel_hint": matched_session.get("channel_hint", "handoff-spawn"),
+            "circuit_breaker_warning": circuit_breaker_warning,
+            "command": cmd_str,
+            "argv": display_argv,
+            "prompt": prompt,
+        }
+
+        if execute:
+            if not confirm:
+                return {
+                    **base_resp,
+                    "ok": False,
+                    "requires_confirm": True,
+                    "message": "Pass confirm=true alongside execute=true to run fleet CLI command.",
+                }
+            if not script_path or not manifest_path or not Path(manifest_path).is_file():
+                return {
+                    **base_resp,
+                    "ok": False,
+                    "error_code": "cli_unavailable",
+                    "message": "swarm_fleet.py or manifest_path not available for execution.",
+                }
+            run_res = _run_fleet_cli(exec_argv, timeout=30)
+            refreshed_fleets = _scan_fleets(
+                brain_root=brain_root,
+                fleets_registry=fleets_registry,
+                query_rpc=query_rpc,
+            )
+            refreshed = next((f for f in refreshed_fleets if f.get("fleet_id") == resolved_fid), target_fleet)
+            return {
+                **base_resp,
+                **run_res,
+                "fleet": refreshed,
+            }
+
+        return base_resp
+
+    return {
+        "ok": False,
+        "action": action,
+        "error_code": "unknown_action",
+        "message": f"Unknown fleet action: {action}",
+    }
+
+
+def _handle_app_fleet_action(args: Dict[str, Any]) -> Dict[str, Any]:
+    result = execute_fleet_action(args)
+    is_err = not bool(result.get("ok")) and not bool(result.get("requires_confirm"))
+    summary_text = str(
+        result.get("message")
+        or result.get("prompt")
+        or result.get("command")
+        or f"fleet action {result.get('action')} ok={result.get('ok')}"
+    )
+    resp: Dict[str, Any] = {
+        "content": [{"type": "text", "text": summary_text}],
+        "structuredContent": _compact_payload(result),
+    }
+    if is_err:
+        resp["isError"] = True
+    return resp
+
+
 TOOL_HANDLERS = {
     "open_superswarm_observatory": lambda a: _handle_open_or_card(a, include_list=True),
     "superswarm_live_card": lambda a: _handle_open_or_card(a, include_list=False),
@@ -688,6 +1214,7 @@ TOOL_HANDLERS = {
     "app_get_swarm": _handle_app_get_swarm,
     "app_compose_command": _handle_app_compose_command,
     "app_first_aid_action": _handle_app_first_aid_action,
+    "app_fleet_action": _handle_app_fleet_action,
 }
 
 

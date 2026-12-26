@@ -38,6 +38,9 @@
     --c-done: #0284C7;
     --c-done-soft: #F0F9FF;
     --c-done-ink: #0369A1;
+    --c-review: #4F46E5;
+    --c-review-soft: #EEF2FF;
+    --c-review-ink: #4338CA;
 
     --radius-card: 12px;
     --radius-sm: 6px;
@@ -77,6 +80,9 @@
     --c-done: #38BDF8;
     --c-done-soft: rgba(56, 189, 248, 0.16);
     --c-done-ink: #7DD3FC;
+    --c-review: #818CF8;
+    --c-review-soft: rgba(129, 140, 248, 0.18);
+    --c-review-ink: #C7D2FE;
     color-scheme: dark;
   }
 
@@ -586,6 +592,184 @@
     max-width: 240px;
   }
 
+  /* SSS Multi-Session Fleet Micro-Bar (only shown when active_fleet is present) */
+  .fleet-strip {
+    background: var(--surface);
+    border-top: 1px solid var(--divider);
+  }
+
+  .fleet-strip-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 16px;
+    min-height: 38px;
+    max-height: 64px;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 140ms ease;
+  }
+
+  .fleet-strip-toggle:hover {
+    background: var(--hover);
+    color: var(--heading);
+  }
+
+  .fleet-strip-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .fleet-tag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: var(--radius-pill);
+    background: var(--c-moving-soft);
+    color: var(--c-moving-ink);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .fleet-strip-title {
+    font-weight: 600;
+    color: var(--heading);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  .fleet-mini-bar {
+    width: 72px;
+    height: 5px;
+    border-radius: var(--radius-pill);
+    background: var(--track);
+    overflow: hidden;
+    display: flex;
+    gap: 1px;
+    flex-shrink: 0;
+  }
+
+  .fleet-mini-seg { height: 100%; min-width: 0; }
+  .fleet-mini-seg.t-moving { background: var(--c-moving); }
+  .fleet-mini-seg.t-waiting { background: var(--c-waiting); }
+  .fleet-mini-seg.t-stuck { background: var(--c-stuck); }
+  .fleet-mini-seg.t-review { background: var(--c-review); }
+  .fleet-mini-seg.t-done { background: var(--c-done); }
+  .fleet-mini-seg.t-not_started { background: var(--c-not-started); }
+
+  .fleet-strip-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .fleet-chevron {
+    width: 14px;
+    height: 14px;
+    transition: transform 150ms ease;
+    flex-shrink: 0;
+  }
+
+  .fleet-strip-toggle[aria-expanded="true"] .fleet-chevron {
+    transform: rotate(180deg);
+  }
+
+  .fleet-drawer {
+    padding: 4px 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .fleet-drawer[hidden] {
+    display: none;
+  }
+
+  .fleet-full-bar {
+    width: 100%;
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: var(--track);
+    overflow: hidden;
+    display: flex;
+    gap: 2px;
+  }
+
+  .fleet-slice-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    align-items: start;
+  }
+
+  .fleet-slice-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 9px;
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 11.5px;
+    min-width: 0;
+  }
+
+  .fleet-slice-main {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .fleet-slice-name {
+    font-weight: 600;
+    color: var(--heading);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fleet-slice-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .fleet-slice-chip.st-rework { background: var(--c-waiting-soft); }
+  .fleet-slice-chip.st-blocked { background: var(--c-stuck-soft); }
+  .fleet-slice-chip.st-review { background: var(--c-review-soft); }
+
+  @media (max-width: 480px) {
+    .fleet-strip-toggle { padding: 8px 12px; min-height: 44px; }
+    .fleet-drawer { padding: 4px 12px 10px; }
+    .fleet-slice-grid { grid-template-columns: 1fr; }
+    .fleet-mini-bar { display: none; }
+    .action-bar .btn { min-height: 44px; min-width: 44px; }
+  }
+
   /* Focus ring */
   :is(button, a, [tabindex]):focus-visible {
     outline: 2px solid var(--focus);
@@ -696,6 +880,26 @@
       <div class="chips" id="chips"></div>
     </section>
   </div>
+
+  <section class="fleet-strip" id="fleetStrip" aria-label="SSS Multi-session fleet progress" hidden>
+    <button type="button" class="fleet-strip-toggle" id="fleetStripToggle" aria-expanded="false" aria-controls="fleetDrawer">
+      <span class="fleet-strip-left">
+        <span class="fleet-tag-pill" id="fleetTagPill">SSS</span>
+        <span class="fleet-strip-title" id="fleetStripTitle">Fleet</span>
+        <span class="fleet-mini-bar" id="fleetMiniBar" aria-hidden="true"></span>
+      </span>
+      <span class="fleet-strip-right">
+        <span class="mono" id="fleetStripRatio">0/0</span>
+        <svg class="fleet-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 6l4 4 4-4"></path>
+        </svg>
+      </span>
+    </button>
+    <div class="fleet-drawer" id="fleetDrawer" hidden>
+      <div class="fleet-full-bar" id="fleetFullBar" role="img" aria-label="Fleet progress"></div>
+      <div class="fleet-slice-grid" id="fleetSliceGrid"></div>
+    </div>
+  </section>
 
   <footer class="action-bar" aria-label="Swarm actions">
     <div class="action-group">
@@ -812,7 +1016,36 @@
   let app = null;
   let hostCaps = null;
   let currentSwarm = null;
+  let activeFleet = null;
+  let fleetExpanded = false;
   let pinnedSwarmId = null;
+
+  const FLEET_STATE_ICON = {
+    boot: { icon: '⚡', tone: 'moving' },
+    running: { icon: '🔄', tone: 'moving' },
+    rework: { icon: '🔁', tone: 'waiting' },
+    blocked: { icon: '⚠️', tone: 'stuck' },
+    review: { icon: '🧪', tone: 'review' },
+    done: { icon: '✅', tone: 'done' },
+    archived: { icon: '📦', tone: 'not_started' },
+  };
+
+  const DEMO_ACTIVE_FLEET = {
+    schema: 'superswarm.fleet.v2',
+    fleet_id: 'motionarena-top8-20261226',
+    fleet_tag: 'ma-top8',
+    title: 'MA-Top8',
+    status: 'done',
+    progress_pct: 100,
+    counts: { total_sessions: 4, boot: 0, running: 0, rework: 0, blocked: 0, review: 0, done: 4, archived: 0, delivered: 4 },
+    total_workers: 22,
+    sessions: [
+      { slice: 'core', label: 'S1/4 · Core', state: 'done', round: 1, worker_count: 5, gates: { all_passed: true } },
+      { slice: 'radar', label: 'S2/4 · Radar', state: 'done', round: 1, worker_count: 7, gates: { all_passed: true } },
+      { slice: 'funnel', label: 'S3/4 · Funnel', state: 'done', round: 1, worker_count: 5, gates: { all_passed: true } },
+      { slice: 'media', label: 'S4/4 · Media', state: 'done', round: 1, worker_count: 5, gates: { all_passed: true } },
+    ],
+  };
   let missingSwarmIdError = false;
   let isDemoMode = false;
   let refreshTimer = null;
@@ -1214,6 +1447,9 @@
           }
           isDemoMode = false;
           render(normalized);
+          if (Object.prototype.hasOwnProperty.call(sc, 'active_fleet')) {
+            renderFleetStrip(sc.active_fleet);
+          }
           if (manual) showStatus('Refreshed');
         } else if (manual) {
           showStatus('No swarm data returned');
@@ -1248,11 +1484,74 @@
     sendHostMessage(prompt, 'First-Aid request');
   }
 
+  function renderFleetStrip(fleet) {
+    activeFleet = fleet && typeof fleet === 'object' && Array.isArray(fleet.sessions) && fleet.sessions.length > 0 ? fleet : null;
+    const strip = $('fleetStrip');
+    if (!strip) return;
+    if (!activeFleet) {
+      strip.hidden = true;
+      return;
+    }
+    strip.hidden = false;
+    const sessions = activeFleet.sessions || [];
+    const c = activeFleet.counts || {};
+    const total = Number(c.total_sessions || sessions.length || 0);
+    const delivered = Number(c.delivered ?? sessions.filter((s) => s.state === 'done' || s.state === 'archived').length);
+    const pct = total > 0 ? Math.round((delivered / total) * 100) : 0;
+
+    $('fleetTagPill').textContent = `SSS · ${activeFleet.fleet_tag || 'Fleet'}`;
+    $('fleetStripTitle').textContent = `${activeFleet.title || activeFleet.fleet_id} (${Number(activeFleet.total_workers || 0)}w)`;
+    $('fleetStripRatio').textContent = `${delivered}/${total} · ${pct}%`;
+
+    const segs = [
+      { tone: 'moving', v: Number(c.boot || 0) + Number(c.running || 0) },
+      { tone: 'waiting', v: Number(c.rework || 0) },
+      { tone: 'stuck', v: Number(c.blocked || 0) },
+      { tone: 'review', v: Number(c.review || 0) },
+      { tone: 'done', v: Number(c.done || 0) },
+      { tone: 'not_started', v: Number(c.archived || 0) },
+    ].filter((x) => x.v > 0);
+    const segTot = Math.max(1, total);
+    const barHtml = segs.map((x) => `<span class="fleet-mini-seg t-${x.tone}" style="width:${(x.v / segTot * 100).toFixed(1)}%"></span>`).join('');
+    $('fleetMiniBar').innerHTML = barHtml;
+    $('fleetFullBar').innerHTML = barHtml;
+
+    const grid = $('fleetSliceGrid');
+    grid.innerHTML = '';
+    for (const s of sessions) {
+      const meta = FLEET_STATE_ICON[s.state] || FLEET_STATE_ICON.boot;
+      const badge = s.state === 'rework' ? `🔁 R${s.round || 2}` : meta.icon;
+      const chip = document.createElement('div');
+      chip.className = `fleet-slice-chip st-${s.state || 'boot'}`;
+      const main = document.createElement('span');
+      main.className = 'fleet-slice-main';
+      const ic = document.createElement('span');
+      ic.textContent = badge;
+      const nm = document.createElement('span');
+      nm.className = 'fleet-slice-name';
+      nm.textContent = s.label || s.slice;
+      main.append(ic, nm);
+      const mt = document.createElement('span');
+      mt.className = 'fleet-slice-meta';
+      mt.textContent = `R${s.round || 1} · ${Number(s.worker_count || (s.workers ? s.workers.length : 0))}w`;
+      chip.append(main, mt);
+      grid.appendChild(chip);
+    }
+
+    $('fleetStripToggle').setAttribute('aria-expanded', String(fleetExpanded));
+    $('fleetDrawer').hidden = !fleetExpanded;
+  }
+
   function wireControls() {
     $('btnRefresh').addEventListener('click', () => refreshSwarm(true));
     $('btnObservatory').addEventListener('click', openObservatory);
     $('capBadge').addEventListener('click', openObservatory);
     $('btnFirstAid').addEventListener('click', triggerFirstAid);
+    $('fleetStripToggle').addEventListener('click', () => {
+      fleetExpanded = !fleetExpanded;
+      $('fleetStripToggle').setAttribute('aria-expanded', String(fleetExpanded));
+      $('fleetDrawer').hidden = !fleetExpanded;
+    });
     $('btnTheme').addEventListener('click', () => {
       const cur = document.documentElement.getAttribute('data-theme');
       setTheme(cur === 'dark' ? 'light' : 'dark');
@@ -1274,6 +1573,17 @@
     if (!sdk || !sdk.App || !inIframe) {
       isDemoMode = true;
       render(normalizeSwarmPayload(DEMO_SWARM));
+      try {
+        const qs = new URLSearchParams(window.location.search || '');
+        if (qs.get('theme') === 'dark' || qs.get('theme') === 'light') setTheme(qs.get('theme'));
+        if (window.__SUPERSWARM_ACTIVE_FLEET__) {
+          renderFleetStrip(window.__SUPERSWARM_ACTIVE_FLEET__);
+        } else if (qs.get('fleet_demo') === '1') {
+          renderFleetStrip(DEMO_ACTIVE_FLEET);
+        } else {
+          renderFleetStrip(null);
+        }
+      } catch (_) {}
       return;
     }
 
@@ -1306,6 +1616,7 @@
           if (pinnedSwarmId && normalized.swarm_id !== pinnedSwarmId) return;
           isDemoMode = false;
           render(normalized);
+          renderFleetStrip(sc.active_fleet || null);
         }
       };
 

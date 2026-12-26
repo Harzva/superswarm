@@ -532,6 +532,7 @@ class TestMcpServerStdio(unittest.TestCase):
                 "app_get_swarm",
                 "app_compose_command",
                 "app_first_aid_action",
+                "app_fleet_action",
             }
             self.assertEqual(set(tools.keys()), expected_tools)
 
@@ -539,7 +540,7 @@ class TestMcpServerStdio(unittest.TestCase):
             ep_types = {ep["type"] for ep in obs_eps}
             self.assertTrue({"aux_pane", "global"}.issubset(ep_types))
 
-            for app_only in ("app_list_swarms", "app_get_swarm", "app_compose_command", "app_first_aid_action"):
+            for app_only in ("app_list_swarms", "app_get_swarm", "app_compose_command", "app_first_aid_action", "app_fleet_action"):
                 self.assertEqual(tools[app_only]["_meta"]["ui"]["visibility"], ["app"])
 
             # 7..12. tools/call for all 6 tools (<1 MiB & valid structuredContent)

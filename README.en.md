@@ -1,54 +1,83 @@
-# SuperSwarm
+# SuperSwarm v2.0
 
-**Unleash `+ / ++ / +++` Berserk Mode on Google Antigravity Native Swarm.**
+**Two orthogonal symbols (`+` × `s`) turn Google Antigravity's native `/swarm` into a multi-session Fleet OS.**
 
-Don't reinvent the runtime — max out **all 12 native Antigravity Swarm capabilities**. Ships with **`plus (+)` / `pro (++)` / `ultra (+++)` / `uncapped (<N>)`** concurrency tiers, a zero-dependency CLI (`superswarm.py`), a **crisp native HTML/CSS/SVG interactive workbench** (4-state cockpit simulator, 12-capability matrix, clickable 33m swimlane, board replay), and **5 sanitized real evidence screenshots**.
+No heavy wrapper — SuperSwarm unlocks all **12 native Antigravity Swarm capabilities**, adds **two-axis concurrency (`+` workers × `s` parallel child sessions)**, **clickable `conversation://` drill-downs**, a **7-state sidebar HUD**, and **Plan B instant auto-archival** (`+0` net sidebar clutter).
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-191c1d.svg)](LICENSE)
 [![Python 3.9+ Zero Deps](https://img.shields.io/badge/Python-3.9%2B%20Zero%20Deps-2563eb.svg)](superswarm.py)
 [![Live Workbench](https://img.shields.io/badge/Interactive-Workbench-2563eb.svg)](https://harzva.github.io/superswarm/)
 
-**[Open Interactive Workbench](https://harzva.github.io/superswarm/)** · **[Deep Internals](docs/internals.md)** · **[中文主文档](README.md)**
-
-![SuperSwarm Native 12-Capability Matrix & Concurrency Tiers](docs/screens/workbench-overview.png)
+**[Live Interactive Workbench](https://harzva.github.io/superswarm/)** · **[SSS Fleet Architecture (ZH)](docs/fleet-architecture.md)** · **[中文 README](README.md)**
 
 ---
 
-## 4-Tier Concurrency (No Hardcoded Horizontal Cap)
+## See v2.0 in Motion: 7-State Sidebar HUD & Plan B Auto-Archive
 
-Antigravity imposes **no hardcoded limit on horizontal swarm workers** (only nesting depth `<= 10`). Our anonymized local benchmark across 32 real swarms reached **`99` cumulative members** in a single session (and `73` members / `641` posts in another).
+![SuperSwarm v2.0 7-state sidebar HUD and Plan B auto-archive](docs/screens/superswarm-sidebar-hud.gif)
 
-| Tier / Symbol | Active Workers | Best For | Auto-Enabled Native Features |
-| :--- | :---: | :--- | :--- |
-| **`/superswarm +`** (`plus`) | **6–8** | Daily features, single-repo + QA | `plan.json` + single-owner + verifier + `monitor` |
-| **`/superswarm ++`** (`pro` / `turbo`) | **8–16** | Full-stack & cross-platform sprints | + `#channel` routing + `workspace:"share"` + `Screenshot:` reel |
-| **`/superswarm +++`** (`ultra`) | **16–32** (wave **50–100+**) | Large migrations, deep research, batch sweeps | + `tasks`/`n` sharding + sub-coordinators (≤10) + `fork` + `-j2` + hot-swap |
-| **`/superswarm <N>`** (`uncapped`) | **No hard cap** | 30–50+ read-only audits / lit reviews | Warns above `32`; wave-pool coupled writers `<= 24` |
-
-Backward-compatible with `/swarmpro` and `swarmpower.py`.
+| Clickable `conversation://` Drill-Down | Two-Axis `+` × `s` Scaling Grammar |
+| :---: | :---: |
+| ![Click-to-jump child session workflow](docs/screens/superswarm-click-jump.gif) | ![Two-axis scaling matrix](docs/screens/superswarm-two-axis-grammar.gif) |
 
 ---
 
-## All 12 Native Capabilities Maxed Out
+## Two-Axis Concurrency Grammar
 
-The right-panel Swarm UI (`Overview / Board / Members / Graph`, `GOAL`, `Running`, `Threads`, `Waiting`, `Stuck`, `Zzz`) is **100% native Google Antigravity**. SuperSwarm unlocks every one of its 12 native capabilities:
+| Axis | Tokens | Scope | Scale |
+| :--- | :--- | :--- | :---: |
+| **Axis 1** | `+` / `++` / `+++` / `<N>+` | Workers per session | `6–8` / `8–16` / `16–32` / uncapped |
+| **Axis 2** | `s` / `ss` / `sss` / `<K>s` | Parallel top-level child sessions | `2–3` / `3–5` / `5–8+` / exact `<K>` |
 
-1. `swarm{action:"title"}` · 2. Live `plan.json` (`swarm_pane`) · 3. `Screenshot:` visual timeline · 4. `swarm_wait` 0-token parking (`Zzz`) · 5. `#seq` citation ledger (`57.4%` observed) · 6. Doorbell `@mention` (`0.5%` `@all`) · 7. `#channel` partitioning · 8. `workspace:"share"` / `"branch"` isolation · 9. `tasks` / `n` batch sharding · 10. Warm `fork:"<member>"` · 11. In-place `swarm{action:"model"}` hot-swap · 12. `monitor` (`*/3 * * * *`) + `Stuck`/`Waiting` recovery + stackable `/goal`.
+Combine freely:
+- `/superswarm ++ <task>` → 1 session × 8–16 workers
+- `/superswarm ++ ss <task>` → 3–5 parallel child sessions
+- `/superswarm +++ sss <task>` → 5–8+ parallel child sessions × 16–32+ workers
+- `/goal /superswarm 4s 6+ <task>` → exactly 4 child sessions × 6 workers with `/goal` persistence
 
-## 30-Second Quickstart (Pure Native Default)
+## 7-State Sidebar HUD + Plan B Zero-Clutter Archival
 
-Default install adds only the lightweight `SKILL.md` and keeps **100% native Antigravity Swarm UI** — no extra plugin and no in-chat status cards:
+| State | Badge | Pinned | Starred | Archived | Trigger |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| `boot` | `⚡` | `true` | `false` | `false` | Freshly launched; awaiting 3-lock bootstrap |
+| `running` | `🔄` | `true` | `false` | `false` | `members.json` has active `wake_mode == "working"` workers |
+| `rework` | `🔁 R<n>` | `true` | `false` | `false` | Iteration `n >= 2` running |
+| `blocked` | `⚠️` | `true` | `true` | `false` | Stuck, failed gate, or 3-round circuit breaker tripped |
+| `review` | `🧪` | `true` | `false` | `false` | `HANDOFF.json v2` submitted; awaiting Layer-3 `validate` |
+| `done` | `✅` | `false` | `false` | `false` | Accepted with `--keep-visible` |
+| `archived` | `📦` | `false` | `false` | `true` | **Default on accept**: instant reversible archival (`+0` sidebar clutter) |
+
+### Verified Campaign Proof (`motionarena-v2-upgrade`)
+- **`6 / 6`** parallel child sessions passed Layer-3 gates
+- **`27`** total workers · **`0`** `off_limits` SHA-256 tampers · **`0`** rework rounds
+- **`25`** visual proof screenshots archived · **`+0`** residual child sessions in main sidebar
+
+### Live Captures (`motionarena-v2.1-motion`)
+
+| `⚡ boot` pinned | `🔄 running` live | `🧪` review + `🔄` running + hover tooltip |
+| :---: | :---: | :---: |
+| ![Sidebar boot state](docs/screens/fleet-live-sidebar-boot.png) | ![Sidebar running state](docs/screens/fleet-live-sidebar-running.png) | ![Hover tooltip to jump straight into child chat](docs/screens/fleet-live-review-hover.jpg) |
+
+## Works Beyond Antigravity? (Codex / Claude Code / OpenBot)
+
+Yes — SuperSwarm ships as a standard `~/.agents/skills/superswarm/` skill package split cleanly into two layers:
+
+- **Layer A (Portable Protocol — Codex / Claude Code / OpenBot):** `+ × s` decomposition contract, `CONTRACT.md`, `off_limits` SHA-256 baseline guard, `HANDOFF.json v2` schema, 4-layer delivery gates, and 3-round rework breaker work in any agent supporting parallel sub-agents or `git worktree` (e.g., `codex exec`, Claude Code `Task`).
+- **Layer B (Google Antigravity Native UI):** The 7-state sidebar badges, hover-to-open `conversation://` links, `conversationGroupId`, Plan B auto-archive, and built-in Swarm panel require Antigravity's native `swarm` tools & `ConversationService`. Other agents emit the exact same `FLEET_REPORT.md` ledger.
+
+## 30-Second Quickstart
+
+Start with `++ ss` to calibrate quota and concurrency before scaling to `+++ sss`:
 
 ```bash
 git clone https://github.com/Harzva/superswarm
 cd superswarm
 python3 superswarm.py install --target both
 python3 superswarm.py doctor
-python3 superswarm.py compose --mode +++ --workers 24 --stack-goal
+
+python3 superswarm.py compose --mode ++ --sessions ss
 ```
 
-## Optional / Experimental: MCP App Plugin & Inline Card (Default OFF)
+Default install ships pure-native `SKILL.md` + `scripts/swarm_fleet.py` + `schemas/handoff.v2.schema.json`. Pass `--with-mcp-app` to opt in to the experimental MCP App Observatory & inline card.
 
-The `plugin/` folder includes an experimental **MCP App plugin** (`superswarm_live_card` inline chat card + `open_superswarm_observatory` side-pane/global observatory). It is **not installed or enabled by default** while still being polished. Only pass `--with-mcp-app` if you explicitly want to opt in.
-
-MIT Licensed · 100% offline, zero telemetry. Star it if SuperSwarm unlocks your Swarms!
+MIT License · 100% offline, zero telemetry. If it helps your multi-agent workflow, please drop a **Star** ⭐

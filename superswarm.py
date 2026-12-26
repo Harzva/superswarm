@@ -26,6 +26,8 @@ from typing import Any, Dict, List, Optional
 REPO_ROOT = Path(__file__).resolve().parent
 SKILL_SUPERSWARM = REPO_ROOT / ".agents" / "skills" / "superswarm" / "SKILL.md"
 SKILL_SWARMPRO = REPO_ROOT / ".agents" / "skills" / "swarmpro" / "SKILL.md"
+FLEET_SCRIPT = REPO_ROOT / "scripts" / "swarm_fleet.py"
+HANDOFF_SCHEMA_V2 = REPO_ROOT / "schemas" / "handoff.v2.schema.json"
 PRESETS_PATH = REPO_ROOT / "presets" / "presets.json"
 PLUGIN_SRC_DIR = REPO_ROOT / "plugin"
 DEFAULT_DEMO_DIR = REPO_ROOT / "examples" / "sample-swarm-turbo-11"
@@ -124,6 +126,10 @@ def cmd_install(args: argparse.Namespace) -> int:
     results: List[Dict[str, str]] = []
     for r in roots:
         results.append(_install_single(SKILL_SUPERSWARM, r / "superswarm" / "SKILL.md", args.dry_run))
+        if FLEET_SCRIPT.exists():
+            results.append(_install_single(FLEET_SCRIPT, r / "superswarm" / "scripts" / "swarm_fleet.py", args.dry_run))
+        if HANDOFF_SCHEMA_V2.exists():
+            results.append(_install_single(HANDOFF_SCHEMA_V2, r / "superswarm" / "schemas" / "handoff.v2.schema.json", args.dry_run))
         if not args.no_alias and SKILL_SWARMPRO.exists():
             results.append(_install_single(SKILL_SWARMPRO, r / "swarmpro" / "SKILL.md", args.dry_run))
 
@@ -324,6 +330,28 @@ def _fit_line_words(text: str, max_w: int = 12) -> str:
     return " ".join(words[:max_w]) if words else "Parallel isolated slices with independent verification."
 
 
+def _parse_session_spec(raw: Optional[str]) -> Dict[str, Any]:
+    if not raw:
+        return {"symbol": "", "mode": "single", "sessions": 1}
+    tok = raw.strip().lower()
+    m = re.fullmatch(r"(\d+)s", tok)
+    if m:
+        k = max(1, int(m.group(1)))
+        return {"symbol": f"{k}s", "mode": "fleet", "sessions": k}
+    mapping = {
+        "s": ("s", 3),
+        "ss": ("ss", 5),
+        "sss": ("sss", 6),
+    }
+    if tok in mapping:
+        sym, cnt = mapping[tok]
+        return {"symbol": sym, "mode": "fleet", "sessions": cnt}
+    if tok.isdigit() and int(tok) >= 1:
+        k = int(tok)
+        return {"symbol": f"{k}s", "mode": "fleet", "sessions": k}
+    raise ValueError(f"Invalid --sessions value '{raw}'. Use s | ss | sss | <K>s.")
+
+
 def _build_composition(
     preset: Dict[str, Any],
     raw_mode: str,
@@ -331,9 +359,11 @@ def _build_composition(
     goal: Optional[str],
     workspace_pref: str,
     stack_goal: bool,
+    raw_sessions: Optional[str] = None,
 ) -> Dict[str, Any]:
     mode = MODE_ALIASES.get(raw_mode.lower(), "pro")
     spec = TIER_SPEC[mode]
+    sess = _parse_session_spec(raw_sessions)
     base_roles = [dict(r) for r in preset["roles"]]
     target_n = requested_workers if requested_workers is not None else max(spec["floor"], spec["default"])
     if target_n < 1:
@@ -411,11 +441,17 @@ def _build_composition(
     flag = spec["symbol"] if spec["symbol"] else str(len(roles))
     if mode == "uncapped":
         flag = str(len(roles))
+    cmd_head = f"{prefix} {flag} {sess['symbol']} {goal_text}" if sess["symbol"] else f"{prefix} {flag} {goal_text}"
     channels_list = list(grouped.keys())
+    fleet_note = (
+        f" | fleet={sess['sessions']} child sessions ({sess['symbol']}, SSS v2 Plan B auto-archive)"
+        if sess["mode"] == "fleet"
+        else ""
+    )
     prompt_lines = [
-        f"{prefix} {flag} {goal_text}",
+        cmd_head,
         "",
-        f"Configuration: tier={mode} ({flag}) | {len(roles)} task workers + 1 monitor | channels: {', '.join('#' + c for c in channels_list)} | workspace: {workspace_pref} | build cap: {spec['build_jobs']}",
+        f"Configuration: tier={mode} ({flag}) | {len(roles)} task workers + 1 monitor{fleet_note} | channels: {', '.join('#' + c for c in channels_list)} | workspace: {workspace_pref} | build cap: {spec['build_jobs']}",
         "",
         "Strict Single-Owner Roster:",
     ]
@@ -428,6 +464,11 @@ def _build_composition(
         "",
         "12 Native Capabilities Active: title, live plan.json, Screenshot: UI reel, waiting 0-token park, #seq citations, doorbell @mention, #channel routing, workspace:share isolation, tasks/n sharding, fork(), in-place model hot-swap, monitor + Stuck/Waiting recovery.",
     ])
+    if sess["mode"] == "fleet":
+        prompt_lines.extend([
+            "",
+            "SSS v2 Fleet Lifecycle: Meta-Coordinator (🏁) launches parallel child /superswarm sessions via swarm_fleet.py, syncs 7-state sidebar HUD (⚡/🔄/🔁 R<n>/⚠️/🧪/✅/📦) + conversationGroupId + 4D tags, enforces 4-layer delivery (HANDOFF.json v2, DELIVERY.md, validate, FLEET_REPORT.md), and Plan B auto-archives accepted slices.",
+        ])
     if warning:
         prompt_lines.append(f"\nNote: {warning}")
 
@@ -435,6 +476,9 @@ def _build_composition(
         "command": "\n".join(prompt_lines),
         "mode": mode,
         "symbol": flag,
+        "session_symbol": sess["symbol"],
+        "session_count": sess["sessions"],
+        "fleet_mode": sess["mode"] == "fleet",
         "worker_count": len(roles),
         "monitor_count": 1,
         "channels": channels_list,
@@ -451,14 +495,19 @@ def cmd_compose(args: argparse.Namespace) -> int:
         ids = ", ".join(p["id"] for p in presets)
         print(f"ERROR: Unknown preset '{args.preset}'. Available: {ids}", file=sys.stderr)
         return 1
-    comp = _build_composition(
-        preset=preset,
-        raw_mode=args.mode,
-        requested_workers=args.workers,
-        goal=args.goal,
-        workspace_pref=args.workspace,
-        stack_goal=args.stack_goal,
-    )
+    try:
+        comp = _build_composition(
+            preset=preset,
+            raw_mode=args.mode,
+            requested_workers=args.workers,
+            goal=args.goal,
+            workspace_pref=args.workspace,
+            stack_goal=args.stack_goal,
+            raw_sessions=args.sessions,
+        )
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
     if comp["warning"] and args.format != "json":
         print(f"WARNING: {comp['warning']}", file=sys.stderr)
     if args.format == "json":
@@ -683,6 +732,7 @@ def build_parser() -> argparse.ArgumentParser:
     pc.add_argument("--preset", default="fullstack-feature")
     pc.add_argument("--mode", default="pro", help="plus/+ | pro/++/turbo/狂暴 | ultra/+++/超载 | uncapped/max/不设限 | custom")
     pc.add_argument("--workers", type=int, help="Explicit worker count (no hard cap; >32 warns)")
+    pc.add_argument("--sessions", help="Axis 2 fleet session intensity: s (2-3) | ss (3-5) | sss (5-8+) | <K>s")
     pc.add_argument("--goal", help="Custom task goal")
     pc.add_argument("--workspace", choices=("auto", "share", "inherit"), default="auto")
     pc.add_argument("--stack-goal", action="store_true", help="Prefix with /goal for overnight persistence")

@@ -35,6 +35,8 @@
       --not-started-soft: rgba(113, 113, 122, 0.12);
       --done: #0284C7;
       --done-soft: rgba(2, 132, 199, 0.10);
+      --review: #4F46E5;
+      --review-soft: rgba(79, 70, 229, 0.11);
 
       --focus-ring: #2563EB;
       --radius-sm: 6px;
@@ -72,6 +74,8 @@
       --not-started-soft: rgba(161, 161, 170, 0.16);
       --done: #38BDF8;
       --done-soft: rgba(56, 189, 248, 0.18);
+      --review: #818CF8;
+      --review-soft: rgba(129, 140, 248, 0.18);
 
       --focus-ring: #60A5FA;
     }
@@ -80,6 +84,10 @@
       button, a, select, input, textarea {
         outline: 1px solid CanvasText;
       }
+    }
+
+    html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after {
+      transition: none !important;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -303,6 +311,438 @@
     .nav-badge.neutral {
       background: var(--bg-hover);
       color: var(--text-muted);
+    }
+
+    .nav-item.is-fleet-active {
+      background: var(--moving-soft);
+      color: var(--moving);
+      font-weight: 600;
+    }
+    .nav-item.is-fleet-active[aria-current="page"] {
+      background: var(--bg-selected);
+      color: var(--text-heading);
+    }
+    .nav-badge.fleet-live {
+      background: var(--moving-soft);
+      color: var(--moving);
+    }
+
+    /* Fleet SSS View Styles (borderless Codex-gray, zero dark/army green) */
+    .state-review { background: var(--review-soft); color: var(--review); }
+    .state-review .state-dot { background: var(--review); }
+    .seg-review { background: var(--review); }
+
+    .fleet-context-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+    }
+    .fleet-context-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-size: 13px;
+      color: var(--text-heading);
+    }
+
+    .fleet-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+    }
+    .fleet-switcher-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .fleet-switcher-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .fleet-select {
+      width: auto;
+      min-width: 190px;
+      max-width: 100%;
+      padding: 6px 10px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      color: var(--text-heading);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .fleet-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .fleet-group-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .fleet-master-detail {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .fleet-session-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .fleet-lane-card {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      text-align: left;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 0;
+      box-shadow: none;
+      color: var(--text-body);
+      cursor: pointer;
+      min-width: 0;
+      transition: background-color 0.12s ease;
+    }
+    .fleet-lane-card:hover {
+      background: var(--bg-hover);
+    }
+    .fleet-lane-card[aria-selected="true"] {
+      background: var(--bg-selected);
+      border-left: 3px solid var(--moving);
+      padding-left: 11px;
+    }
+    .fleet-lane-card.is-archived {
+      opacity: 0.78;
+    }
+
+    .fleet-lane-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .fleet-lane-title-wrap {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .fleet-lane-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-heading);
+      overflow-wrap: anywhere;
+    }
+    .fleet-lane-sub {
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+    }
+    .fleet-lane-flags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .fleet-mini-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-page);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .fleet-mini-tag.is-star {
+      background: var(--waiting-soft);
+      color: var(--waiting);
+    }
+
+    .fleet-lane-mid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--hairline);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .fleet-worker-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .fleet-wdot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      background: var(--not-started);
+    }
+    .fleet-wdot.st-working, .fleet-wdot.st-moving { background: var(--moving); }
+    .fleet-wdot.st-done { background: var(--done); }
+    .fleet-wdot.st-waiting { background: var(--waiting); }
+    .fleet-wdot.st-stuck { background: var(--stuck); }
+    .fleet-wdot.st-killed, .fleet-wdot.st-not_started { background: var(--not-started); }
+
+    .fleet-lane-board {
+      font-size: 12px;
+      color: var(--text-body);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    .fleet-detail {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    .fleet-detail-head {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--hairline);
+      min-width: 0;
+    }
+    .fleet-uri-row {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .fleet-uri-text {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .fleet-uri-row button {
+      flex-shrink: 0;
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+    .fleet-detail-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-heading);
+      overflow-wrap: anywhere;
+    }
+    .fleet-detail-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .fleet-gates-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      align-items: start;
+    }
+    .fleet-gate-item {
+      background: var(--bg-page);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      min-width: 0;
+    }
+    .fleet-gate-k {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .fleet-gate-v {
+      margin-top: 3px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      color: var(--text-heading);
+      overflow-wrap: anywhere;
+    }
+    .gate-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--not-started);
+    }
+    .gate-dot.is-pass { background: var(--done); }
+    .gate-dot.is-fail { background: var(--stuck); }
+    .gate-dot.is-pending { background: var(--waiting); }
+
+    .fleet-sub-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .fleet-sub-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-heading);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .fleet-summary-box {
+      background: var(--bg-page);
+      border-radius: var(--radius-sm);
+      padding: 10px 11px;
+      font-size: 12px;
+      color: var(--text-body);
+      overflow-wrap: anywhere;
+    }
+    .fleet-summary-box details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-heading);
+    }
+
+    .fleet-shots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      align-items: start;
+    }
+    .fleet-shot-card {
+      background: var(--bg-page);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      text-align: left;
+      width: 100%;
+      min-width: 0;
+    }
+    .fleet-shot-card img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+      background: var(--bg-hover);
+    }
+    .fleet-shot-name {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-heading);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      width: 100%;
+    }
+    .fleet-shot-meta {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .fleet-action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .fleet-cmd-box {
+      background: var(--code-bg);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .fleet-cmd-pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--text-heading);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      overflow-x: auto;
+    }
+    .fleet-confirm-bar {
+      background: var(--waiting-soft);
+      color: var(--waiting);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .fleet-history-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .fleet-history-list li {
+      overflow-wrap: anywhere;
     }
 
     .sidebar-spacer { flex: 1; }
@@ -1210,7 +1650,7 @@
 
     /* Responsive Breakpoints */
     @media (max-width: 1024px) {
-      .split-grid {
+      .split-grid, .fleet-master-detail {
         grid-template-columns: minmax(0, 1fr);
       }
       .cap-grid, .preset-grid {
@@ -1273,7 +1713,7 @@
       .rollup-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      .cap-grid, .preset-grid, .form-grid {
+      .cap-grid, .preset-grid, .form-grid, .fleet-gates-grid, .fleet-shots-grid, .fleet-action-grid {
         grid-template-columns: minmax(0, 1fr);
       }
       .worker-row {
@@ -1285,6 +1725,11 @@
         gap: 4px;
       }
       .page-title { font-size: 18px; }
+      .sidebar button, .page-actions button, #view-fleet button, #view-fleet select, #view-fleet input {
+        min-height: 44px;
+        min-width: 44px;
+      }
+      .fleet-uri-row { flex-wrap: wrap; }
     }
 
     @media (max-width: 360px) {
@@ -1317,6 +1762,11 @@
         <button type="button" class="nav-item" data-view="radar" aria-current="page">
           <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="2.5"/><path d="M10 10l4.5-4.5"/></svg>
           <span class="nav-label" data-i18n="nav_radar">Radar</span>
+        </button>
+        <button type="button" class="nav-item nav-item-fleet" data-view="fleet" id="navFleetBtn">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="3.5" width="6" height="5" rx="1"/><rect x="11.5" y="3.5" width="6" height="5" rx="1"/><rect x="2.5" y="11.5" width="6" height="5" rx="1"/><rect x="11.5" y="11.5" width="6" height="5" rx="1"/><path d="M8.5 6h3M8.5 14h3M10 6v8"/></svg>
+          <span class="nav-label" data-i18n="nav_fleet">Fleet SSS</span>
+          <span class="nav-badge neutral" id="navFleetBadge" style="display:none;">0/0</span>
         </button>
         <button type="button" class="nav-item" data-view="caps">
           <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="11" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="11" width="6" height="6" rx="1.2"/><rect x="11" y="11" width="6" height="6" rx="1.2"/></svg>
@@ -1363,6 +1813,8 @@
             <button type="button" class="btn-primary" id="goLauncherBtn" data-i18n="launch_new">Launch Swarm</button>
           </div>
         </div>
+
+        <div id="radarFleetBanner" class="fleet-context-strip" style="display:none;"></div>
 
         <div class="rollup-grid" id="rollupGrid"></div>
         <div class="seg-bar" id="segBar" role="img" aria-label="4-state progress distribution"></div>
@@ -1529,6 +1981,57 @@
         <div id="aidHostNotice" class="status-note" style="display:none;"></div>
         <div class="alert-list" id="alertList"></div>
       </section>
+
+      <!-- View 6: Multi-Session Fleet SSS Overview -->
+      <section class="view-panel" id="view-fleet" aria-labelledby="fleetTitle">
+        <div class="page-head">
+          <div class="page-head-left">
+            <h1 class="page-title" id="fleetTitle" data-i18n="fleet_title">Fleet SSS Overview</h1>
+            <div class="page-meta" id="fleetMeta"></div>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="btn-soft" id="fleetValidateBtn" data-i18n="fleet_validate">Validate Gates</button>
+            <button type="button" class="btn-soft" id="fleetReportBtn" data-i18n="fleet_report">Generate Report</button>
+            <button type="button" class="btn-primary" id="fleetArchiveAllBtn" data-i18n="fleet_archive_done">Archive Delivered</button>
+          </div>
+        </div>
+
+        <div id="fleetArchiveConfirmBar" class="fleet-confirm-bar" style="display:none;" role="region" aria-label="Archive confirmation">
+          <span id="fleetArchiveConfirmText"></span>
+          <div class="page-actions">
+            <button type="button" class="btn-primary" id="fleetConfirmArchiveExecBtn" data-i18n="fleet_confirm_archive">Confirm Archive</button>
+            <button type="button" class="btn-soft" id="fleetCancelArchiveBtn" data-i18n="fleet_cancel">Cancel</button>
+          </div>
+        </div>
+
+        <div class="fleet-toolbar">
+          <div class="fleet-switcher-group">
+            <label class="fleet-switcher-label" for="fleetCampaignSelect" data-i18n="fleet_campaign">Campaign</label>
+            <select id="fleetCampaignSelect" class="fleet-select"></select>
+            <span id="fleetStatusPill"></span>
+          </div>
+          <div class="fleet-group-meta mono" id="fleetGroupMeta"></div>
+        </div>
+
+        <div class="rollup-grid" id="fleetKpiGrid"></div>
+        <div class="seg-bar" id="fleetSegBar" role="img" aria-label="Fleet 7-state distribution"></div>
+
+        <div class="fleet-filter-bar">
+          <div class="chip-strip" id="fleetFilterStrip" role="group" aria-label="Filter sub-sessions by state">
+            <button type="button" class="chip-btn" data-fleet-filter="all" aria-pressed="true" data-i18n="fleet_flt_all">All</button>
+            <button type="button" class="chip-btn" data-fleet-filter="active" aria-pressed="false" data-i18n="fleet_flt_active">Active / Rework</button>
+            <button type="button" class="chip-btn" data-fleet-filter="review" aria-pressed="false" data-i18n="fleet_flt_review">Review 🧪</button>
+            <button type="button" class="chip-btn" data-fleet-filter="done" aria-pressed="false" data-i18n="fleet_flt_done">Delivered ✅</button>
+            <button type="button" class="chip-btn" data-fleet-filter="archived" aria-pressed="false" data-i18n="fleet_flt_archived">Archived 📦</button>
+          </div>
+          <span class="fleet-group-meta mono" id="fleetVisibleCount"></span>
+        </div>
+
+        <div class="fleet-master-detail">
+          <div class="fleet-session-list" id="fleetSessionList" role="listbox" aria-label="Fleet sub-sessions"></div>
+          <div class="fleet-detail" id="fleetDetailDrawer" aria-label="Selected sub-session details"></div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -1542,6 +2045,7 @@
       const I18N = {
         en: {
           nav_radar: 'Radar',
+          nav_fleet: 'Fleet SSS',
           nav_caps: '12-Cap Audit',
           nav_graph: 'Graph',
           nav_launcher: 'Launcher',
@@ -1609,10 +2113,38 @@
           initializing: 'Initializing Swarm…',
           refreshed: 'Refreshed',
           search_ph: 'Filter by @agent, #seq, #channel, or keyword...',
-          goal_ph: 'Optional custom objective...'
+          goal_ph: 'Optional custom objective...',
+          fleet_title: 'Fleet SSS Overview',
+          fleet_campaign: 'Campaign',
+          fleet_validate: 'Validate Gates',
+          fleet_report: 'Generate Report',
+          fleet_archive_done: 'Archive Delivered',
+          fleet_confirm_archive: 'Confirm Archive',
+          fleet_cancel: 'Cancel',
+          fleet_flt_all: 'All',
+          fleet_flt_active: 'Active / Rework',
+          fleet_flt_review: 'Review 🧪',
+          fleet_flt_done: 'Delivered ✅',
+          fleet_flt_archived: 'Archived 📦',
+          fleet_kpi_progress: 'Delivery Progress',
+          fleet_kpi_workers: 'Fleet Workers',
+          fleet_kpi_rework: 'Rework Rounds',
+          fleet_kpi_archived: 'Archived Slices',
+          fleet_copy_uri: 'Copy conversation://',
+          fleet_gates_heading: '4 Admission Gates',
+          fleet_handoff_heading: 'HANDOFF.json & DELIVERY.md',
+          fleet_shots_heading: 'Screenshots',
+          fleet_actions_heading: 'Slice Actions',
+          fleet_history_heading: 'Rework & Delivery Trajectory',
+          fleet_reason_label: 'Rework reason or new task',
+          fleet_channel_label: 'Channel',
+          fleet_no_fleets: 'No multi-session fleets detected yet. Launch one with swarm_fleet.py or /superswarm sss.',
+          fleet_no_match: 'No sub-sessions match the selected state filter.',
+          fleet_open_tab: 'Open Fleet SSS'
         },
         zh: {
           nav_radar: '雷达总览',
+          nav_fleet: '舰队总览 (Fleet SSS)',
           nav_caps: '12项能力审计',
           nav_graph: '拓扑与泳道',
           nav_launcher: '发射台',
@@ -1680,7 +2212,34 @@
           initializing: '正在初始化蜂群…',
           refreshed: '已刷新',
           search_ph: '按 @agent、#seq、#channel 或关键词筛选...',
-          goal_ph: '可选自定义目标...'
+          goal_ph: '可选自定义目标...',
+          fleet_title: '舰队总览 (Fleet SSS)',
+          fleet_campaign: '战役切换',
+          fleet_validate: '校验门禁',
+          fleet_report: '生成战报',
+          fleet_archive_done: '归档全部已交付',
+          fleet_confirm_archive: '确认执行归档',
+          fleet_cancel: '取消',
+          fleet_flt_all: '全部',
+          fleet_flt_active: '进行中 / 返工',
+          fleet_flt_review: '待验收 🧪',
+          fleet_flt_done: '已交付 ✅',
+          fleet_flt_archived: '已归档 📦',
+          fleet_kpi_progress: '战役交付进度',
+          fleet_kpi_workers: '全舰队 Workers',
+          fleet_kpi_rework: '返工轮次',
+          fleet_kpi_archived: '已归档切片',
+          fleet_copy_uri: '复制 conversation://',
+          fleet_gates_heading: '4 项准入门禁',
+          fleet_handoff_heading: 'HANDOFF.json 与 DELIVERY.md 摘要',
+          fleet_shots_heading: '实图截图证据',
+          fleet_actions_heading: '子会话调度与返工',
+          fleet_history_heading: '迭代与交接轨迹',
+          fleet_reason_label: '返工原因或追加新任务',
+          fleet_channel_label: '执行通道',
+          fleet_no_fleets: '尚未发现多会话舰队。可通过 swarm_fleet.py 或 /superswarm sss 启动。',
+          fleet_no_match: '当前状态筛选下暂无子会话。',
+          fleet_open_tab: '进入舰队总览'
         }
       };
 
@@ -1754,6 +2313,214 @@
       ];
 
       /* ---------------- Built-in Demo Dataset (Privacy-Safe) ---------------- */
+      const FLEET_STATE_META = {
+        boot:     { icon: '⚡', label_zh: '自举中', label_en: 'Booting',   tone: 'moving' },
+        running:  { icon: '🔄', label_zh: '并行中', label_en: 'Running',   tone: 'moving' },
+        rework:   { icon: '🔁', label_zh: '返工中', label_en: 'Rework',    tone: 'waiting' },
+        blocked:  { icon: '⚠️', label_zh: '阻塞待决', label_en: 'Blocked', tone: 'stuck' },
+        review:   { icon: '🧪', label_zh: '待验收', label_en: 'In Review', tone: 'review' },
+        done:     { icon: '✅', label_zh: '已交付', label_en: 'Delivered', tone: 'done' },
+        archived: { icon: '📦', label_zh: '已归档', label_en: 'Archived',  tone: 'not_started' }
+      };
+
+      const DEMO_FLEETS = [
+        {
+          schema: 'superswarm.fleet.v2',
+          fleet_id: 'motionarena-top8-20261226',
+          fleet_tag: 'ma-top8',
+          group_id: 'fleet-motionarena-top8-20261226',
+          title: 'MA-Top8',
+          parent_conversation_id: '8de88c81-6d83-4a54-b688-b1a764286d29',
+          manifest_path: 'brain/8de88c81/scratch/fleet_manifest.json',
+          report_path: 'MotionArena/top8/FLEET_REPORT.md',
+          launched_at: '2026-12-26T02:11:36Z',
+          updated_at: '2026-12-26T02:57:00Z',
+          status: 'done',
+          progress_pct: 100,
+          counts: { total_sessions: 4, boot: 0, running: 0, rework: 0, blocked: 0, review: 0, done: 4, archived: 0, active: 0, delivered: 4, pinned: 0, starred: 0 },
+          total_workers: 22,
+          running_workers: 0,
+          rework_rounds: 0,
+          gates_summary: { tests_passed: 4, ui_kb: 4, boundary_clean: 4, handoff_ok: 4, all_passed: 4, total: 4 },
+          sessions: [
+            {
+              slice: 'core', label: 'S1/4 · Core', conversation_id: 'db568bbd-d589-46b7-9674-5b88c9b2db10', short_id: 'db568bbd',
+              conversation_uri: 'conversation://db568bbd-d589-46b7-9674-5b88c9b2db10',
+              title: '[MA-Top8][S1/4 · Core] 协议内核+双轨隔离+BYOK-WS · SwarmPro',
+              sidebar_title: '✅ [MA-Top8][S1/4 · Core] 协议内核+双轨隔离+BYOK-WS',
+              state: 'done', state_icon: '✅', state_badge: '✅', round: 1, max_rework_rounds: 3, rework_rounds: 0,
+              pinned: false, starred: false, archived: false, tags: ['fleet:ma-top8', 'role:slice', 'slice:core', 'state:done'],
+              model: 'pro', channel_hint: 'handoff-spawn', swarm_active: true, has_plan_json: true, goal_title: 'S1 Core', planned_tasks: 5,
+              worker_count: 5, running_workers: 0,
+              workers: [
+                { name: 'core-protocol', role: 'worker', phase: 'DONE', state: 'done', killed: false, last_seq: 11 },
+                { name: 'core-byok-ws', role: 'worker', phase: 'DONE', state: 'done', killed: false, last_seq: 12 },
+                { name: 'core-ui', role: 'worker', phase: 'DONE', state: 'done', killed: false, last_seq: 13 },
+                { name: 'core-verifier', role: 'worker', phase: 'DONE', state: 'done', killed: false, last_seq: 14 },
+                { name: 'monitor', role: 'worker', phase: 'IDLE', state: 'waiting', killed: false, last_seq: 6 }
+              ],
+              board: { message_count: 14, last_seq: 14, last_agent: 'coordinator', last_time: '10:23', last_excerpt: '#14 @coordinator: [done] S1 Core 14/14 PASS, ui-kb exit 0, HANDOFF.json written.', board_done: true },
+              gates: {
+                tests_passed: true, ui_kb: true, boundary_clean: true, handoff_ok: true, all_passed: true,
+                details: {
+                  tests_passed: { status: 'pass', ok: true, label: '14/14 PASS', command: 'node --test <WORKSPACE>/<REDACTED_PATH>' },
+                  ui_kb: { status: 'pass', ok: true, label: 'exit 0', exit_code: 0 },
+                  boundary_clean: { status: 'pass', ok: true, label: '0 越界', missing_files: [], violated_files: [] },
+                  handoff_ok: { status: 'pass', ok: true, label: 'R1 已签收', schema: 'superswarm.handoff.v1', round: 1 }
+                }
+              },
+              handoff: {
+                exists: true, path: '<WORKSPACE>/<REDACTED_PATH>', schema: 'superswarm.handoff.v1', status: 'done', round: 1,
+                tests_passed: true, tests_command: 'node --test <WORKSPACE>/<REDACTED_PATH>',
+                test_summary: '14/14 passed across 7 suites (1.21s): 100-seed deterministic replays, P-256 ES256 attestation, Zero-Key-Custody, RFC-6455 BYOK WS. ui-kb audit exit 0.',
+                files_created: ['top8/core/protocol.mjs', 'top8/core/track-isolation.mjs', 'top8/core/byok-ws-gateway.mjs', 'top8/core/routes.mjs', 'js/top8-byok-onboard.js', 'top8/core/preview.html', 'top8/core/test_core.mjs'],
+                files_missing: [], routes_prefix: '/api/top8/core/*', global_mount: 'window.MotionArenaTop8.core',
+                ui_preview_html: '<WORKSPACE>/<REDACTED_PATH>', notes: ['WS upgrade route: /api/top8/core/byok/ws']
+              },
+              delivery: { exists: false, path: '<WORKSPACE>/<REDACTED_PATH>', excerpt: '' },
+              screenshots: [
+                { name: 'core_preview_1440x900_light.png', path: '~/.gemini/antigravity/brain/237c1840-fb28-4da7-a3e0-cf434a652fff/core_preview_1440x900_light.png', exists: true },
+                { name: 'core_preview_1440x900_dark.png', path: '~/.gemini/antigravity/brain/237c1840-fb28-4da7-a3e0-cf434a652fff/core_preview_1440x900_dark.png', exists: true }
+              ],
+              rework_files: [],
+              rework_history: [{ round: 1, kind: 'delivery', verdict: 'accepted', summary: '14/14 tests PASS + ui-kb exit 0 + 0 boundary violations' }],
+              updated_at: '2026-12-26T02:23:00Z'
+            },
+            {
+              slice: 'radar', label: 'S2/4 · Radar', conversation_id: 'f45102c5-440e-4cb3-8129-5bf0a8ff80c9', short_id: 'f45102c5',
+              conversation_uri: 'conversation://f45102c5-440e-4cb3-8129-5bf0a8ff80c9',
+              title: '[MA-Top8][S2/4 · Radar] 激进诚实+3档位帕累托+双时钟 · SwarmPro',
+              sidebar_title: '✅ [MA-Top8][S2/4 · Radar] 激进诚实+3档位帕累托+双时钟',
+              state: 'done', state_icon: '✅', state_badge: '✅', round: 1, max_rework_rounds: 3, rework_rounds: 0,
+              pinned: false, starred: false, archived: false, tags: ['fleet:ma-top8', 'role:slice', 'slice:radar', 'state:done'],
+              model: 'pro', channel_hint: 'handoff-spawn', swarm_active: true, has_plan_json: true, goal_title: 'S2 Radar', planned_tasks: 7,
+              worker_count: 7, running_workers: 0,
+              workers: [
+                { name: 'radar-honesty', role: 'worker', phase: 'DONE', state: 'done', killed: false, last_seq: 11 },
+                { name: 'radar-pareto', role: 'worker', phase: 'DONE', state: 'done', killed: false, last_seq: 12 },
+                { name: 'radar-clock', role: 'worker', phase: 'DONE', state: 'done', killed: false, last_seq: 13 },
+                { name: 'radar-routes', role: 'worker', phase: 'DONE', state: 'done', killed: false, last_seq: 14 },
+                { name: 'radar-ui', role: 'worker', phase: 'DONE', state: 'done', killed: false, last_seq: 15 },
+                { name: 'radar-verifier', role: 'worker', phase: 'DONE', state: 'done', killed: false, last_seq: 17 },
+                { name: 'monitor', role: 'worker', phase: 'IDLE', state: 'waiting', killed: false, last_seq: 8 }
+              ],
+              board: { message_count: 17, last_seq: 17, last_agent: 'coordinator', last_time: '10:29', last_excerpt: '#17 @coordinator: [done] 9/9 gates PASS, ui-kb exit 0 (0 warn), 6 screenshots.', board_done: true },
+              gates: {
+                tests_passed: true, ui_kb: true, boundary_clean: true, handoff_ok: true, all_passed: true,
+                details: {
+                  tests_passed: { status: 'pass', ok: true, label: '9/9 PASS', command: 'node --test <WORKSPACE>/<REDACTED_PATH>' },
+                  ui_kb: { status: 'pass', ok: true, label: 'exit 0 (0 warn)', exit_code: 0 },
+                  boundary_clean: { status: 'pass', ok: true, label: '0 越界', missing_files: [], violated_files: [] },
+                  handoff_ok: { status: 'pass', ok: true, label: 'R1 已签收', schema: 'superswarm.handoff.v1', round: 1 }
+                }
+              },
+              handoff: {
+                exists: true, path: '<WORKSPACE>/<REDACTED_PATH>', schema: 'superswarm.handoff.v1', status: 'done', round: 1,
+                tests_passed: true, tests_command: 'node --test <WORKSPACE>/<REDACTED_PATH>',
+                test_summary: '9/9 gates PASS (2443ms): Glicko-2 RD<=65, Bootstrap 1000 iter, weight cap <=0.25, 3-tier Pareto, Dual-Clock 45s chess clock + 60s hang fuse. ui-kb exit 0 (0 warnings).',
+                files_created: ['top8/radar/honesty-gating.mjs', 'top8/radar/pareto-engine.mjs', 'top8/radar/dual-clock.mjs', 'top8/radar/routes.mjs', 'js/top8-radar-pareto.js', 'top8/radar/preview.html', 'top8/radar/test_radar.mjs'],
+                files_missing: [], routes_prefix: '/api/top8/radar/*', global_mount: 'window.MotionArenaTop8.radar',
+                ui_preview_html: '<WORKSPACE>/<REDACTED_PATH>', notes: []
+              },
+              delivery: { exists: false, path: '<WORKSPACE>/<REDACTED_PATH>', excerpt: '' },
+              screenshots: [
+                { name: 'radar-1440x900-light.png', path: '~/.gemini/antigravity/brain/f1117854-95bf-46d4-8dfb-f2c0bb66d094/radar-1440x900-light.png', exists: true },
+                { name: 'radar-1440x900-dark.png', path: '~/.gemini/antigravity/brain/f1117854-95bf-46d4-8dfb-f2c0bb66d094/radar-1440x900-dark.png', exists: true }
+              ],
+              rework_files: [],
+              rework_history: [{ round: 1, kind: 'delivery', verdict: 'accepted', summary: '9/9 gates PASS + ui-kb exit 0 (0 warn)' }],
+              updated_at: '2026-12-26T02:29:00Z'
+            },
+            {
+              slice: 'funnel', label: 'S3/4 · Funnel', conversation_id: 'a298aab3-5c16-4158-9575-933524787fd6', short_id: 'a298aab3',
+              conversation_uri: 'conversation://a298aab3-5c16-4158-9575-933524787fd6',
+              title: '[MA-Top8][S3/4 · Funnel] 四层L0-L3漏斗+反女巫挑战券 · SwarmPro',
+              sidebar_title: '✅ [MA-Top8][S3/4 · Funnel] 四层L0-L3漏斗+反女巫挑战券',
+              state: 'done', state_icon: '✅', state_badge: '✅', round: 1, max_rework_rounds: 3, rework_rounds: 0,
+              pinned: false, starred: false, archived: false, tags: ['fleet:ma-top8', 'role:slice', 'slice:funnel', 'state:done'],
+              model: 'pro', channel_hint: 'handoff-spawn', swarm_active: true, has_plan_json: true, goal_title: 'S3 Funnel', planned_tasks: 5,
+              worker_count: 5, running_workers: 0,
+              workers: [
+                { name: 'funnel-ghost', role: 'worker', phase: 'DONE', state: 'done', killed: false, last_seq: 11 },
+                { name: 'funnel-breaker-ticket', role: 'worker', phase: 'DONE', state: 'done', killed: false, last_seq: 12 },
+                { name: 'funnel-ui', role: 'worker', phase: 'DONE', state: 'done', killed: false, last_seq: 13 },
+                { name: 'funnel-verifier', role: 'worker', phase: 'DONE', state: 'done', killed: false, last_seq: 15 },
+                { name: 'monitor', role: 'worker', phase: 'IDLE', state: 'waiting', killed: false, last_seq: 7 }
+              ],
+              board: { message_count: 15, last_seq: 15, last_agent: 'coordinator', last_time: '10:30', last_excerpt: '#15 @coordinator: [done] 7/7 passed, L0 1200 reqs p99=1463ms, L1 budget cap $20.', board_done: true },
+              gates: {
+                tests_passed: true, ui_kb: true, boundary_clean: true, handoff_ok: true, all_passed: true,
+                details: {
+                  tests_passed: { status: 'pass', ok: true, label: '7/7 PASS', command: 'node --test <WORKSPACE>/<REDACTED_PATH>' },
+                  ui_kb: { status: 'pass', ok: true, label: 'exit 0', exit_code: 0 },
+                  boundary_clean: { status: 'pass', ok: true, label: '0 越界', missing_files: [], violated_files: [] },
+                  handoff_ok: { status: 'pass', ok: true, label: 'R1 已签收', schema: 'superswarm.handoff.v1', round: 1 }
+                }
+              },
+              handoff: {
+                exists: true, path: '<WORKSPACE>/<REDACTED_PATH>', schema: 'superswarm.handoff.v1', status: 'done', round: 1,
+                tests_passed: true, tests_command: 'node --test <WORKSPACE>/<REDACTED_PATH>',
+                test_summary: '7/7 passed (6144ms): L0_FLOOD 1200 reqs 0 errors p99=1463.85ms; L1_FLOOD 6460 reqs daily cap $20.00. ui-kb exit 0.',
+                files_created: ['top8/funnel/ghost-cache.mjs', 'top8/funnel/budget-breaker.mjs', 'top8/funnel/ticket-engine.mjs', 'top8/funnel/routes.mjs', 'js/top8-funnel-lobby.js', 'top8/funnel/preview.html', 'top8/funnel/test_funnel.mjs'],
+                files_missing: [], routes_prefix: '/api/top8/funnel/*', global_mount: 'window.MotionArenaTop8.funnel',
+                ui_preview_html: '<WORKSPACE>/<REDACTED_PATH>', notes: []
+              },
+              delivery: { exists: false, path: '<WORKSPACE>/<REDACTED_PATH>', excerpt: '' },
+              screenshots: [
+                { name: 'funnel_light_1440x900.png', path: '~/.gemini/antigravity/brain/44b2a10e-b72b-4151-9ee9-9a2b6b5bec77/funnel_light_1440x900.png', exists: true },
+                { name: 'funnel_dark_1440x900.png', path: '~/.gemini/antigravity/brain/44b2a10e-b72b-4151-9ee9-9a2b6b5bec77/funnel_dark_1440x900.png', exists: true }
+              ],
+              rework_files: [],
+              rework_history: [{ round: 1, kind: 'delivery', verdict: 'accepted', summary: '7/7 passed + L0/L1 flood caps verified' }],
+              updated_at: '2026-12-26T02:30:00Z'
+            },
+            {
+              slice: 'media', label: 'S4/4 · Media', conversation_id: '01895af3-d7a9-4aef-bb6b-0d0bd111855e', short_id: '01895af3',
+              conversation_uri: 'conversation://01895af3-d7a9-4aef-bb6b-0d0bd111855e',
+              title: '[MA-Top8][S4/4 · Media] 同种子分屏HUD+六维卡+WebCodecs · SwarmPro',
+              sidebar_title: '✅ [MA-Top8][S4/4 · Media] 同种子分屏HUD+六维卡+WebCodecs',
+              state: 'done', state_icon: '✅', state_badge: '✅', round: 1, max_rework_rounds: 3, rework_rounds: 0,
+              pinned: false, starred: false, archived: false, tags: ['fleet:ma-top8', 'role:slice', 'slice:media', 'state:done'],
+              model: 'pro', channel_hint: 'handoff-spawn', swarm_active: true, has_plan_json: true, goal_title: 'S4 Media', planned_tasks: 5,
+              worker_count: 5, running_workers: 0,
+              workers: [
+                { name: 'media-engine', role: 'worker', phase: 'DONE', state: 'done', killed: false, last_seq: 11 },
+                { name: 'media-power-worker', role: 'worker', phase: 'DONE', state: 'done', killed: false, last_seq: 12 },
+                { name: 'media-ui', role: 'worker', phase: 'DONE', state: 'done', killed: false, last_seq: 13 },
+                { name: 'media-verifier', role: 'worker', phase: 'DONE', state: 'done', killed: false, last_seq: 15 },
+                { name: 'monitor', role: 'worker', phase: 'IDLE', state: 'waiting', killed: false, last_seq: 7 }
+              ],
+              board: { message_count: 15, last_seq: 15, last_agent: 'coordinator', last_time: '10:33', last_excerpt: '#15 @coordinator: [done] 11/11 PASS, Tier-1 zero-$ guard & 9:16 local export verified.', board_done: true },
+              gates: {
+                tests_passed: true, ui_kb: true, boundary_clean: true, handoff_ok: true, all_passed: true,
+                details: {
+                  tests_passed: { status: 'pass', ok: true, label: '11/11 PASS', command: 'node --test <WORKSPACE>/<REDACTED_PATH>' },
+                  ui_kb: { status: 'pass', ok: true, label: 'exit 0', exit_code: 0 },
+                  boundary_clean: { status: 'pass', ok: true, label: '0 越界', missing_files: [], violated_files: [] },
+                  handoff_ok: { status: 'pass', ok: true, label: 'R1 已签收', schema: 'superswarm.handoff.v1', round: 1 }
+                }
+              },
+              handoff: {
+                exists: true, path: '<WORKSPACE>/<REDACTED_PATH>', schema: 'superswarm.handoff.v1', status: 'done', round: 1,
+                tests_passed: true, tests_command: 'node --test <WORKSPACE>/<REDACTED_PATH>',
+                test_summary: '11/11 passed (1638ms); ui-kb audit exit 0; Tier-1 zero-$ + UNVERIFIED CUSTOM HARNESS enforced; local 9:16 PNG export 444.6 KB with 0 server POSTs.',
+                files_created: ['top8/media/highlight-detector.mjs', 'top8/media/arena-power-card.mjs', 'top8/media/offline-worker-30fps.mjs', 'top8/media/routes.mjs', 'js/top8-media-studio.js', 'top8/media/preview.html', 'top8/media/test_media.mjs'],
+                files_missing: [], routes_prefix: '/api/top8/media/*', global_mount: 'window.MotionArenaTop8.media',
+                ui_preview_html: '<WORKSPACE>/<REDACTED_PATH>', notes: []
+              },
+              delivery: { exists: false, path: '<WORKSPACE>/<REDACTED_PATH>', excerpt: '' },
+              screenshots: [
+                { name: 'light_1440x900.png', path: '~/.gemini/antigravity/brain/380d08b3-883c-4854-97f7-dba62f299aed/scratch/light_1440x900.png', exists: true },
+                { name: 'dark_1440x900.png', path: '~/.gemini/antigravity/brain/380d08b3-883c-4854-97f7-dba62f299aed/scratch/dark_1440x900.png', exists: true }
+              ],
+              rework_files: [],
+              rework_history: [{ round: 1, kind: 'delivery', verdict: 'accepted', summary: '11/11 PASS + 10 screenshots verified' }],
+              updated_at: '2026-12-26T02:33:00Z'
+            }
+          ]
+        }
+      ];
+
       const DEMO_SWARMS = [
         {
           id: 'demo-turbo-11',
@@ -2001,7 +2768,16 @@
         livePolling: true,
         pollTimer: null,
         pollInFlight: false,
-        toastTimer: null
+        toastTimer: null,
+        fleets: DEMO_FLEETS.map((f) => JSON.parse(JSON.stringify(f))),
+        activeFleet: null,
+        selectedFleetId: DEMO_FLEETS[0].fleet_id,
+        selectedSlice: DEMO_FLEETS[0].sessions[0].slice,
+        fleetFilter: 'all',
+        fleetPendingCmd: null,
+        fleetActionDraft: '',
+        fleetActionChannel: 'auto',
+        fleetArchiveConfirmOpen: false
       };
 
       /* ---------------- DOM Helpers ---------------- */
@@ -2027,7 +2803,10 @@
       function applyDocumentTheme(theme) {
         const next = theme === 'dark' ? 'dark' : 'light';
         state.theme = next;
+        document.documentElement.classList.add('theme-switching');
         document.documentElement.setAttribute('data-theme', next);
+        void document.documentElement.offsetHeight;
+        document.documentElement.classList.remove('theme-switching');
         const btn = $('themeToggle');
         if (btn) btn.textContent = next === 'dark' ? t('theme_light') : t('theme_dark');
       }
@@ -2202,6 +2981,13 @@
                 state.detail = normalized;
               }
             }
+            const fleetRes = await callToolSafe('app_fleet_action', {
+              action: 'fleet_refresh',
+              swarm_id: targetId
+            });
+            if (fleetRes) {
+              ingestFleetPayload(fleetRes);
+            }
           }
           renderAll();
           if (!silent) showToast(t('refreshed'));
@@ -2264,6 +3050,547 @@
         const badge = $('navAlertBadge');
         badge.textContent = String(alertCount);
         badge.style.display = alertCount > 0 ? 'inline-flex' : 'none';
+
+        const fleetBtn = $('navFleetBtn');
+        const fleetBadge = $('navFleetBadge');
+        const activeOrFirst = state.activeFleet || getSelectedFleet();
+        if (fleetBtn && fleetBadge) {
+          fleetBtn.classList.toggle('is-fleet-active', Boolean(state.activeFleet));
+          if (activeOrFirst && activeOrFirst.counts) {
+            const deliv = Number(activeOrFirst.counts.delivered ?? ((activeOrFirst.counts.done || 0) + (activeOrFirst.counts.archived || 0)));
+            const tot = Number(activeOrFirst.counts.total_sessions || (activeOrFirst.sessions || []).length || 0);
+            fleetBadge.textContent = `${deliv}/${tot}`;
+            fleetBadge.className = state.activeFleet ? 'nav-badge fleet-live' : 'nav-badge neutral';
+            fleetBadge.style.display = 'inline-flex';
+          } else {
+            fleetBadge.style.display = 'none';
+          }
+        }
+      }
+
+      /* ---------------- Fleet SSS Helpers & Renderer ---------------- */
+      function ingestFleetPayload(sc) {
+        if (!sc || typeof sc !== 'object') return;
+        if (Array.isArray(sc.fleets)) {
+          state.fleets = sc.fleets;
+        }
+        if (sc.active_fleet && typeof sc.active_fleet === 'object') {
+          state.activeFleet = sc.active_fleet;
+          if (!state.fleets.some((f) => f.fleet_id === sc.active_fleet.fleet_id)) {
+            state.fleets = [sc.active_fleet, ...state.fleets];
+          }
+          state.selectedFleetId = sc.active_fleet.fleet_id;
+        } else if (sc.active_fleet === null) {
+          state.activeFleet = null;
+        }
+        if (state.fleets.length > 0 && !state.fleets.some((f) => f.fleet_id === state.selectedFleetId)) {
+          state.selectedFleetId = state.fleets[0].fleet_id;
+        }
+        const curFleet = getSelectedFleet();
+        if (curFleet && Array.isArray(curFleet.sessions) && curFleet.sessions.length > 0) {
+          if (!curFleet.sessions.some((s) => s.slice === state.selectedSlice)) {
+            state.selectedSlice = curFleet.sessions[0].slice;
+          }
+        }
+      }
+
+      function getSelectedFleet() {
+        if (!Array.isArray(state.fleets) || state.fleets.length === 0) return null;
+        return state.fleets.find((f) => f.fleet_id === state.selectedFleetId) || state.fleets[0];
+      }
+
+      function fleetStateMeta(st) {
+        return FLEET_STATE_META[st] || FLEET_STATE_META.boot;
+      }
+
+      function fleetStateLabel(st) {
+        const m = fleetStateMeta(st);
+        return state.lang === 'zh' ? m.label_zh : m.label_en;
+      }
+
+      function fleetStateBadgeHtml(st, round) {
+        const m = fleetStateMeta(st);
+        const prefix = st === 'rework' ? `🔁 R${round || 2}` : m.icon;
+        return `<span class="state-pill state-${m.tone}">${esc(prefix)} ${esc(fleetStateLabel(st))}</span>`;
+      }
+
+      function matchFleetFilter(sess) {
+        if (state.fleetFilter === 'all') return true;
+        if (state.fleetFilter === 'active') return ['boot', 'running', 'rework', 'blocked'].includes(sess.state);
+        return sess.state === state.fleetFilter;
+      }
+
+      function buildLocalFleetCli(fleet, sess, mode, textVal, channel) {
+        const manifest = (fleet && fleet.manifest_path) || 'fleet_manifest.json';
+        const base = `python3 ~/.agents/skills/superswarm/scripts/swarm_fleet.py`;
+        const ch = channel || 'auto';
+        if (mode === 'rework') {
+          const reason = (textVal || '请补齐边缘用例与 DELIVERY.md 并重跑门禁').replace(/"/g, '\\"');
+          return `${base} rework --manifest "${manifest}" --slice "${sess.slice}" --channel "${ch}" --reason "${reason}"`;
+        }
+        if (mode === 'reassign') {
+          const task = (textVal || '追加新需求并更新 HANDOFF.json v2 与 DELIVERY.md').replace(/"/g, '\\"');
+          return `${base} reassign --manifest "${manifest}" --slice "${sess.slice}" --channel "${ch}" --task "${task}"`;
+        }
+        if (mode === 'accept') {
+          return `${base} accept --manifest "${manifest}" --slice "${sess.slice}"`;
+        }
+        if (mode === 'archive') {
+          return `${base} archive --manifest "${manifest}" --slice "${sess.slice}"`;
+        }
+        if (mode === 'unarchive') {
+          return `${base} unarchive --manifest "${manifest}" --slice "${sess.slice}"`;
+        }
+        return `${base} status --manifest "${manifest}" --sync-sidebar`;
+      }
+
+      function renderRadarFleetBanner() {
+        const banner = $('radarFleetBanner');
+        if (!banner) return;
+        const af = state.activeFleet;
+        if (!af) {
+          banner.style.display = 'none';
+          return;
+        }
+        const c = af.counts || {};
+        const deliv = Number(c.delivered ?? ((c.done || 0) + (c.archived || 0)));
+        const tot = Number(c.total_sessions || (af.sessions || []).length || 0);
+        banner.style.display = 'flex';
+        banner.innerHTML = `
+          <div class="fleet-context-left">
+            ${fleetStateBadgeHtml(af.status || 'running', 1)}
+            <strong>${esc(af.title || af.fleet_id)}</strong>
+            <span class="mono" style="color:var(--text-muted);">${deliv}/${tot} (${Number(af.progress_pct || 0)}%) · ${Number(af.total_workers || 0)} workers</span>
+          </div>
+          <button type="button" class="btn-accent-blue" id="jumpFleetFromRadarBtn">${esc(t('fleet_open_tab'))}</button>
+        `;
+        const jumpBtn = $('jumpFleetFromRadarBtn');
+        if (jumpBtn) jumpBtn.addEventListener('click', () => switchView('fleet'));
+      }
+
+      function renderFleetView() {
+        renderRadarFleetBanner();
+        const fleet = getSelectedFleet();
+        const selectEl = $('fleetCampaignSelect');
+        if (selectEl) {
+          if (!state.fleets.length) {
+            selectEl.innerHTML = `<option value="">—</option>`;
+          } else {
+            selectEl.innerHTML = state.fleets.map((f) => {
+              const fc = f.counts || {};
+              const d = Number(fc.delivered ?? ((fc.done || 0) + (fc.archived || 0)));
+              const tot = Number(fc.total_sessions || (f.sessions || []).length || 0);
+              return `<option value="${esc(f.fleet_id)}" ${f.fleet_id === state.selectedFleetId ? 'selected' : ''}>${esc(f.title || f.fleet_id)} (${d}/${tot})</option>`;
+            }).join('');
+          }
+        }
+
+        const confirmBar = $('fleetArchiveConfirmBar');
+        if (confirmBar) {
+          confirmBar.style.display = state.fleetArchiveConfirmOpen && fleet ? 'flex' : 'none';
+          if (state.fleetArchiveConfirmOpen && fleet) {
+            const doneCount = (fleet.sessions || []).filter((s) => s.state === 'done' && !s.archived).length;
+            $('fleetArchiveConfirmText').textContent = state.lang === 'zh'
+              ? `确认将 ${doneCount} 个已交付（✅）子会话移入冷归档（📦，保留完整日志与证据，不删除会话）？`
+              : `Confirm archiving ${doneCount} delivered (✅) sub-session(s) to cold archive (📦, zero deletion)?`;
+          }
+        }
+
+        if (!fleet) {
+          $('fleetMeta').textContent = '';
+          $('fleetStatusPill').innerHTML = '';
+          $('fleetGroupMeta').textContent = '';
+          $('fleetKpiGrid').innerHTML = '';
+          $('fleetSegBar').innerHTML = '';
+          $('fleetVisibleCount').textContent = '';
+          $('fleetSessionList').innerHTML = `<div class="empty-state">${esc(t('fleet_no_fleets'))}</div>`;
+          $('fleetDetailDrawer').innerHTML = `<div class="empty-state">${esc(t('fleet_no_fleets'))}</div>`;
+          return;
+        }
+
+        const sessions = Array.isArray(fleet.sessions) ? fleet.sessions : [];
+        const c = fleet.counts || {};
+        const totalSessions = Number(c.total_sessions || sessions.length || 0);
+        const delivered = Number(c.delivered ?? sessions.filter((s) => s.state === 'done' || s.state === 'archived').length);
+        const archivedCnt = Number(c.archived ?? sessions.filter((s) => s.archived || s.state === 'archived').length);
+        const pinnedCnt = Number(c.pinned ?? sessions.filter((s) => s.pinned).length);
+        const starredCnt = Number(c.starred ?? sessions.filter((s) => s.starred).length);
+        const pct = totalSessions > 0 ? Math.round((delivered / totalSessions) * 100) : 0;
+
+        $('fleetMeta').innerHTML = [
+          `<span class="mono">${esc(fleet.fleet_id)}</span>`,
+          fleet.parent_conversation_id ? `<span class="mono">parent:${esc(String(fleet.parent_conversation_id).slice(0, 8))}</span>` : '',
+          fleet.updated_at ? `<span>${esc(fleet.updated_at)}</span>` : ''
+        ].filter(Boolean).join('');
+        $('fleetStatusPill').innerHTML = fleetStateBadgeHtml(fleet.status || 'done', 1);
+        $('fleetGroupMeta').textContent = `Group: ${fleet.group_id || ('fleet-' + fleet.fleet_id)}`;
+
+        $('fleetKpiGrid').innerHTML = [
+          {
+            label: t('fleet_kpi_progress'),
+            val: `${delivered} / ${totalSessions}`,
+            sub: state.lang === 'zh' ? `${pct}% 切片已签收` : `${pct}% slices delivered`,
+            dot: 'var(--done)'
+          },
+          {
+            label: t('fleet_kpi_workers'),
+            val: String(Number(fleet.total_workers || 0)),
+            sub: state.lang === 'zh' ? `${Number(fleet.running_workers || 0)} 运行中 · ${totalSessions} 子会话` : `${Number(fleet.running_workers || 0)} running · ${totalSessions} slices`,
+            dot: 'var(--moving)'
+          },
+          {
+            label: t('fleet_kpi_rework'),
+            val: `${Number(fleet.rework_rounds || 0)}`,
+            sub: state.lang === 'zh' ? '支持 handoff-spawn / cli-resume' : 'handoff-spawn / cli-resume',
+            dot: 'var(--waiting)'
+          },
+          {
+            label: t('fleet_kpi_archived'),
+            val: `${archivedCnt}`,
+            sub: state.lang === 'zh' ? `${pinnedCnt} 活跃置顶 · ${starredCnt} 星标` : `${pinnedCnt} pinned · ${starredCnt} starred`,
+            dot: 'var(--not-started)'
+          }
+        ].map((k) => `
+          <div class="kpi">
+            <div class="kpi-label"><span class="state-dot" style="background:${k.dot}"></span>${esc(k.label)}</div>
+            <div class="kpi-value">${esc(k.val)}</div>
+            <div class="kpi-sub">${esc(k.sub)}</div>
+          </div>
+        `).join('');
+
+        // 7-state segmented bar
+        const segTot = Math.max(1, totalSessions);
+        const segParts = [
+          { cls: 'seg-moving', v: Number(c.boot || 0) + Number(c.running || 0) },
+          { cls: 'seg-waiting', v: Number(c.rework || 0) },
+          { cls: 'seg-stuck', v: Number(c.blocked || 0) },
+          { cls: 'seg-review', v: Number(c.review || 0) },
+          { cls: 'seg-done', v: Number(c.done || 0) },
+          { cls: 'seg-not_started', v: Number(c.archived || 0) }
+        ].filter((p) => p.v > 0);
+        $('fleetSegBar').innerHTML = segParts.map((p) => `<div class="seg-part ${p.cls}" style="width:${(p.v / segTot) * 100}%"></div>`).join('');
+
+        // Filter counts
+        const fltCounts = {
+          all: sessions.length,
+          active: sessions.filter((s) => ['boot', 'running', 'rework', 'blocked'].includes(s.state)).length,
+          review: sessions.filter((s) => s.state === 'review').length,
+          done: sessions.filter((s) => s.state === 'done').length,
+          archived: sessions.filter((s) => s.state === 'archived').length
+        };
+        $('fleetFilterStrip').querySelectorAll('[data-fleet-filter]').forEach((btn) => {
+          const k = btn.getAttribute('data-fleet-filter');
+          btn.setAttribute('aria-pressed', String(k === state.fleetFilter));
+          btn.textContent = `${t('fleet_flt_' + k)} (${fltCounts[k] || 0})`;
+        });
+
+        const visible = sessions.filter(matchFleetFilter);
+        $('fleetVisibleCount').textContent = `${visible.length}/${sessions.length}`;
+
+        if (!visible.length) {
+          $('fleetSessionList').innerHTML = `<div class="empty-state">${esc(t('fleet_no_match'))}</div>`;
+        } else {
+          if (!visible.some((s) => s.slice === state.selectedSlice)) {
+            state.selectedSlice = visible[0].slice;
+          }
+          $('fleetSessionList').innerHTML = visible.map((s) => {
+            const isSel = s.slice === state.selectedSlice;
+            const g = s.gates || {};
+            const gd = g.details || {};
+            const workers = Array.isArray(s.workers) ? s.workers : [];
+            const dots = workers.map((w) => `<span class="fleet-wdot st-${esc(w.state || 'not_started')}" title="${esc(w.name)} (${esc(w.state || 'unknown')})"></span>`).join('');
+            const testsLbl = (gd.tests_passed && gd.tests_passed.label) || (g.tests_passed ? 'Tests PASS' : 'Tests pending');
+            const uikbLbl = (gd.ui_kb && gd.ui_kb.label) || (g.ui_kb ? 'ui-kb 0' : 'ui-kb pending');
+            const boardExcerpt = (s.board && s.board.last_excerpt) || '';
+            return `
+              <button type="button" class="fleet-lane-card ${s.archived ? 'is-archived' : ''}" role="option" aria-selected="${isSel}" data-fleet-slice="${esc(s.slice)}">
+                <div class="fleet-lane-top">
+                  <div class="fleet-lane-title-wrap">
+                    <div class="fleet-lane-title">${esc(s.sidebar_title || s.title || s.label)}</div>
+                    <div class="fleet-lane-sub mono">
+                      <span>id:${esc(s.short_id || String(s.conversation_id || '').slice(0, 8))}</span>
+                      <span>R${Number(s.round || 1)}</span>
+                      <span>${esc(testsLbl)}</span>
+                      <span>${esc(uikbLbl)}</span>
+                    </div>
+                  </div>
+                  <div class="fleet-lane-flags">
+                    ${s.pinned ? '<span class="fleet-mini-tag mono">PIN</span>' : ''}
+                    ${s.starred ? '<span class="fleet-mini-tag is-star mono">★</span>' : ''}
+                    ${fleetStateBadgeHtml(s.state, s.round)}
+                  </div>
+                </div>
+                <div class="fleet-lane-mid">
+                  <span class="fleet-worker-dots">
+                    <span>Workers(${workers.length}):</span>
+                    ${dots || '<span>—</span>'}
+                  </span>
+                  <span class="mono">${g.all_passed ? '4/4 gates' : 'gates check'}</span>
+                </div>
+                ${boardExcerpt ? `<div class="fleet-lane-board">${esc(boardExcerpt)}</div>` : ''}
+              </button>
+            `;
+          }).join('');
+
+          $('fleetSessionList').querySelectorAll('[data-fleet-slice]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.selectedSlice = btn.getAttribute('data-fleet-slice');
+              state.fleetPendingCmd = null;
+              renderFleetView();
+            });
+          });
+        }
+
+        renderFleetDetailDrawer(fleet, sessions.find((s) => s.slice === state.selectedSlice) || visible[0] || sessions[0]);
+      }
+
+      function renderFleetDetailDrawer(fleet, sess) {
+        const drawer = $('fleetDetailDrawer');
+        if (!drawer) return;
+        if (!sess) {
+          drawer.innerHTML = `<div class="empty-state">${esc(t('fleet_no_match'))}</div>`;
+          return;
+        }
+        const g = sess.gates || {};
+        const gd = g.details || {};
+        const gateCards = [
+          { key: state.lang === 'zh' ? '自动化测试' : 'Tests', info: gd.tests_passed || { status: g.tests_passed ? 'pass' : 'pending', label: g.tests_passed ? 'PASS' : 'Pending' } },
+          { key: state.lang === 'zh' ? 'UI 门禁' : 'UI-KB Gate', info: gd.ui_kb || { status: g.ui_kb ? 'pass' : 'pending', label: g.ui_kb ? 'exit 0' : 'Pending' } },
+          { key: state.lang === 'zh' ? '文件边界' : 'Boundary', info: gd.boundary_clean || { status: g.boundary_clean ? 'pass' : 'pending', label: g.boundary_clean ? '0 越界' : 'Check' } },
+          { key: state.lang === 'zh' ? 'HANDOFF 回执' : 'HANDOFF', info: gd.handoff_ok || { status: g.handoff_ok ? 'pass' : 'pending', label: `R${sess.round || 1}` } }
+        ];
+
+        const ho = sess.handoff || {};
+        const deliv = sess.delivery || {};
+        const shots = Array.isArray(sess.screenshots) ? sess.screenshots : [];
+        const hist = Array.isArray(sess.rework_history) ? sess.rework_history : [];
+        const uri = sess.conversation_uri || `conversation://${sess.conversation_id || ''}`;
+        const nextRound = Number(sess.round || 1) + 1;
+        const files = Array.isArray(ho.files_created) ? ho.files_created : [];
+
+        const cmdHtml = state.fleetPendingCmd && state.fleetPendingCmd.slice === sess.slice
+          ? `
+            <div class="fleet-cmd-box">
+              <div class="fleet-sub-title">
+                <span>${esc(state.fleetPendingCmd.title || 'Command Preview')}</span>
+                <span class="mono" style="font-size:11px;color:var(--text-muted);">${esc(state.fleetPendingCmd.mode || '')}</span>
+              </div>
+              <pre class="fleet-cmd-pre">${esc(state.fleetPendingCmd.command || '')}</pre>
+              <div class="action-bar" style="margin-top:0;">
+                <button type="button" class="btn-soft" id="fleetCopyCmdBtn">${esc(t('copy_cmd'))}</button>
+                ${state.hosted && state.canMessage ? `<button type="button" class="btn-accent-blue" id="fleetSendPromptBtn">${esc(state.lang === 'zh' ? '发送到对话' : 'Send to Chat')}</button>` : ''}
+                ${state.hosted ? `<button type="button" class="btn-primary" id="fleetExecCmdBtn">${esc(state.lang === 'zh' ? '确认立即执行' : 'Confirm Execute')}</button>` : ''}
+              </div>
+            </div>
+          `
+          : '';
+
+        drawer.innerHTML = `
+          <div class="fleet-detail-head">
+            <div class="fleet-uri-row">
+              <span class="fleet-uri-text">${esc(uri)}</span>
+              <button type="button" class="btn-soft" id="fleetCopyUriBtn">${esc(t('fleet_copy_uri'))}</button>
+            </div>
+            <h2 class="fleet-detail-title">${esc(sess.label || sess.slice)} · ${esc(sess.title || '')}</h2>
+            <div class="fleet-detail-sub mono">
+              ${fleetStateBadgeHtml(sess.state, sess.round)}
+              <span>channel:${esc(sess.channel_hint || 'handoff-spawn')}</span> ·
+              <span>model:${esc(sess.model || 'pro')}</span> ·
+              <span>R${Number(sess.round || 1)}/${Number(sess.max_rework_rounds || 3)}</span>
+            </div>
+          </div>
+
+          <div class="fleet-sub-block">
+            <div class="fleet-sub-title"><span>${esc(t('fleet_gates_heading'))}</span><span class="mono">${g.all_passed ? 'PASS' : 'CHECK'}</span></div>
+            <div class="fleet-gates-grid">
+              ${gateCards.map((gc) => `
+                <div class="fleet-gate-item">
+                  <div class="fleet-gate-k"><span>${esc(gc.key)}</span><span class="gate-dot is-${esc(gc.info.status || 'pending')}"></span></div>
+                  <div class="fleet-gate-v">${esc(gc.info.label || gc.info.status || '—')}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="fleet-sub-block">
+            <div class="fleet-sub-title"><span>${esc(t('fleet_handoff_heading'))}</span><span class="mono">${esc(ho.schema || 'v1')}</span></div>
+            <div class="fleet-summary-box">
+              <div><strong>HANDOFF.json</strong>: ${ho.exists ? esc(ho.routes_prefix || ho.status || 'ready') : (state.lang === 'zh' ? '尚未落盘' : 'Not written yet')} ${ho.global_mount ? `<span class="mono">· ${esc(ho.global_mount)}</span>` : ''}</div>
+              ${ho.test_summary ? `<details style="margin-top:6px;"><summary>${state.lang === 'zh' ? '查看测试摘要' : 'Test Summary'} (${files.length} files)</summary><div style="margin-top:6px;">${esc(ho.test_summary)}</div></details>` : ''}
+              ${files.length ? `<div class="file-refs">${files.slice(0, 6).map((f) => `<button type="button" class="file-link" data-fleet-file="${esc(f)}">${esc(f.split('/').pop())}</button>`).join('')}</div>` : ''}
+            </div>
+            <div class="fleet-summary-box">
+              <div><strong>DELIVERY.md</strong>: ${deliv.exists ? esc(deliv.excerpt || 'Ready') : (state.lang === 'zh' ? '尚未生成（可在下轮交付或返工中产出单页交付卡）' : 'Not generated yet')}</div>
+            </div>
+          </div>
+
+          ${shots.length ? `
+          <div class="fleet-sub-block">
+            <div class="fleet-sub-title"><span>${esc(t('fleet_shots_heading'))}</span><span class="mono">${shots.length}</span></div>
+            <div class="fleet-shots-grid">
+              ${shots.slice(0, 6).map((sh) => `
+                <button type="button" class="fleet-shot-card" data-fleet-shot-path="${esc(sh.path || sh.name)}">
+                  ${sh.data_url ? `<img src="${esc(sh.data_url)}" alt="${esc(sh.name || 'screenshot')}" />` : ''}
+                  <span class="fleet-shot-name">${esc(sh.name || 'screenshot.png')}</span>
+                  <span class="fleet-shot-meta">${sh.exists === false ? (state.lang === 'zh' ? '路径未找到' : 'Missing') : (state.lang === 'zh' ? '点击打开 / 复制路径' : 'Open / copy path')}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>` : ''}
+
+          <div class="fleet-sub-block">
+            <div class="fleet-sub-title"><span>${esc(t('fleet_actions_heading'))}</span></div>
+            <div class="field">
+              <label class="field-label" for="fleetActionInput">${esc(t('fleet_reason_label'))}</label>
+              <input id="fleetActionInput" type="text" class="text-input" value="${esc(state.fleetActionDraft)}" placeholder="${state.lang === 'zh' ? '输入返工原因或追加新任务…' : 'Enter rework reason or new task…'}" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="fleetChannelSelect">${esc(t('fleet_channel_label'))}</label>
+              <select id="fleetChannelSelect" class="select-input">
+                <option value="auto" ${state.fleetActionChannel === 'auto' ? 'selected' : ''}>auto (${esc(sess.channel_hint || 'handoff-spawn')})</option>
+                <option value="handoff-spawn" ${state.fleetActionChannel === 'handoff-spawn' ? 'selected' : ''}>handoff-spawn (桌面热交接)</option>
+                <option value="cli-resume" ${state.fleetActionChannel === 'cli-resume' ? 'selected' : ''}>cli-resume (agy --resume)</option>
+                <option value="in-place-only" ${state.fleetActionChannel === 'in-place-only' ? 'selected' : ''}>in-place-only (原会话提示词)</option>
+              </select>
+            </div>
+            <div class="fleet-action-grid">
+              <button type="button" class="btn-accent-amber" data-fleet-op="rework">🔁 ${state.lang === 'zh' ? `退回返工 (R${nextRound})` : `Rework (R${nextRound})`}</button>
+              <button type="button" class="btn-soft" data-fleet-op="reassign">➕ ${state.lang === 'zh' ? '复派新任务' : 'Reassign'}</button>
+              <button type="button" class="btn-accent-blue" data-fleet-op="accept">✅ ${state.lang === 'zh' ? '验收通过' : 'Accept'}</button>
+              <button type="button" class="btn-soft" data-fleet-op="${sess.archived ? 'unarchive' : 'archive'}">${sess.archived ? (state.lang === 'zh' ? '📤 恢复归档' : '📤 Unarchive') : (state.lang === 'zh' ? '📦 移入归档' : '📦 Archive')}</button>
+            </div>
+            ${cmdHtml}
+          </div>
+
+          <div class="fleet-sub-block">
+            <div class="fleet-sub-title"><span>${esc(t('fleet_history_heading'))}</span><span class="mono">${hist.length}</span></div>
+            <ul class="fleet-history-list">
+              ${hist.length ? hist.map((h) => `<li><strong>R${Number(h.round || 1)}</strong> [${esc(h.verdict || h.kind || 'log')}] ${esc(h.summary || h.reason || '')}</li>`).join('') : `<li>${state.lang === 'zh' ? 'R1 首轮记录' : 'R1 initial round'}</li>`}
+            </ul>
+          </div>
+        `;
+
+        // Wire detail drawer events
+        const copyUriBtn = $('fleetCopyUriBtn');
+        if (copyUriBtn) copyUriBtn.addEventListener('click', () => copyText(uri, (state.lang === 'zh' ? '已复制链接：' : 'Copied URI: ') + uri));
+
+        const reasonInput = $('fleetActionInput');
+        if (reasonInput) reasonInput.addEventListener('input', (ev) => { state.fleetActionDraft = ev.target.value; });
+
+        const chSel = $('fleetChannelSelect');
+        if (chSel) chSel.addEventListener('change', (ev) => { state.fleetActionChannel = ev.target.value; });
+
+        drawer.querySelectorAll('[data-fleet-file]').forEach((btn) => {
+          btn.addEventListener('click', () => openFileInAuxPane(btn.getAttribute('data-fleet-file')));
+        });
+        drawer.querySelectorAll('[data-fleet-shot-path]').forEach((btn) => {
+          btn.addEventListener('click', () => openFileInAuxPane(btn.getAttribute('data-fleet-shot-path')));
+        });
+        drawer.querySelectorAll('[data-fleet-op]').forEach((btn) => {
+          btn.addEventListener('click', () => handleFleetSliceOp(fleet, sess, btn.getAttribute('data-fleet-op')));
+        });
+
+        const copyCmdBtn = $('fleetCopyCmdBtn');
+        if (copyCmdBtn && state.fleetPendingCmd) {
+          copyCmdBtn.addEventListener('click', () => copyText(state.fleetPendingCmd.command || '', t('copied')));
+        }
+        const sendPromptBtn = $('fleetSendPromptBtn');
+        if (sendPromptBtn && state.fleetPendingCmd) {
+          sendPromptBtn.addEventListener('click', () => sendMessageSafe(state.fleetPendingCmd.prompt || state.fleetPendingCmd.command || ''));
+        }
+        const execCmdBtn = $('fleetExecCmdBtn');
+        if (execCmdBtn && state.fleetPendingCmd) {
+          execCmdBtn.addEventListener('click', async () => {
+            const p = state.fleetPendingCmd;
+            const res = await callToolSafe('app_fleet_action', {
+              action: 'fleet_rework_cmd',
+              fleet_id: fleet.fleet_id,
+              slice: sess.slice,
+              mode: p.mode,
+              reason: p.mode === 'rework' ? p.inputText : undefined,
+              task: p.mode === 'reassign' ? p.inputText : undefined,
+              channel: state.fleetActionChannel,
+              execute: true,
+              confirm: true
+            });
+            if (res && res.ok) {
+              showToast(state.lang === 'zh' ? '已执行并刷新舰队状态' : 'Executed and refreshed fleet');
+              state.fleetPendingCmd = null;
+              await refreshLive({ silent: true });
+            } else {
+              showToast((res && (res.error || res.message)) || (state.lang === 'zh' ? '执行未完成，请复制命令手动运行' : 'Execution unavailable — copy command'));
+            }
+          });
+        }
+      }
+
+      async function handleFleetSliceOp(fleet, sess, mode) {
+        const inputText = (state.fleetActionDraft || '').trim();
+        let command = buildLocalFleetCli(fleet, sess, mode, inputText, state.fleetActionChannel);
+        let prompt = `Run SSS v2 fleet action "${mode}" on fleet "${fleet.fleet_id}" slice "${sess.slice}":\n${command}`;
+
+        if (state.hosted && state.app) {
+          const res = await callToolSafe('app_fleet_action', {
+            action: 'fleet_rework_cmd',
+            fleet_id: fleet.fleet_id,
+            slice: sess.slice,
+            mode,
+            reason: mode === 'rework' ? (inputText || '请补齐边缘用例与 DELIVERY.md 并重跑门禁') : undefined,
+            task: mode === 'reassign' ? (inputText || '追加新需求并更新 HANDOFF.json v2') : undefined,
+            channel: state.fleetActionChannel,
+            execute: false
+          });
+          if (res) {
+            if (res.command) command = res.command;
+            if (res.prompt) prompt = res.prompt;
+          }
+        } else {
+          // Local interactive preview update in standalone mode
+          if (mode === 'rework') {
+            sess.round = Number(sess.round || 1) + 1;
+            if (sess.round > Number(sess.max_rework_rounds || 3)) {
+              sess.state = 'blocked'; sess.pinned = true; sess.starred = true; sess.archived = false;
+              sess.rework_history = [{ round: sess.round, kind: 'rework', verdict: 'blocked', reason: inputText || '超过 3 轮熔断' }, ...(sess.rework_history || [])];
+            } else {
+              sess.state = 'rework'; sess.pinned = true; sess.starred = false; sess.archived = false;
+              sess.rework_history = [{ round: sess.round, kind: 'rework', verdict: 'rework_requested', reason: inputText || '原位/热交接返工' }, ...(sess.rework_history || [])];
+            }
+            fleet.rework_rounds = Number(fleet.rework_rounds || 0) + 1;
+          } else if (mode === 'reassign') {
+            sess.round = Number(sess.round || 1) + 1;
+            sess.state = 'running'; sess.pinned = true; sess.starred = false; sess.archived = false;
+            sess.rework_history = [{ round: sess.round, kind: 'reassign', verdict: 'running', summary: inputText || '复派新任务' }, ...(sess.rework_history || [])];
+          } else if (mode === 'accept') {
+            sess.state = 'done'; sess.pinned = false; sess.starred = false; sess.archived = false;
+            sess.rework_history = [{ round: sess.round || 1, kind: 'delivery', verdict: 'accepted', summary: '主控验收签收' }, ...(sess.rework_history || [])];
+          } else if (mode === 'archive') {
+            sess.state = 'archived'; sess.pinned = false; sess.starred = false; sess.archived = true;
+            sess.rework_history = [{ round: sess.round || 1, kind: 'archive', verdict: 'archived', summary: '已移入冷归档' }, ...(sess.rework_history || [])];
+          } else if (mode === 'unarchive') {
+            sess.state = 'done'; sess.pinned = false; sess.archived = false;
+            sess.rework_history = [{ round: sess.round || 1, kind: 'unarchive', verdict: 'accepted', summary: '从冷归档恢复' }, ...(sess.rework_history || [])];
+          }
+          recomputeLocalFleetCounts(fleet);
+        }
+
+        state.fleetPendingCmd = { slice: sess.slice, mode, inputText, command, prompt, title: state.lang === 'zh' ? '安全指令预览' : 'Safe Command Preview' };
+        renderFleetView();
+        showToast(state.lang === 'zh' ? `已生成 ${mode} 安全指令` : `Prepared ${mode} command`);
+      }
+
+      function recomputeLocalFleetCounts(fleet) {
+        const ss = fleet.sessions || [];
+        const cnt = { total_sessions: ss.length, boot: 0, running: 0, rework: 0, blocked: 0, review: 0, done: 0, archived: 0, active: 0, delivered: 0, pinned: 0, starred: 0 };
+        for (const s of ss) {
+          if (cnt[s.state] !== undefined) cnt[s.state]++;
+          if (['boot', 'running', 'rework', 'blocked'].includes(s.state)) cnt.active++;
+          if (s.state === 'done' || s.state === 'archived') cnt.delivered++;
+          if (s.pinned) cnt.pinned++;
+          if (s.starred) cnt.starred++;
+        }
+        fleet.counts = cnt;
+        fleet.progress_pct = ss.length ? Math.round((cnt.delivered / ss.length) * 100) : 0;
+        fleet.status = cnt.blocked > 0 ? 'blocked' : (cnt.rework > 0 ? 'rework' : (cnt.running > 0 ? 'running' : (cnt.review > 0 ? 'review' : (cnt.archived === ss.length && ss.length > 0 ? 'archived' : 'done'))));
       }
 
       function renderRadar() {
@@ -2760,6 +4087,7 @@
         applyI18n();
         renderNavBadges();
         renderRadar();
+        renderFleetView();
         renderCaps();
         renderGraphAndSwimlane();
         renderLauncher();
@@ -2874,6 +4202,101 @@
         updateModelContextSafe(`SuperSwarm "${state.detail.meta.title}" Active Alerts:\n${lines.join('\n')}`, 'SuperSwarm Alerts');
       });
 
+      /* ---------------- Fleet SSS Event Bindings ---------------- */
+      $('fleetCampaignSelect').addEventListener('change', (ev) => {
+        state.selectedFleetId = ev.target.value;
+        state.fleetPendingCmd = null;
+        state.fleetArchiveConfirmOpen = false;
+        const f = getSelectedFleet();
+        if (f && Array.isArray(f.sessions) && f.sessions.length) {
+          state.selectedSlice = f.sessions[0].slice;
+        }
+        renderFleetView();
+      });
+
+      $('fleetFilterStrip').querySelectorAll('[data-fleet-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.fleetFilter = btn.getAttribute('data-fleet-filter');
+          renderFleetView();
+        });
+      });
+
+      $('fleetValidateBtn').addEventListener('click', async () => {
+        const fleet = getSelectedFleet();
+        if (!fleet) return;
+        if (state.hosted && state.app) {
+          const res = await callToolSafe('app_fleet_action', { action: 'fleet_validate', fleet_id: fleet.fleet_id });
+          if (res) {
+            const passed = res.ok === true || res.all_passed === true;
+            showToast(passed ? (state.lang === 'zh' ? '全部切片准入门禁 PASS' : 'All fleet gates PASS') : (state.lang === 'zh' ? '存在待修复门禁项' : 'Gate issues found'));
+            await refreshLive({ silent: true });
+            return;
+          }
+        }
+        const gs = fleet.gates_summary || {};
+        showToast(state.lang === 'zh'
+          ? `门禁校验：${gs.all_passed || 0}/${gs.total || (fleet.sessions || []).length} 切片全绿`
+          : `Validate: ${gs.all_passed || 0}/${gs.total || (fleet.sessions || []).length} slices passed`);
+      });
+
+      $('fleetReportBtn').addEventListener('click', async () => {
+        const fleet = getSelectedFleet();
+        if (!fleet) return;
+        if (state.hosted && state.app) {
+          const res = await callToolSafe('app_fleet_action', { action: 'fleet_report', fleet_id: fleet.fleet_id, write: false });
+          if (res && res.ok) {
+            const md = res.report_markdown || res.markdown || res.report_path || '';
+            if (md) await copyText(md, state.lang === 'zh' ? '已生成并复制 FLEET_REPORT 摘要' : 'Generated & copied FLEET_REPORT');
+            else showToast(state.lang === 'zh' ? '已生成 FLEET_REPORT' : 'Generated FLEET_REPORT');
+            return;
+          }
+        }
+        const cmd = `python3 ~/.agents/skills/superswarm/scripts/swarm_fleet.py report --manifest "${fleet.manifest_path || 'fleet_manifest.json'}"`;
+        await copyText(cmd, state.lang === 'zh' ? '已复制战报生成命令' : 'Copied fleet report command');
+      });
+
+      $('fleetArchiveAllBtn').addEventListener('click', () => {
+        const fleet = getSelectedFleet();
+        if (!fleet) return;
+        const doneCount = (fleet.sessions || []).filter((s) => s.state === 'done' && !s.archived).length;
+        if (doneCount === 0) {
+          showToast(state.lang === 'zh' ? '当前没有待归档的 ✅ 子会话' : 'No delivered ✅ sub-sessions to archive');
+          return;
+        }
+        state.fleetArchiveConfirmOpen = true;
+        renderFleetView();
+      });
+
+      $('fleetCancelArchiveBtn').addEventListener('click', () => {
+        state.fleetArchiveConfirmOpen = false;
+        renderFleetView();
+      });
+
+      $('fleetConfirmArchiveExecBtn').addEventListener('click', async () => {
+        const fleet = getSelectedFleet();
+        state.fleetArchiveConfirmOpen = false;
+        if (!fleet) return;
+        if (state.hosted && state.app) {
+          const res = await callToolSafe('app_fleet_action', { action: 'fleet_archive_done', fleet_id: fleet.fleet_id, confirm: true });
+          if (res && res.ok) {
+            showToast(state.lang === 'zh' ? '已将所有 ✅ 子会话移入冷归档' : 'Archived all delivered slices');
+            await refreshLive({ silent: true });
+            return;
+          }
+        }
+        let n = 0;
+        for (const s of (fleet.sessions || [])) {
+          if (s.state === 'done' && !s.archived) {
+            s.state = 'archived'; s.archived = true; s.pinned = false;
+            s.rework_history = [{ round: s.round || 1, kind: 'archive', verdict: 'archived', summary: '批量冷归档' }, ...(s.rework_history || [])];
+            n++;
+          }
+        }
+        recomputeLocalFleetCounts(fleet);
+        renderAll();
+        showToast(state.lang === 'zh' ? `已归档 ${n} 个已交付子会话` : `Archived ${n} delivered sub-sessions`);
+      });
+
       /* ---------------- Dual-Mode Boot ---------------- */
       function applyHostContext(ctx) {
         if (!ctx) return;
@@ -2911,6 +4334,7 @@
                 if (Array.isArray(sc.swarms) && sc.swarms.length) state.swarms = sc.swarms;
                 const nextRaw = sc.swarm || sc.detail || ((sc.meta && sc.states) ? sc : null);
                 if (nextRaw) state.detail = normalizeDetail(nextRaw);
+                ingestFleetPayload(sc);
                 if (!reqId && !state.pinnedSwarmId && state.detail && state.detail.meta && state.detail.meta.id) {
                   state.selectedId = state.detail.meta.id;
                 }
@@ -2935,7 +4359,24 @@
             state.hosted = false;
           }
         }
-        // Standalone demo boot
+        // Standalone / injected boot
+        try {
+          if (window.__SUPERSWARM_FLEET_PAYLOAD__) {
+            ingestFleetPayload(window.__SUPERSWARM_FLEET_PAYLOAD__);
+          }
+          const qs = new URLSearchParams(window.location.search || '');
+          const initView = qs.get('view') || (window.location.hash || '').replace(/^#/, '');
+          const initLang = qs.get('lang');
+          const initTheme = qs.get('theme');
+          if (initLang === 'zh' || initLang === 'en') state.lang = initLang;
+          if (initTheme === 'dark' || initTheme === 'light') applyDocumentTheme(initTheme);
+          if (qs.get('active_fleet') === '1' && state.fleets.length) {
+            state.activeFleet = state.fleets[0];
+          }
+          if (['radar', 'fleet', 'caps', 'graph', 'launcher', 'aid'].includes(initView)) {
+            switchView(initView);
+          }
+        } catch (_) {}
         renderAll();
       }
 

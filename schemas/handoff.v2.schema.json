@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superswarm.antigravity.local/schemas/handoff.v2.schema.json",
+  "title": "SuperSwarm SSS v2 Slice Handoff Receipt",
+  "description": "Machine-verifiable Layer-1 completion receipt written by each SuperSwarm Fleet child conversation before posting final [done]. Supports multi-round rework lineage, Layer-3 automated reject-on-fail gates, and Layer-4 Fleet Report aggregation.",
+  "type": "object",
+  "required": [
+    "schema",
+    "fleet_id",
+    "slice",
+    "session_id",
+    "round",
+    "status",
+    "files_created",
+    "tests_command",
+    "tests_passed",
+    "test_summary",
+    "off_limits_clean"
+  ],
+  "properties": {
+    "schema": {
+      "const": "superswarm.handoff.v2",
+      "description": "Schema identifier for SSS v2 handoff receipts."
+    },
+    "fleet_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Campaign / fleet identifier matching fleet_manifest.json."
+    },
+    "slice": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Disjoint slice key (e.g. core, radar, funnel, media)."
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Antigravity conversation ID that produced this receipt."
+    },
+    "round": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "1-based delivery/rework round number (1=initial, 2+=rework or reassign)."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "boot",
+        "running",
+        "rework",
+        "blocked",
+        "review",
+        "done",
+        "archived"
+      ],
+      "description": "Slice lifecycle state; must be 'done' (or 'review' awaiting sign-off) for Layer-3 validation."
+    },
+    "files_created": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "description": "Absolute or workspace-relative paths of files created/owned by this slice."
+    },
+    "files_modified": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Optional list of existing slice-owned files modified during this round."
+    },
+    "routes_prefix": {
+      "type": ["string", "null"],
+      "description": "Optional HTTP/WS route prefix exposed by this slice."
+    },
+    "global_mount": {
+      "type": ["string", "null"],
+      "description": "Optional browser/module mount symbol exposed by this slice."
+    },
+    "tests_command": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Exact reproducible verification command executed by this slice."
+    },
+    "tests_passed": {
+      "type": "boolean",
+      "description": "True only if the full verification suite passed with zero failures."
+    },
+    "test_summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Concise factual test evidence (pass counts, runtime, edge cases, ui-kb summary)."
+    },
+    "ui_kb_exit_code": {
+      "type": ["integer", "null"],
+      "description": "Exit code from `ui-kb audit --style-advisory` (0 = PASS; null = backend/non-UI slice)."
+    },
+    "ui_preview_html": {
+      "type": ["string", "null"],
+      "description": "Optional path to standalone UI preview HTML for visual verification."
+    },
+    "off_limits_clean": {
+      "type": "boolean",
+      "description": "Self-attestation that zero off-limits or shared integration files were modified (cross-checked by Layer-3 SHA-256 baseline)."
+    },
+    "off_limits_checked": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "sha256"],
+        "properties": {
+          "path": { "type": "string" },
+          "sha256": { "type": ["string", "null"] }
+        }
+      },
+      "description": "Optional self-checked SHA-256 digests of protected shared files."
+    },
+    "delivery_md": {
+      "type": ["string", "null"],
+      "description": "Absolute path to Layer-2 human-readable DELIVERY.md summary card."
+    },
+    "screenshots": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "default": [],
+      "description": "Absolute paths to full-window verification screenshots."
+    },
+    "rework_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["round", "verdict"],
+        "properties": {
+          "round": { "type": "integer", "minimum": 1 },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "rework_requested",
+              "reassigned",
+              "handoff_spawned",
+              "blocked",
+              "done"
+            ]
+          },
+          "reason": { "type": "string" },
+          "summary": { "type": "string" },
+          "session_id": { "type": "string" },
+          "timestamp": { "type": "string" }
+        }
+      },
+      "default": [],
+      "description": "Chronological audit trail across initial delivery, rework rounds, and reassignments."
+    },
+    "known_gaps": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": [],
+      "description": "Honest list of any known non-blocking limitations or follow-up items."
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": [],
+      "description": "Implementation notes for the meta-coordinator integrator."
+    },
+    "updated_at": {
+      "type": "string",
+      "description": "ISO-8601 UTC timestamp when this receipt was written."
+    }
+  },
+  "additionalProperties": true
+}

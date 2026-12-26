@@ -1,96 +1,131 @@
-# SuperSwarm
+# SuperSwarm v2.0
 
-**为你的 Google Antigravity 原生 Swarm 开启 `+ / ++ / +++` 狂暴模式。**
+**用两个符号 `+` × `s`，把你的 Google Antigravity 升级为多会话蜂群舰队操作系统（SSS Fleet OS）。**
 
-不造冗余轮子——直接把 Antigravity 原生 **12 项隐藏蜂群能力** 全部拉满。提供 **`plus (+)` / `pro (++)` / `ultra (+++)` / 不设限 (`<N>`)** 四档并发体系、零依赖 CLI（`superswarm.py`）、**原生 HTML/CSS/SVG 交互式 4 态驾驶舱与 12 项能力矩阵**，并保留 **5 张脱敏实机截图** 作为可放大核验的原始证据。
+不造冗余轮子——直接把 Antigravity 原生 **12 项蜂群能力** 全部拉满，并在 v2.0 引入 **双轴正交并发语法**、**`conversation://` 一点直跳副对话**、**左侧栏 7 态 HUD 徽章实时切换** 与 **Plan B 验收即自动归档**（主侧栏只留 1 条主控总账，净增 `+0` 杂乱）。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-191c1d.svg)](LICENSE)
 [![Python 3.9+ Zero Deps](https://img.shields.io/badge/Python-3.9%2B%20Zero%20Deps-2563eb.svg)](superswarm.py)
 [![Live Workbench](https://img.shields.io/badge/Interactive-Workbench-2563eb.svg)](https://harzva.github.io/superswarm/)
 
-**[打开原生交互式工作台](https://harzva.github.io/superswarm/)** · **[下载 ZIP](https://github.com/Harzva/superswarm/archive/refs/heads/main.zip)** · **[底层机制深度拆解](docs/internals.md)** · **[English README](README.en.md)**
-
-![SuperSwarm 原生交互式 12 项能力矩阵与 +/++/+++ 档位体系](docs/screens/workbench-overview.png)
-
-> 👆 **在线工作台采用纯原生 HTML/CSS/SVG 清晰渲染**（浅/深双主题、中英切换、放大任意倍不糊），真实实机截图集中保留在下方「实机证据留存库」供点击放大核验。
+**[打开原生交互式工作台](https://harzva.github.io/superswarm/)** · **[下载 ZIP](https://github.com/Harzva/superswarm/archive/refs/heads/main.zip)** · **[SSS Fleet 架构详解](docs/fleet-architecture.md)** · **[底层机制拆解](docs/internals.md)** · **[English README](README.en.md)**
 
 ---
 
-## 4 档并发体系（取消 16 人硬封顶）
+## 一眼看懂 v2.0：7 态侧栏 HUD 与自动归档
 
-Antigravity 原生 `/swarm` **没有硬性水平人数上限**（官方仅限制 subagent 递归嵌套深度 ≤ 10 层）。本机 32 场真实实测中，单场最高累计已跑到 **`99` 个成员**（另一场 `73` 成员 / `641` 条消息）：
+![SuperSwarm v2.0 左侧栏 7 态 HUD 与 Plan B 自动归档动图](docs/screens/superswarm-sidebar-hud.gif)
 
-| 档位 / 快捷命令 | 活跃并发 | 适用场景 | 自动拉满的原生机制 |
-| :--- | :---: | :--- | :--- |
-| **`/superswarm +`**（`plus`） | **6–8** | 日常中型功能、单仓前后端 + QA | `plan.json` + 单文件归属 + 只读 `verifier` + `monitor` |
-| **`/superswarm ++`**（`pro` / `狂暴`） | **8–16** | 跨端全栈、多模块重构（主力甜点） | + `#channel` 自动分频 + `workspace:"share"` + `Screenshot:` 时间线 |
-| **`/superswarm +++`**（`ultra` / `超载`） | **16–32**（波次 **50–100+**） | 大仓迁移、多维深研、大规模批处理 | + `tasks`/`n` 分片 + 分层小队长（≤10 层）+ `fork` + `-j2` + 热切模型 |
-| **`/superswarm <N>`**（`uncapped` / `不设限`） | **不设硬上限** | 30–50+ 只读审稿 / 文献 / 资产全量扫描 | `>32` 仅提示资源风险；写代码建议波次池 ≤24 |
+| `conversation://` 一点直跳副对话与原生 Swarm 面板 | `+` × `s` 双轴正交并发扩展 |
+| :---: | :---: |
+| ![SuperSwarm 点击直跳副对话交互动图](docs/screens/superswarm-click-jump.gif) | ![SuperSwarm 双轴正交并发矩阵动图](docs/screens/superswarm-two-axis-grammar.gif) |
 
-> 完全向后兼容旧命令 `/swarmpro` 与脚本 `swarmpower.py`。
+---
+
+## 双轴正交并发语法（仅两个符号）
+
+| 符号轴 | 语法 | 控制维度 | 推荐规模 | 说明 |
+| :--- | :--- | :--- | :---: | :--- |
+| **Axis 1** | `+` / `++` / `+++` / `<N>+` | 单会话内子代理工人数 | `6–8` / `8–16` / `16–32` / 不设硬上限 | 同一份 `board.jsonl` 与 `plan.json` 协同 |
+| **Axis 2** | `s` / `ss` / `sss` / `<K>s` | 并行独立顶层子会话数 | `2–3` / `3–5` / `5–8+` / 精确 `<K>` | 每个副对话独立上下文、独立原生 Swarm 看板 |
+
+常用组合：
+- `/superswarm ++ <任务>` → 1 会话 × 8–16 工人（纯原生单会话主力档）
+- `/superswarm ++ ss <任务>` → 3–5 并行子会话 × 标准工人数（SSS v2 舰队模式）
+- `/superswarm +++ sss <任务>` → 5–8+ 并行子会话 × 16–32+ 工人（全功率并发）
+- `/superswarm 4s 6+ <任务>` → 精确 4 个子会话 × 6 工人/会话
+- `/goal /superswarm +++ sss <任务>` → 叠加 `/goal` 过夜持续执行
+
+> 完整向后兼容旧命令 `/swarmpro` 与入口 `swarmpower.py`。
+
+---
+
+## 左侧栏 7 态 HUD 状态机 + Plan B 零冗余归档
+
+主对话（Meta-Coordinator `🏁`）通过 `scripts/swarm_fleet.py` 调度并行副对话，自动同步 `conversationGroupId`、4 维结构化标签与左侧栏状态徽章：
+
+| 状态 | 徽章 | `pinned` | `starred` | `archived` | 含义 |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| `boot` | `⚡` | `true` | `false` | `false` | 刚拉起，等待 3-Lock 初始化与 `plan.json` |
+| `running` | `🔄` | `true` | `false` | `false` | `members.json` 检测到 `wake_mode == "working"` 活跃工人 |
+| `rework` | `🔁 R<n>` | `true` | `false` | `false` | 第 `n >= 2` 轮返修或续派迭代中 |
+| `blocked` | `⚠️` | `true` | **`true`** | `false` | 卡死、门禁失败或触发 3 轮返修熔断，自动标星等待裁决 |
+| `review` | `🧪` | `true` | `false` | `false` | 已提交 `HANDOFF.json v2` 与 `DELIVERY.md`，待 Layer-3 验收 |
+| `done` | `✅` | `false` | `false` | `false` | 验收通过（显式 `--keep-visible` 冷却态） |
+| `archived` | `📦` | `false` | `false` | **`true`** | **Plan B 默认**：通过验收即自动归档，零删除且 100% 可逆 |
+
+### 实机对照证据（真实会话 `motionarena-v2.1-motion`）
+
+| `⚡ boot` 置顶启动态 | `🔄 running` 实时并发态 | `🧪` 待验 + `🔄` 运行 + 悬停直跳提示 |
+| :---: | :---: | :---: |
+| ![实机左侧栏 boot 态](docs/screens/fleet-live-sidebar-boot.png) | ![实机左侧栏 running 态](docs/screens/fleet-live-sidebar-running.png) | ![主对话悬停打开对话实机截图](docs/screens/fleet-live-review-hover.jpg) |
+
+---
+
+## 4 层交付门禁与真实战绩
+
+1. **Layer 1 · `HANDOFF.json` (`superswarm.handoff.v2`)**：符合 [`schemas/handoff.v2.schema.json`](schemas/handoff.v2.schema.json) 的机器可读凭据
+2. **Layer 2 · `DELIVERY.md`**：1 页人类可读摘要卡（30 秒审完产物与缺口）
+3. **Layer 3 · `swarm_fleet.py validate`**：自动拒收门禁（核查文件存在、`off_limits` SHA-256 零篡改、单测与 `ui-kb`）
+4. **Layer 4 · `FLEET_REPORT.md`**：主控统一总账与可点击 `conversation://` 直跳链接
+
+**真实多会话实测 (`motionarena-v2-upgrade`)：**
+- **`6 / 6`** 并行子会话门禁全 **PASS**
+- **`27`** 累计协同智能体 · **`0`** 越界篡改 · **`0`** 返修轮次
+- **`25`** 张实图证据自动汇入 · 验收后主侧栏净增 **`+0`** 子对话
+
+**32 场本地真实单会话汇总：** `558` 累计成员 · `2,658` 消息 · `6,243` 有向协作边 · **`34.5%`** 点对点直连 · Verifier 真实打回 **`283 / 586`（`48.3%`）** · `monitor` 自主救场 **`190`** 次 · **`57.4%`** 消息引用 `#seq` · `@all` 仅 **`0.5%`**。
 
 ---
 
 ## 12 项原生 Antigravity Swarm 能力全拉满清单
 
-先说清事实边界：**右侧实时可视化面板（`Overview / Board / Members / Graph`、`GOAL`、`Running` 工具流、`Threads` 进度条、`Stuck` / `Waiting` 告警、`Zzz` 休眠头像）100% 是 Google Antigravity 原生内置的**；SuperSwarm 通过规范化工作流把这 12 项原生能力全部打开：
+右侧实时可视化驾驶舱（`Overview / Board / Members / Graph`、`GOAL`、`Running`、`Threads`、`Stuck` / `Waiting`、`Zzz`）**100% 是 Google Antigravity 原生内置的**；SuperSwarm 通过规范化协议把 12 项原生能力全部打开：
 
-| # | 原生能力 | SuperSwarm 效果 |
-| :--- | :--- | :--- |
-| 1 | `swarm{action:"title"}` | Turn 1 立即命名，驾驶舱标题清晰 |
-| 2 | `plan.json`（`swarm_pane`） | Turn 1 强写 + 实时刷新 → 点亮 `GOAL`、`Threads` 与进度条 |
-| 3 | `Screenshot:` 视觉时间线 | UI 任务自动汇入原生 Overview 实图进度卷轴 |
-| 4 | `swarm_wait` 0-Token 休眠 | 空闲成员挂 `Zzz` 不消耗任何 Token，随时唤醒复用 |
-| 5 | `board.jsonl` `#seq` 账本 | 强制 `#seq` 引用（实测 **57.4%**），取代复制长日志 |
-| 6 | 门铃 `@mention` 协议 | 禁写 `(cc @coordinator)`；`@all` 实测仅 **0.5%** |
-| 7 | `#channel` 自动分频 | `>= 8` 人自动拆 `#core` / `#ui` / `#qa` + `@#channel` |
-| 8 | `workspace:"share"` / `"branch"` | 写作者隔离工作树，严守 Land-Before-Kill |
-| 9 | `tasks` / `n` 批量分片 | 一条调用拉起同构分片组（支撑 `+++` / `50+`） |
-| 10 | `fork:"<member>"` 热上下文分叉 | 保留已读代码记忆，避免冷启动重扫 |
-| 11 | 原地 `swarm{action:"model"}` | 遇到限流/额度不足原地切换，零上下文损失 |
-| 12 | `monitor` (`*/3 * * * *`) + `Stuck`/`Waiting` 恢复 | 3 分钟哨兵（实测救场 **190 次**）+ 可叠 `/goal` 过夜 |
+1. `swarm{action:"title"}` Turn 1 命名 · 2. `plan.json` 点亮 `GOAL`/`Threads` · 3. `Screenshot:` 视觉时间线 · 4. `swarm_wait` 0-Token 休眠（`Zzz`）· 5. `board.jsonl` `#seq` 引用 · 6. 门铃 `@mention` 协议 · 7. `#channel` 自动分频 · 8. `workspace:"share"`/`"branch"` 隔离工作树 · 9. `tasks`/`n` 批量分片 · 10. `fork:"<member>"` 热上下文分叉 · 11. 原地 `swarm{action:"model"}` 热切模型 · 12. `monitor`（`*/3 * * * *`）+ `Stuck`/`Waiting` 恢复
 
 ---
 
-## 原生交互式协作图谱 & 33 分钟泳道
+## 跨智能体技能分发：Codex / Claude Code / OpenBot 也能用吗？
 
-| 原生矢量协作图谱 + 可点击 33m 泳道 | `+/++/+++/50` 并发指令生成器 |
-| :---: | :---: |
-| ![原生交互式协作图谱与 33m 泳道](docs/screens/workbench-collab.png) | ![SuperSwarm 指令生成器](docs/screens/workbench-composer.png) |
+**可以。** 本质上 SuperSwarm 是基于标准 `~/.agents/skills/superswarm/` 的技能分发包，能力分为清晰的两层：
 
----
-
-## 实机证据留存（5 张脱敏原图）
-
-1. **满载运行态 (`Running 4` · `1 of 8 done` · `Zzz` 0-Token 休眠)**：[`swarm-live-running-9workers.png`](docs/screens/swarm-live-running-9workers.png)
-2. **进度推进态 (`GOAL` · `3 of 8 done` · `Moving 3/4`)**：[`swarm-live-progress-3of8.png`](docs/screens/swarm-live-progress-3of8.png)
-3. **4 态完整展开 (`Waiting on @coordinator` 黄 / `Moving` 蓝 / `Not started` 灰)**：[`swarm-live-waiting-4states.png`](docs/screens/swarm-live-waiting-4states.png)
-4. **故障熔断态 (`Stuck 1` 红 · `@discover-page hit an error`)**：[`swarm-live-stuck-alert.png`](docs/screens/swarm-live-stuck-alert.png)
-5. **11 并发启动实录 (`MobileCore` · 33m34s 闭环)**：[`swarm-live-turbo-11workers.png`](docs/screens/swarm-live-turbo-11workers.png)
-
-> 32 场本地真实蜂群脱敏汇总（`558` 成员 · `2,658` 消息 · `6,243` 有向协作边）：**`2,157` 条**（34.5%）点对点直连边 · **`283` 次**（48.3%）独立 Verifier 打回返修 · **`190` 次** `monitor` 哨兵自主救场 · **`74.4%`** 优雅退役。
+| 层级 | 包含能力 | Google Antigravity | Codex / Claude Code / OpenBot |
+| :--- | :--- | :---: | :---: |
+| **Layer A · 通用协作协议层** | `+ × s` 拆解契约、`CONTRACT.md`、`off_limits` SHA-256 零篡改校验、`HANDOFF.json v2` Schema、4 层交付门禁、3 轮返修熔断 | ✅ 完整支持 | ✅ **直接复用**（配合 `git worktree` / 并行子代理 `codex exec` / `Task`） |
+| **Layer B · 原生 UI 增强层** | 左侧栏 7 态实时图标、`conversation://` 悬停直跳、`conversationGroupId` 分组、Plan B 自动归档与右侧原生 Swarm 驾驶舱 | ✅ 原生内置 | ➖ 降级输出为 `FLEET_REPORT.md` 总账或本地静态看板 |
 
 ---
 
-## 30 秒安装开用（默认纯原生，不启插件和内嵌聊天卡）
+## 30 秒安装开用
 
-默认只安装轻量 `SKILL.md`，**100% 使用 Google Antigravity 原生 Swarm 界面**，不安装额外插件、不在对话里插入状态卡：
+默认纯原生模式只安装 `SKILL.md` + `scripts/swarm_fleet.py` + `schemas/handoff.v2.schema.json`（不强制启用 MCP App 插件或对话内嵌卡片）。**宿主前提**：Layer B 侧栏 7 态与直跳仅在 Google Antigravity 生效；首次使用建议从轻量 `++ ss` 热身，再按额度水位开启 `+++ sss`：
 
 ```bash
 git clone https://github.com/Harzva/superswarm
 cd superswarm
-python3 superswarm.py install --target both                  # 默认仅装 SKILL.md（纯原生）
-python3 superswarm.py doctor                                 # 环境体检
+python3 superswarm.py install --target both
+python3 superswarm.py doctor
 
-# 生成任意档位指令与合法 plan.json
-python3 superswarm.py compose --mode +   --preset fullstack-feature
-python3 superswarm.py compose --mode ++  --preset cross-platform-mobile --stack-goal
-python3 superswarm.py compose --mode +++ --workers 24 --stack-goal
-python3 superswarm.py compose --mode uncapped --workers 50 --preset deep-code-audit
+# 单会话与双轴多会话指令生成（推荐先从 ++ ss 热身）
+python3 superswarm.py compose --mode ++  --preset fullstack-feature
+python3 superswarm.py compose --mode ++  --sessions ss
+python3 superswarm.py compose --mode +++ --sessions sss --stack-goal
 ```
 
-## 可选实验项：MCP App 插件与对话内嵌卡片（默认不启用）
+### 舰队总控 CLI（13 条子命令，Python 3.9+ 零依赖）
 
-仓库 `plugin/` 下保留了仍在打磨中的实验性 **MCP App 插件**（`superswarm_live_card` 对话内嵌卡 + `open_superswarm_observatory` 侧栏/全局观测台）。**默认不安装、默认关闭**，日常使用完全不需要它；若后续想尝鲜实验版，再显式追加 `--with-mcp-app` 安装（已有文件不同会自动备份）。
+```bash
+FLEET_CLI=~/.agents/skills/superswarm/scripts/swarm_fleet.py
+python3 "$FLEET_CLI" launch   --spec fleet_spec.json --manifest fleet_manifest.json --sync-meta
+python3 "$FLEET_CLI" status   --manifest fleet_manifest.json --sync-sidebar --include-meta
+python3 "$FLEET_CLI" validate --manifest fleet_manifest.json --require-delivery-md
+python3 "$FLEET_CLI" accept   --manifest fleet_manifest.json --sync-meta   # Plan B 默认验收即自动归档 📦
+python3 "$FLEET_CLI" report   --manifest fleet_manifest.json
+```
+
+### 可选实验项：MCP App 插件与舰队总控台
+
+仓库 `plugin/` 下保留了实验性 **MCP App 插件**（`superswarm_live_card` 对话内嵌卡 + `open_superswarm_observatory` 侧栏 **舰队总览** 页签 + `fleet_http_bridge.py` 本地总控台），默认关闭；如需尝鲜再显式追加 `--with-mcp-app` 安装。
 
 MIT 开源 · 100% 离线零遥测。觉得有用欢迎点个 **Star** ⭐

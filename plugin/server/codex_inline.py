@@ -21,10 +21,11 @@ if str(HERE) not in sys.path:
 
 import mcp_server as server
 import inline_history
+import inline_activity
 import fleet_feedback as feedback
 import swarm_scanner as scanner
 
-URI = "ui://superswarm/codex-inline-v1.html"
+URI = "ui://superswarm/codex-inline-v2.html"
 SHOW = "superswarm_live"
 POLL = "superswarm_read_status"
 CHECK = "superswarm_check_inline"
@@ -75,7 +76,7 @@ TOOLS = [
 ]
 RESOURCE = {
     "name": "SuperSwarm · 实时蜂群",
-    "description": "One fleet. Live worker counters and a seekable timeline of observations.",
+    "description": "Current tasks, board-confirmed delivery order, sign-off and optional history for one fleet.",
     "path": HERE.parent / "ui" / "codex-inline.html",
     "_meta": {"ui": {"prefersBorder": True, "csp": {"connectDomains": [], "resourceDomains": []}},
               "openai/widgetDescription": "Worker progress in the current conversation; only observed samples are shown.",
@@ -131,14 +132,19 @@ def observe(fleet_id, *, include_history=False):
         raise ValueError("invalid registration")
     if not sessions:
         return dict(base, connection="waiting")
-    rows = []
+    rows, activity = [], []
     brain = scanner._resolve_brain_root(None)
     cli = scanner._resolve_cli_conv_dir()
     for idx, spec in enumerate(sessions):
         cid = str(spec.get("conversation_id") or "")
         if cid and not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", cid):
             raise ValueError("invalid conversation")
-        row = scanner._scan_fleet_session(fleet_id, manifest, spec, idx, len(sessions), brain, cli, False)
+        events = []
+        row = scanner._scan_fleet_session(
+            fleet_id, manifest, spec, idx, len(sessions), brain, cli, False,
+            on_swarm_data=lambda plan, board: events.append(inline_activity.index(
+                plan, board, public_plan=spec.get("public_plan_tasks") is True)))
+        activity.append(events[0] if events else ({}, {}))
         if cid:
             roster = feedback.session_root(brain, cid) / cid / ".system_generated/swarm/members.json"
             if roster.exists() and not (row.get("workers") or row.get("retired_worker_details")):
@@ -160,20 +166,15 @@ def observe(fleet_id, *, include_history=False):
     if phase == "running" and not beat["total_created_workers"] and not any(g["board_seq"] for g in beat["groups"]):
         phase = "boot"
     groups = []
+    planned_count = sum(len(set(titles) | set(feedback.public_tasks(spec.get("worker_tasks"))))
+                        for spec, (titles, _) in zip(sessions, activity))
+    compact = max(beat["total_created_workers"], planned_count) <= 12
     for idx, (g, spec, row) in enumerate(zip(beat["groups"], sessions, rows)):
         group = {k: g[k] for k in ("state", "round", "total", "ready", "accepted", "board_seq", *feedback.COUNTERS)}
         if group["state"] == "done" and not group["accepted"]:
             group["state"] = "review"
         group["name"] = _label(spec.get("base_title") or spec.get("title") or spec.get("slice"), f"小组 {idx+1}", 28)
-        # Preserve per-worker identity for small teams, limit the payload for large fleets.
-        if beat["total_created_workers"] <= 12:
-            ids = {r["worker_id"] for r in spec.get("cleanup_receipts", []) if isinstance(r, dict)
-                   and r.get("session_id") == row["conversation_id"] and r.get("reason") == "stale_working"
-                   and r.get("board_seq") and r.get("worker_id")}
-            members = list(row["workers"]) + list(row["retired_worker_details"])
-            group["members"] = [{"name": _label(w.get("name"), "成员 "+str(i+1), 22),
-                                 "status": feedback._worker_state(w, g["ready"], ids)}
-                                for i, w in enumerate(members)]
+        inline_activity.decorate(group, row, spec, activity[idx], compact, _label)
         groups.append(group)
     snap = dict(base, connection="ok", at=_now(), title=_label(beat["title"], "SuperSwarm"),
                 initiator=host if host in feedback.HOSTS else "unknown", phase=phase,
@@ -254,7 +255,9 @@ def invoke(args, view):
     except (ValueError, OSError, TypeError, KeyError, AttributeError, IndexError, OverflowError, RecursionError):
         prior = []
         data = {"schema": "superswarm.inline.v1", "fleet_id": fleet_id, "connection": "unavailable", "at": _now()}
-    if data["connection"] == "ok":
+    if data["connection"] == "ok" and data.get("phase") == "boot" and not data.get("total"):
+        text = f"{data['title']} · 等待成员加入"
+    elif data["connection"] == "ok":
         text = (f"{data['title']} · {data['total']} Worker · 活跃 {data['working']} · 已交付 {data['delivered']}"
                 f" · 待命 {data['waiting']} · 卡顿 {data['stuck']} · 自动清理 {data['auto_cleaned']}"
                 f" · 签收 {data['signed']}/{len(data['groups'])}")

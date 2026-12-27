@@ -146,6 +146,8 @@ Yes — SuperSwarm ships as a standard `~/.agents/skills/superswarm/` skill pack
 
 In a Codex host with MCP Apps enabled, `superswarm_live` shows one fleet in the conversation. The card reads worker status through the host every two seconds while active. For a live demonstration, use a fresh fleet ID with `live_only=true` and verify the same view with `superswarm_check_inline` before starting any workers. This mode skips stored observations and hides the timeline. [Setup and troubleshooting](docs/codex-inline.md).
 
+The card puts ongoing work and the first verified delivery up front. Worker completion, the group report, receipt checks and final sign-off are separate stages. New Codex launches request short public task labels. Use `register --worker-task "page:layout:Check mobile layout"` together with `--manifest` to supply one for an existing group. For private tasks, set `public_plan_tasks` to `false` on that group. The card never ranks independent boards against each other.
+
 ```bash
 python3 superswarm.py fleet widget --manifest fleet_manifest.json --compact --offline
 ```

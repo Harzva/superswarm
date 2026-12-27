@@ -1167,6 +1167,7 @@ def _scan_fleet_session(
     brain_root: Path,
     cli_conv_dir: Path,
     query_rpc: bool = False,
+    *, on_swarm_data=None,
 ) -> Dict[str, Any]:
     slice_id = str(session_raw.get("slice") or f"slice-{idx + 1}").strip()
     conv_id = str(session_raw.get("conversation_id") or "").strip()
@@ -1198,6 +1199,8 @@ def _scan_fleet_session(
     plan_raw = _load_json(plan_path) if plan_path.exists() else None
     board_msgs = _load_board(board_path) if board_path.exists() else []
     board_mtime = _file_mtime(board_path)
+    if on_swarm_data is not None:
+        on_swarm_data(plan_raw, board_msgs)
 
     has_plan_json = _is_valid_plan(plan_raw) or (isinstance(plan_raw, dict) and bool(plan_raw.get("tasks")))
     goal_title = ""

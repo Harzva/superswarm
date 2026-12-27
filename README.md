@@ -207,6 +207,8 @@ python3 "$FLEET_CLI" report   --manifest fleet_manifest.json
 
 在支持 MCP Apps 的 Codex 里，`superswarm_live` 可以把一支蜂群的状态放在当前消息内。卡片通过宿主读取同一战役的看板与交付回执，默认每两秒刷新一次。`live_only=true` 只显示当前读数。运行前可用 `superswarm_check_inline` 核对这张卡片有没有持续请求数据，避免在看不到进度时启动演示。
 
+先看每位成员手上的事，再看谁最先交付。三个人都交齐了，卡片仍会告诉你现在是在等组长汇总、补交材料，还是等总控签收。大组按分组显示进度。新任务使用公开短标题，旧任务可用 `register --worker-task` 补充。首交只认同组可核实的看板回执。
+
 [安装原生卡片、验证连接和排查加载问题](docs/codex-inline.md)　·　[本地舰队控制台](console/index.html)
 
 ```bash

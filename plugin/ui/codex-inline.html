@@ -6,68 +6,91 @@
 <meta name="color-scheme" content="light dark">
 <title>SuperSwarm · 实时进度</title>
 <style>
-:root {
- color-scheme: light; --paper:#fff; --ink:#202123; --muted:#646669; --soft:#f3f3f3;
- --line:#e6e7e9; --track:#dadde2; --active:#325dd2; --delivered:#09738a; --waiting:#818895;
- --stuck:#b63232; --auto_cleaned:#a95009; --retired:#706188; --point:#202123;
+/* One conversation surface. No stage can create a worker or select another fleet. */
+:root{
+ color-scheme:light;--paper:#fff;--ink:#202123;--muted:#5b6067;--soft:#f3f4f5;--line:#e4e6ea;--track:#dadfe6;
+ --active:#2757c5;--delivered:#087485;--waiting:#636971;--stuck:#b42323;--auto_cleaned:#a84609;--retired:#665781;--point:#202123
 }
-:root[data-theme=dark] {
- color-scheme:dark; --paper:#17191c; --ink:#f3f4f5; --muted:#babfc6; --soft:#25292e;
- --line:#34383e; --track:#40454d; --active:#8dabff; --delivered:#56cbe1; --waiting:#acb4c1;
- --stuck:#ff8c87; --auto_cleaned:#ffb768; --retired:#bfacdf; --point:#f3f4f5;
+:root[data-theme=dark]{
+ color-scheme:dark;--paper:#17191c;--ink:#f3f4f5;--muted:#b6bdc7;--soft:#292d33;--line:#363b42;--track:#494f59;
+ --active:#94b6ff;--delivered:#65d2e1;--waiting:#b5becb;--stuck:#ff9494;--auto_cleaned:#ffbf81;--retired:#c9baff;--point:#f3f4f5
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;background:var(--paper);color:var(--ink)}
-body{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
-main{max-width:840px;margin:auto;padding:16px 20px 14px}
-h1,p,ol,ul,dl,dd{margin:0;padding:0}
-header,.status,.source,.caption,.meta,.scrub-label,.name,.phase{display:flex;align-items:center}
-header,.caption,.meta,.scrub-label{justify-content:space-between;gap:8px}
-.source,.status,.meta,.caption,.scrub-label{font-size:12px;line-height:1.5;color:var(--muted)}
-.source{font-weight:600;font-size:13px;color:var(--ink);gap:7px}
-.source svg{width:20px;height:20px}
-.status{gap:6px;white-space:nowrap}
-.status:before{content:"";height:7px;width:7px;background:var(--waiting);border-radius:50%}
-.status.live:before{background:var(--active);animation:pulse 2.1s ease-in-out infinite}
+body{font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:840px;margin:auto;padding:15px 20px 13px;overflow-wrap:anywhere}
+h1,p,ol,ul,li,dl,dd{margin:0;padding:0}
+ol,ul{list-style:none}
+header,.source,.status,.head,.summary,.total,.counts,.pair,.caption,.scrub-label,.group-head,.copy,.meta,.stamp,.member-note{
+ display:flex;align-items:center;gap:6px
+}
+header,.head,.summary,.caption,.scrub-label,.group-head{justify-content:space-between;gap:10px}
+header,.caption,.meta,.status,.scrub-label,.counts,.stamp,.member-note,.total{font-size:12px;line-height:1.5;color:var(--muted)}
+.source{gap:7px;white-space:nowrap;font-weight:640;font-size:13px;color:var(--ink)}
+.source svg{width:19px;height:19px;flex:none}
+#origin{font-size:12px;font-weight:440;color:var(--muted);margin-left:5px}
+.status{white-space:nowrap}
+.status:before{content:"";height:7px;width:7px;background:var(--waiting);border-radius:50%;flex:none}
+.status.live:before{background:var(--active)}
 .status.finished:before{background:var(--delivered)}
 .status.lost:before{background:var(--auto_cleaned)}
-@keyframes pulse{50%{opacity:.48}}
-h1{margin-top:12px;font-size:clamp(16px,3.3vw,20px);font-weight:650;line-height:1.32;letter-spacing:-.3px;overflow-wrap:anywhere}
-.meta{flex-wrap:wrap;gap:3px 10px;margin-top:4px}
-.meta span{overflow-wrap:anywhere}
-#notice{padding:14px 0 7px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.head{margin:13px 0 9px;flex-wrap:wrap;align-items:baseline;gap:5px 12px}
+h1{font-size:clamp(16px,3.1vw,20px);font-weight:650;letter-spacing:-.25px;line-height:1.4;flex:1 1 200px;text-wrap:pretty}
+.total{white-space:nowrap;gap:4px;flex:none}
+.total strong{color:var(--ink);font-size:18px;font-weight:640;line-height:1}
+.total.approved,.total.approved strong{color:var(--delivered)}
+.total.warn,.total.warn strong{color:var(--stuck)}
+#notice{font-size:13px;color:var(--muted);margin:7px 0 10px;max-width:48em}
 #notice.warn{color:var(--auto_cleaned)}
-#totals{margin:15px 0 13px;display:flex;align-items:start;justify-content:space-between;gap:8px;flex-wrap:wrap}
-#totals div{min-width:40px}
-dt{color:var(--muted);font-size:12px;white-space:nowrap}
-dd{font-size:clamp(19px,4vw,25px);line-height:1.22;font-weight:610;letter-spacing:-.35px}
-dd small{color:var(--muted);font-weight:400;font-size:13px;letter-spacing:0;margin-left:3px}
 [data-state=working]{--tone:var(--active)}
 [data-state=delivered]{--tone:var(--delivered)}
 [data-state=waiting]{--tone:var(--waiting)}
 [data-state=stuck]{--tone:var(--stuck)}
 [data-state=auto_cleaned]{--tone:var(--auto_cleaned)}
 [data-state=retired]{--tone:var(--retired)}
-[data-state=working] dd,[data-state=stuck].positive dd,[data-state=auto_cleaned].positive dd{color:var(--tone)}
-ol,ul{list-style:none}
-#groups{border-top:1px solid var(--line);padding-top:7px}
-.group{display:grid;grid-template-columns:minmax(68px,1.6fr) minmax(78px,3.55fr) minmax(57px,auto);align-items:center;gap:12px;padding:6px 0}
-.name{gap:7px;font-size:13px;font-weight:550;overflow-wrap:anywhere}
-.phase{gap:6px;justify-content:end;font-size:12px;white-space:nowrap}
-.cells{display:grid;gap:3px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
-.cell{height:12px;min-width:0;background-color:var(--tone);border-radius:2px}
-.cell[data-state=auto_cleaned]{transform:skew(-12deg)}
-.cell.empty,.cell[data-state=waiting]{background-color:var(--track)}
-.members{display:flex;flex-wrap:wrap;gap:6px 18px;margin:3px 0 8px}
-.members li{display:flex;align-items:baseline;gap:5px;font-size:12px;overflow-wrap:anywhere;min-width:0}
-.members em{width:7px;height:7px;align-self:center;border-radius:50%;background:var(--tone);flex:none}
-.members span{color:var(--muted);white-space:nowrap}
-.caption{margin-top:6px;flex-wrap:wrap}
-#seek{margin-top:12px;padding-top:8px;border-top:1px solid var(--line)}
-.scrub-label{min-height:31px;gap:2px 8px;flex-wrap:wrap}
-.scrub-label strong{font-size:13px;color:var(--ink);font-weight:550}
+.summary{flex-wrap:wrap;gap:4px 16px;margin:2px 0 10px}
+#phase{font-size:13px;font-weight:500;color:var(--muted)}
+#phase[data-state]{color:var(--tone)}
+.counts{gap:5px 12px;flex-wrap:wrap}
+.pair{gap:4px}
+.pair dd{font-weight:620;color:var(--tone)}
+.cells{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;width:100%}
+.cell{height:9px;min-width:0;background:var(--tone);border-radius:2px}
+.cell[data-state=auto_cleaned]{transform:skew(-10deg)}
+.cell[data-state=waiting]{background:var(--track)}
+.single .cell{height:5px}
+.single .cell[data-state=working]{background:color-mix(in srgb,var(--active) 62%,var(--paper))}
+.group-head{align-items:baseline;margin-bottom:7px}
+.group-name{font-size:13px;font-weight:600}
+.phase{font-size:12px;line-height:1.5;color:var(--tone,var(--muted));flex:none}
+.group-note,.first-line{font-size:12px;line-height:1.5;margin-top:5px;color:var(--muted)}
+.group-note{margin:4px 0}
+.first-line b{font-weight:590;color:var(--ink)}
+#groups:not(.single)>li{border-top:1px solid var(--line);padding:11px 0}
+#groups:not(.single)>li:last-child{padding-bottom:2px}
+.members{display:grid;gap:1px;margin-top:7px}
+.member{display:flex;align-items:center;gap:9px;min-height:36px;padding:6px 0}
+.mark{display:flex;flex:0 0 17px;color:var(--tone);align-items:center;justify-content:center;align-self:center}
+.mark svg{display:block;height:17px;width:17px}
+.copy{flex:1 1 0;align-items:baseline;flex-wrap:wrap;gap:1px 9px;min-width:0}
+.task{font-size:14px;font-weight:550;color:var(--ink)}
+.member[data-state=working] .task,.member[data-state=stuck] .task{font-weight:620}
+.member-note{font-weight:450;min-width:0}
+.stamp{flex:none;align-items:center;gap:12px;justify-content:flex-end;white-space:nowrap}
+.stamp .verb{font-size:12.5px;color:var(--tone);font-weight:560}
+.stamp time{color:var(--muted);letter-spacing:.08px}
+.first .verb{font-weight:650}
+.legend{display:flex;gap:8px;align-items:center;font-size:13px;line-height:1.5;color:var(--muted);padding:2px 0}
+.caption{border-top:1px solid var(--line);margin-top:8px;padding-top:10px;flex-wrap:wrap;gap:4px 12px}
+#signed{font-weight:500}
+#signed.complete{color:var(--delivered)}
+#board{white-space:nowrap}
+#seek{margin-top:11px;padding-top:7px;border-top:1px solid var(--line)}
+.scrub-label{min-height:30px;gap:2px 8px;flex-wrap:wrap}
+.scrub-label strong{font-size:13px;color:var(--ink);font-weight:560}
 button,input{font:inherit;color:inherit;touch-action:manipulation}
-button{cursor:pointer;background:var(--soft);color:var(--ink);border:0;border-radius:7px;padding:6px 11px;box-shadow:none;font-weight:500;min-height:32px}
+button{cursor:pointer;background:var(--soft);color:var(--ink);border:0;border-radius:7px;padding:5px 10px;box-shadow:none;font-weight:510;min-height:32px}
 button:focus-visible,input:focus-visible{outline:2px solid var(--active);outline-offset:2px}
 button:hover{background:var(--line)}
 input[type=range]{display:block;accent-color:var(--point);margin:0;width:100%;cursor:pointer;min-height:28px;touch-action:pan-y}
@@ -76,24 +99,42 @@ input[type=range]{display:block;accent-color:var(--point);margin:0;width:100%;cu
 #marker{stroke:var(--point);stroke-width:1.5;vector-effect:non-scaling-stroke}
 #times{font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
 #tools{display:flex;gap:8px;align-items:center}
-.scrub-label{flex-wrap:wrap;min-height:32px}
 .scrub-label label,#tools{white-space:nowrap}
-[hidden]{display:none!important}
-@media(max-width:424px){
- main{padding:13px 12px 12px}
- .group{gap:8px;grid-template-columns:minmax(66px,1.55fr) minmax(78px,2.38fr) auto}
+@media(max-width:530px){
+ main{padding:12px 13px}
+ .cell{height:7px}
  .cells{gap:2px}
- .name{font-size:12px}
- #totals{gap:7px}
- #totals div{min-width:34px}
- .members{gap:5px 12px}
+ .member{gap:7px;min-height:38px}
+ .mark{flex-basis:16px}
+ .task{font-size:13.5px}
+ .copy{gap:0 6px}
+ .stamp{gap:7px}
+ .stamp .verb{font-size:12px}
+ .head{gap:5px 8px;margin:12px 0 7px}
+ .total strong{font-size:16px}
 }
+@media(max-width:415px){
+ .head h1{flex-basis:170px}
+ .stamp{flex-direction:column;align-items:flex-end;gap:0}
+ .stamp time{font-size:11.5px}
+ .member{min-height:48px;padding:5px 0}
+ .copy{flex-direction:column}
+ .members{margin-top:6px}
+ .caption{padding-top:8px}
+}
+@media(max-width:430px){
+ .source{font-size:12px;gap:5px}
+ #origin{font-size:11px;margin-left:3px}
+ header{gap:5px}
+}
+@media(max-width:369px){#origin{display:none}}
+@media(max-width:300px){.head h1{flex-basis:100%}.source{font-size:12px}.status{white-space:normal;text-align:right}}
 @media(pointer:coarse){button,input[type=range]{min-height:44px}}
-@media(prefers-reduced-motion:reduce){.status.live:before{animation:none}}
 @media(forced-colors:active){
- .cell,.members em,.status:before{forced-color-adjust:none;background:CanvasText}
- .cell[data-state=working],.members [data-state=working] em{background:Highlight}
- .cell.empty,.cell[data-state=waiting]{background:GrayText}
+ .mark,.stamp .verb,#phase[data-state],.pair dd,.status{color:CanvasText}
+ .cell,.status:before{forced-color-adjust:none;background:CanvasText}
+ .cell[data-state=working]{background:Highlight}
+ .cell[data-state=waiting]{background:GrayText}
  button{outline:1px solid ButtonText}
 }
 </style>
@@ -106,15 +147,20 @@ input[type=range]{display:block;accent-color:var(--point);margin:0;width:100%;cu
    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
     <path d="M6 6v12m0-6h6l4-6h3m-7 6 4 6h3"/><circle cx="6" cy="6" r="2.7" fill="var(--paper)"/><circle cx="6" cy="18" r="2.7" fill="var(--paper)"/><circle cx="19" cy="6" r="2.7" fill="var(--active)" stroke="none"/><circle cx="19" cy="18" r="2.7" fill="var(--delivered)" stroke="none"/>
    </svg>
-   SuperSwarm
+   SuperSwarm <span id="origin"></span>
   </div>
   <span id="connection" class="status">等待连接</span>
  </header>
- <h1 id="headline">正在连接蜂群</h1>
- <div class="meta"><span id="origin"></span><span id="phase"></span></div>
+ <div class="head">
+  <h1 id="headline">正在连接蜂群</h1>
+  <div id="total" class="total" hidden></div>
+ </div>
  <p id="notice" role="status">等待宿主传入战役编号</p>
  <div id="data" hidden>
-  <dl id="totals" aria-live="polite"></dl>
+  <div class="summary" aria-live="polite" aria-atomic="true">
+   <span id="phase"></span>
+   <dl id="totals" class="counts"></dl>
+  </div>
   <ol id="groups" aria-label="分组与成员"></ol>
   <div class="caption"><span id="signed"></span><span id="board"></span></div>
   <div id="seek" hidden>
@@ -135,7 +181,6 @@ input[type=range]{display:block;accent-color:var(--point);margin:0;width:100%;cu
  "use strict";
  const $ = id => document.getElementById(id);
  const label = {working:"活跃", delivered:"已交付", waiting:"待命", stuck:"卡顿", auto_cleaned:"自动清理", retired:"已退役"};
- const stage = {boot:"启动中",running:"执行中",rework:"返工中",blocked:"需核查",review:"待签收",done:"已签收",archived:"已归档"};
  const keys = Object.keys(label);
  const fmt = stamp => new Date(stamp).toLocaleTimeString("zh-CN",{hour12:false,hour:"2-digit",minute:"2-digit",second:"2-digit"});
  const el = (tag, cls, text) => {
@@ -176,68 +221,178 @@ input[type=range]{display:block;accent-color:var(--point);margin:0;width:100%;cu
    $("notice").className=status==="lost"?"warn":"";
    $("notice").hidden=!notice;
  }
- function metric(k, amount, denom){
-   const frame=el("div",amount?"positive":"");
-   frame.dataset.state=k;
-   const dd=el("dd","",amount);
-   if(denom!==undefined)dd.append(el("small","","/ "+denom));
-   frame.append(el("dt","",label[k]),dd);
-   return frame;
+ const calm=matchMedia("(prefers-reduced-motion:reduce)");
+ const verbs={working:"进行中",delivered:"已交付",waiting:"待命",stuck:"需核查",auto_cleaned:"已清理",retired:"已退役"};
+ const ranks={stuck:0,working:1,delivered:2,waiting:3,auto_cleaned:4,retired:5};
+ function metric(k, amount){
+   const pair=el("div","pair");
+   pair.dataset.state=k;
+   pair.append(el("dt","",label[k]),el("dd","",amount));
+   return pair;
  }
- function paintGroup(g){
-   const row=el("li");
-   const group=el("div","group");
-   const name=el("span","name",g.name);
+ function mark(state){
+   const wrap=el("span","mark");
+   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+   svg.setAttribute("viewBox","0 0 20 20");svg.setAttribute("aria-hidden","true");
+   const path=document.createElementNS(svg.namespaceURI,"path");
+   const ring="M18 10a8 8 0 1 1-16 0a8 8 0 1 1 16 0";
+   path.setAttribute("d",({
+     working:"M10 2a8 8 0 1 1-8 8 M2.7 6.5l.1-.1 M5.6 3.6l.1-.1 M11.7 10a1.7 1.7 0 1 1-3.4 0a1.7 1.7 0 1 1 3.4 0",
+     delivered:ring+"M6.3 10l2.4 2.5L14 7.3", stuck:ring+"M10 6v4.6m0 3v.1",
+     waiting:ring+"M10 5.7V10l3.2 1.6",auto_cleaned:"M3 10l3 3 6-6m-2 5 2 2 6-7"
+   })[state]||ring+"M6 10h8");
+   for(const [prop,val] of Object.entries({fill:"none",stroke:"currentColor","stroke-width":"1.7","stroke-linecap":"round","stroke-linejoin":"round"}))path.setAttribute(prop,val);
+   svg.append(path);wrap.append(svg);return wrap;
+ }
+ function memberRow(member,key,first,planned=false){
+   const state=member.status||"waiting";
+   const lead=first&&member.seq===first.seq&&member.name===first.name&&state==="delivered";
+   const row=el("li",lead?"member first":"member");
+   row.dataset.key=JSON.stringify([key,member.name]);row.dataset.state=state;
+   const copy=el("span","copy");
+   copy.append(el("span","task",member.task||member.name));
+   if(member.task)copy.append(el("span","member-note",member.name));
+   const stamp=el("span","stamp");
+   stamp.append(el("span","verb",planned?"待加入":lead?"最先交付":verbs[state]));
+   if(state==="delivered"&&member.at)stamp.append(el("time","",member.at));
+   row.append(mark(state),copy,stamp);
+   return row;
+ }
+ function paintBar(g){
    const bar=el("div","cells");
-   bar.style.setProperty("--n",String(Math.min(24,Math.max(1,g.total))));
-   if(!g.total)bar.append(el("span","cell empty"));
+   const byMember=g.members?.length===g.total;
+   const states=byMember?g.members.map(w=>w.status):keys.filter(k=>g[k]);
    const description=keys.filter(k=>g[k]).map(k=>label[k]+" "+g[k]).join("，");
    bar.setAttribute("role","img");
-   bar.setAttribute("aria-label",description||"等待首位成员");
-   const pieces=g.members?.length===g.total ? g.members.map(w=>w.status) :
-     keys.flatMap(k=>Array(Math.min(320,g[k])).fill(k));
-   if(g.total>48){
-     bar.style.display="flex";
-     for(const key of keys.filter(k=>g[k])){
-       const cell=el("span","cell");
-       cell.dataset.state=key;cell.style.flex=String(g[key]);bar.append(cell);
-     }
-   } else {
-     if(g.total>24)bar.style.setProperty("--n",String(Math.ceil(g.total/2)));
-     for(const state of pieces){
-       const cell=el("span","cell");cell.dataset.state=state;bar.append(cell);
+   bar.setAttribute("aria-label",description);
+   bar.style.setProperty("--n",String(g.total>24?Math.ceil(g.total/2):g.total));
+   if(g.total>48)bar.style.display="flex";
+   for(const state of states){
+     const count=byMember||g.total>48?1:g[state];
+     for(let i=0;i<count;i++){
+       const cell=el("span","cell");cell.dataset.state=state;
+       if(g.total>48)cell.style.flex=String(g[state]);
+       bar.append(cell);
      }
    }
-   const word=!g.total?"待加入":g.stuck?"卡顿 "+g.stuck:g.auto_cleaned?"清理 "+g.auto_cleaned:g.accepted?"已签收":g.ready?"待签收":g.delivered===g.total?"已交付":"活跃 "+g.working+" / "+g.total;
-   group.append(name,bar,el("span","phase",word));
-   row.append(group);
-   if(g.members?.length){
-     const ul=el("ul","members");
-     for(const member of g.members){
-       const li=el("li");li.dataset.state=member.status;
-       li.append(el("em"),document.createTextNode(member.name),el("span","",label[member.status]));
-       ul.append(li);
+   return bar;
+ }
+ function groupStage(g){
+   if(g.stuck)return g.stuck+" 人需核查";
+   if(g.accepted)return "已签收";
+   if(g.ready)return "待签收";
+   if(g.state==="archived")return "已归档";
+   if(g.state==="blocked")return "需核查";
+   if(!g.total)return "待加入";
+   if(g.working)return g.working+" 人进行中";
+   if(g.delivered===g.total)return "待汇总";
+   return g.delivered+" / "+g.total+" 已交付";
+ }
+ function paintGroup(g,index,single){
+   const row=el("li");
+   const showName=!single||(!g.planned?.length&&(!g.members?.length||!g.members.every(m=>m.task)));
+   if(showName){
+     const header=el("div","group-head");
+     header.append(el("span","group-name",g.name));
+     if(!single){
+       const phase=el("span","phase",groupStage(g));
+       if(g.stuck||g.working||g.accepted)phase.dataset.state=g.stuck?"stuck":g.working?"working":"delivered";
+       header.append(phase);
      }
-     row.append(ul);
+     row.append(header);
+   }
+   if(g.total)row.append(paintBar(g));
+   if(g.members?.length||g.planned?.length){
+     const list=el("ul","members");
+     list.setAttribute("aria-label",g.name);
+     const members=[...(g.members?.length?g.members:g.planned)];
+     // Independent boards have independent sequence numbers. Never rank across groups.
+     members.sort((a,b)=>(ranks[a.status]-ranks[b.status])||
+       (a.seq??Infinity)-(b.seq??Infinity));
+     for(const person of members)list.append(memberRow(person,index,g.first,!g.total));
+     row.append(list);
+   }else{
+     if(g.focus){
+       const note=el("div","group-note");
+       note.append(el("b","",g.focus.task),document.createTextNode(" · "+g.focus.name+" 进行中"));
+       row.append(note);
+     }
+     if(g.first){
+       const note=el("div","first-line","组内最先交付　");
+       note.append(el("b","",g.first.name),document.createTextNode((g.first.task?" · "+g.first.task:"")+(g.first.at?"　"+g.first.at:"")));
+       row.append(note);
+     }
+     if(g.auto_cleaned)row.append(el("div","group-note","自动清理 "+g.auto_cleaned+" 人"));
    }
    return row;
+ }
+ function progress(snap){
+   const n=snap.groups.length, single=n===1, first=single&&snap.groups[0].first;
+   if(snap.stuck)return ["有 "+snap.stuck+" 人需核查","stuck"];
+   if(snap.phase==="blocked")return ["交付需核查","stuck"];
+   if(snap.phase==="archived"||snap.signed===n)return [snap.signed===n?(single?"小组已签收":"全部小组已签收"):"已归档","delivered"];
+   if(snap.ready===n)return [single?"组长已提交，等待签收":"小组已提交，等待签收","delivered"];
+   if(snap.phase==="rework")return ["正在返工","working"];
+   if(!snap.total)return [snap.groups.some(g=>g.planned?.length)?"分工已定，等待成员加入":"等待成员加入","waiting"];
+   if(!snap.working&&single&&snap.groups[0].reported)return ["组长已回报，等待交付材料","waiting"];
+   if(!snap.working&&snap.delivered===snap.total)return [single?"成员交齐，等待组长汇总":"成员交齐，等待各组汇总","delivered"];
+   if(snap.working){
+     if(first)return [first.name+" 最先交付"+(first.task?" · "+first.task:""),"delivered"];
+     return [snap.working+" 人正在处理","working"];
+   }
+   return [snap.waiting?"等待下一步分派":"等待小组回执","waiting"];
+ }
+ function animateRows(before,wasPhase,wasDelivered){
+   if(!before.size||calm.matches||viewing||document.hidden)return;
+   const rise=[{opacity:.45,transform:"translateY(4px)"},{opacity:1,transform:"translateY(0)"}];
+   const motion={duration:280,easing:"cubic-bezier(.2,.7,.3,1)"};
+   if(wasPhase!==$("phase").textContent)$("phase").animate?.(rise,motion);
+   const now=$("total").querySelector("strong");
+   if(now&&wasDelivered!==now.textContent)now.animate?.(rise,motion);
+   for(const node of $("groups").querySelectorAll(".member")){
+     const old=before.get(node.dataset.key);
+     if(!old||typeof node.animate!=="function")continue;
+     const diff=old.y-node.getBoundingClientRect().top;
+     const changed=old.state!==node.dataset.state;
+     // A moving row must never pass over another member’s text.
+     if(diff&&Math.abs(diff)<320&&!changed)node.animate([{transform:"translateY("+diff+"px)"},{transform:"translateY(0)"}],motion);
+     if(diff&&changed)node.animate([{opacity:0},{opacity:0,offset:.25},{opacity:1}],motion);
+     if(changed)node.querySelector(".stamp").animate([{opacity:.32,transform:"translateY(3px)"},{opacity:1,transform:"translateY(0)"}],{duration:320,easing:"ease-out"});
+   }
  }
  function render(){
    const latest=history.at(-1), snap=viewing||latest;
    if(!snap)return;
+   const wasPhase=$("phase").textContent, wasDelivered=$("total").querySelector("strong")?.textContent;
+   const before=new Map([...$("groups").querySelectorAll(".member")].map(node=>
+     [node.dataset.key,{y:node.getBoundingClientRect().top,state:node.dataset.state}]));
+   const n=snap.groups.length, single=n===1;
    $("data").hidden=false;
    $("headline").textContent=snap.title;
-   $("origin").textContent=({codex:"Codex",antigravity:"Antigravity",cli:"CLI"}[snap.initiator]||"SuperSwarm")+" → Antigravity";
-   $("phase").textContent=(viewing?"回看 · ":"")+(stage[snap.phase]||"同步中");
-   if(snap.phase==="done"&&snap.signed<snap.groups.length)$("phase").textContent=(viewing?"回看 · ":"")+"待签收";
-   const visibleKeys=keys.filter(k=>k!=="retired"||snap.retired>0);
-   $("totals").replaceChildren(...visibleKeys.map(k=>metric(k,snap[k],k==="working"?snap.total:undefined)));
-   $("groups").replaceChildren(...snap.groups.map(paintGroup));
-   $("signed").textContent="签收 "+snap.signed+" / "+snap.groups.length+" 组　回执 "+snap.ready+" / "+snap.groups.length;
-   $("board").textContent=snap.groups.length===1?"看板 #"+snap.board:"看板合计 "+snap.board+" 条";
-   $("seek").hidden=history.length<2;
+   $("origin").textContent=({codex:"Codex → Antigravity",antigravity:"Antigravity",cli:"CLI → Antigravity"}[snap.initiator]||"");
+   const [summary,tone]=progress(snap);
+   $("phase").textContent=(viewing?"回看 · ":"")+summary;
+   $("phase").dataset.state=tone;
+   const total=$("total");
+   total.hidden=!snap.total;
+   total.className="total"+(snap.stuck?" warn":snap.signed===n?" approved":"");
+   total.replaceChildren();
+   if(snap.total)total.append(document.createTextNode("已交付 "),el("strong","",snap.delivered),document.createTextNode("/ "+snap.total));
+   const visibleKeys=keys.filter(k=>snap[k]&&k!=="delivered"&&
+      !(k==="working"&&summary.startsWith(snap.working+" 人正在"))&&!(k==="stuck"&&tone==="stuck"));
+   $("totals").replaceChildren(...visibleKeys.map(k=>metric(k,snap[k])));
+   $("totals").hidden=!visibleKeys.length;
+   $("groups").classList.toggle("single",single);
+   $("groups").replaceChildren(...snap.groups.map((g,i)=>paintGroup(g,i,single)));
+   $("signed").textContent="小组回执 "+snap.ready+"/"+n+"　签收 "+snap.signed+"/"+n;
+   $("signed").className=snap.signed===n?"complete":"";
+   $("board").textContent=snap.board?(single?"看板 #"+snap.board:"看板共 "+snap.board+" 条"):"";
+   $("signed").parentNode.hidden=!snap.board&&!snap.ready&&!snap.signed&&!snap.total;
+   animateRows(before,wasPhase,wasDelivered);
+   $("seek").hidden=liveOnly||history.length<2;
    $("follow").hidden=!viewing;
    $("follow").textContent=latest.phase==="archived"?"回到最新":"回到实时";
+   if(liveOnly)return;
    const index=history.indexOf(snap), last=history.length-1;
    $("stamp").textContent=(viewing?"回看 ":"最新 ")+fmt(snap.at);
    $("position").textContent=(index+1)+" / "+history.length;
@@ -292,20 +447,18 @@ input[type=range]{display:block;accent-color:var(--point);margin:0;width:100%;cu
      if(history.length)lost();
      else{
        errors=0;
-       $("headline").textContent="等待蜂群启动";
-       if(polled)signal("live","已连接 · "+fmt(snap.at),"收到首份成员状态后会在这里更新。");
-       else signal("","等待注册","正在连接本次蜂群。");
+       $("headline").textContent=polled?"等待分派任务":"正在连接本次蜂群";
+       if(polled)signal("live","已连接 · "+fmt(snap.at),"成员加入后，这里会显示各自的任务和交付进度。");
+       else signal("","等待连接","正在核对当前对话能否接收实时状态。");
        plan(2000);
      }
      return true;
    }
-   if(snap.connection!=="ok"||!Array.isArray(snap.groups)||!Number.isFinite(Date.parse(snap.at))||
+   if(snap.connection!=="ok"||!Array.isArray(snap.groups)||!snap.groups.length||!Number.isFinite(Date.parse(snap.at))||
       !keys.every(k=>Number.isSafeInteger(snap[k])&&snap[k]>=0)||keys.reduce((sum,k)=>sum+snap[k],0)!==snap.total)return false;
    if(lastRead && Date.parse(snap.at)<Date.parse(lastRead)){plan(2000);return true}
    errors=0;lastRead=snap.at;
-   const key=JSON.stringify([snap.phase,snap.title,snap.initiator,snap.signed,snap.ready,snap.board,
-     ...snap.groups.map(g=>[g.name,g.state,g.round,g.accepted,g.ready,g.board_seq,
-       ...keys.map(k=>g[k]),...(g.members||[]).map(w=>[w.name,w.status])])]);
+   const key=JSON.stringify([snap.phase,snap.title,snap.initiator,snap.signed,snap.ready,snap.board,snap.groups]);
    if(key!==digest){
      digest=key;if(liveOnly)history.length=0;history.push(snap);
      if(history.length>180)history.splice(viewing===history[0]?1:0,1);
@@ -313,7 +466,7 @@ input[type=range]{display:block;accent-color:var(--point);margin:0;width:100%;cu
    }else if(!restoring&&$("data").hidden)render();
    if(restoring)return true;
    const archived=snap.phase==="archived";
-   const canPoll=connected||typeof window.openai?.callTool==="function";
+   const canPoll=polled&&(connected||typeof window.openai?.callTool==="function");
    signal(archived?"finished":canPoll?"live":"",(archived?"已归档 · ":canPoll?"实时 · ":"快照 · ")+fmt(archived?history.at(-1).at:snap.at));
    plan(snap.phase==="done"?5000:2000);
    return true;

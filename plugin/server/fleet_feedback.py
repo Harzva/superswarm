@@ -14,6 +14,25 @@ HOSTS = ("codex", "antigravity", "cli", "unknown")
 COUNTERS = ("working", "delivered", "stuck", "auto_cleaned", "retired", "waiting")
 
 
+def public_task(value):
+    """Accept a short display label, never an instruction, path, URL, ID or credential."""
+    if not isinstance(value, str) or len(value) > 48:
+        return ""
+    value = value.strip()
+    if (not re.fullmatch(r"[\w \u3000·，、。！？()（）\-]{1,40}", value)
+            or re.search(r"secret|token|password|passwd|credential|cookie|bearer|api[_ -]?key|private[_ -]?key|密钥|密码|令牌|凭据|验证码|(?:sk|ghp|gho|ghs|ghu)[_-]|[A-Za-z0-9_-]{20}|\d{7,}", value, re.I)):
+        return ""
+    return " ".join(value.split())
+
+
+def public_tasks(mapping):
+    if not isinstance(mapping, dict):
+        return {}
+    return {name: label for name, value in list(mapping.items())[:320]
+            if isinstance(name, str) and name != "coordinator" and re.fullmatch(r"[\w.-]{1,64}", name)
+            and (label := public_task(value))}
+
+
 def launch_host(explicit: Optional[str] = None) -> str:
     """Only detect at launch. Looking at an old fleet never changes its origin."""
     value = (explicit or os.getenv("SUPERSWARM_INITIATOR") or "").strip().lower()

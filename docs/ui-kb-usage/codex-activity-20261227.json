@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "iteration": "codex-activity-20261227",
+  "scope": "Inline task labels and per-group delivery order in the existing SuperSwarm MCP App.",
+  "problem_evidence": [
+    "Five empty counters did not tell the user which work was expected.",
+    "Roster order could differ from board delivery order. Finished members could still be awaiting group sign-off."
+  ],
+  "components": [
+    {
+      "library": "Project",
+      "component": "SuperSwarm inline card",
+      "source": "plugin/ui/codex-inline.html",
+      "version": null,
+      "mode": "adapted",
+      "mechanism": "Keep the native host bridge and one live view. Use active assignments and the first unambiguous group receipt as the reading order.",
+      "implementation": [
+        "plugin/ui/codex-inline.html",
+        "plugin/server/inline_activity.py"
+      ],
+      "reason": "A reader should be able to name the next outstanding action."
+    },
+    {
+      "library": "Other",
+      "component": "Multi-agent workbench",
+      "source": "ui-kb/references/examples/multi-agent-workbench.html",
+      "version": null,
+      "mode": "reference",
+      "mechanism": "Summarize large groups and promote verified work changes. Respect reduced motion.",
+      "implementation": [
+        "plugin/ui/codex-inline.html"
+      ],
+      "reason": "Keep a short task list readable on small screens."
+    }
+  ],
+  "aesthetic_review": [
+    {
+      "dimension": "hierarchy",
+      "before": 0,
+      "after": 2,
+      "evidence": "Waiting shows planned work without a zero denominator. The small layout identifies the first worker with a receipt and keeps remaining work above delivered rows."
+    },
+    {
+      "dimension": "responsiveness",
+      "before": 1,
+      "after": 2,
+      "evidence": "At 320 px names and times occupied separate lines. Short examples stayed legible in light and dark themes. Larger screens showed the same tasks inline."
+    }
+  ],
+  "verification": [
+    {
+      "check": "Installed MCP App on an isolated transport",
+      "status": "PASS",
+      "evidence": "One sandboxed view received the prompt, asked for its own status, recovered from an interrupted read and stopped on archive. The live-only view did not show a slider."
+    },
+    {
+      "check": "Runtime layout audits",
+      "status": "PASS",
+      "evidence": "Waiting, first receipt and large-group layouts passed at seven widths from 320 to 1440 px without warnings."
+    },
+    {
+      "check": "Production resource parity",
+      "status": "PASS",
+      "evidence": "An isolated fresh install and the checkout served identical bundled markup. The component generated matching frames from the same event inputs."
+    }
+  ],
+  "limitations": [
+    "The test host cannot confirm whether an already open desktop session has renewed its cached resource.",
+    "A group with missing, ambiguous or prior-round receipts gets no first-delivery marker."
+  ]
+}

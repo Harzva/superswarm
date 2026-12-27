@@ -1017,6 +1017,17 @@ def launch_fleet(
             delivery_md_path=delivery_path,
         )
 
+        labels = feedback.public_tasks(item.get("worker_tasks"))
+        share_plan = host == "codex" and item.get("public_plan_tasks", True) is True
+        if share_plan:
+            prompt_text += (
+                "\nCodex 会在对话卡片显示原生 plan.json 的 tasks。每位成员用真实名字作键，"
+                "任务值只写可公开的简短动作，建议 6 到 14 字。不要写指令原文、路径、链接、人员隐私或凭据。"
+                "每个成员交付时，以 [done] 开头在原生看板回报。\n"
+            )
+            if labels:
+                prompt_text += "已约定的分工名称与短标题：" + json.dumps(labels, ensure_ascii=False) + "\n"
+
         custom_tags = list(item.get("tags") or []) + [
             fleet_tag,
             "swarmpro",
@@ -1079,6 +1090,10 @@ def launch_fleet(
             "created_at": _utc_now(),
             "history": [],
         }
+        if share_plan:
+            entry["public_plan_tasks"] = True
+        if labels:
+            entry["worker_tasks"] = labels
         results.append(entry)
 
     meta_sync_result = None
@@ -2802,6 +2817,17 @@ def cmd_register(args: argparse.Namespace) -> int:
         if artifact is None:
             raise ValueError("Expected a local, non-sensitive artifact file")
         manifest["latest_artifact"] = str(artifact.resolve())
+    for task in getattr(args, "worker_task", None) or []:
+        parts = task.split(":", 2)
+        if len(parts) != 3 or not feedback.public_tasks({parts[1]: parts[2]}):
+            raise ValueError("Expected SLICE:WORKER:TITLE, a short public task label without paths or secrets")
+        sid, name, title = parts
+        session = _find_slice(manifest, sid)
+        current_round = session.get("round", 1)
+        if session.get("worker_tasks_round", 1) != current_round:
+            session["worker_tasks"] = {}
+        session["worker_tasks_round"] = current_round
+        session.setdefault("worker_tasks", {})[name] = feedback.public_task(title)
     for record in args.auto_cleaned:
         sid, name, seq = record.split(":")
         session = _find_slice(manifest, sid)
@@ -3002,6 +3028,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_rg.add_argument("--registry", help="Override global fleets.json registry path")
     p_rg.add_argument("--initiator", choices=feedback.HOSTS, help="Explicitly attribute an existing fleet; never inferred on read")
     p_rg.add_argument("--artifact", help="Existing integrated deliverable to link from the heartbeat")
+    p_rg.add_argument("--worker-task", action="append", default=[], metavar="SLICE:WORKER:TITLE",
+                      help="Bind a short public task title to a worker name for the Codex card (repeatable)")
     p_rg.add_argument("--auto-cleaned", action="append", default=[], metavar="SLICE:WORKER:BOARD_SEQ",
                       help="Record an automatic cleanup after verifying native retirement and the coordinator receipt")
     p_rg.add_argument("--title", help="Human-friendly campaign title")

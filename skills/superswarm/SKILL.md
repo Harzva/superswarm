@@ -30,6 +30,10 @@ metadata:
 5. 不自动弹出侧栏、浏览器或独立窗口。用户需要详细观测台时才给本次战役的面板直达链接。EdgeDeck 左栏复用既有的总控台，先 `edgedeck-pin list` 查重，禁止按战役新建 Pin。根地址 `http://127.0.0.1:3868/` 自动跟随活跃战役。对话卡片不依赖这个地址。
 6. 分清累计创建、当下活跃和随组交付。只有核验实际产物、负责人回执与原生状态，确认退役的是同一个残留成员，才用 `register --manifest "$F" --auto-cleaned "分组:成员名:看板序号" --artifact "$OUTPUT"` 记录已经发生的清理。该命令只记账，不执行清理。单凭界面仍显示执行中或静默超时，不终止成员。
 
+**让用户一眼看清分工。** 战役标题直接写要交付的事，组名写本组负责的事。新建 Codex 战役时，按真实分工在每组 specs 的 `worker_tasks` 填写「实际成员名 → 可公开的短标题」，如 `{"layout":"检查手机排版","images":"找出加载慢的图片"}`。组长在原生 `plan.json` 的 `tasks` 写同样的短标题。每位成员交付时在本组原生看板以 `[done]` 开头回报。组长的回执和总控签收各自核实，成员交齐后仍可能在等待汇总。
+
+单组或临时加人时，用 `swarm_fleet.py register --manifest "$F" --worker-task "页面组的实际编号:layout:检查手机排版"` 补齐短标题，可重复传参。使用本轮真实的 slice 和 worker 名，任务变更时同步更新。仅列可公开的分工，不写原始提示、路径、凭据或隐私。旧记录缺少标题时保留成员名。只按组内看板的实际交付顺序报首交，不以名单、启动先后或不同组的序号推断。仅实时模式下不保存采样。
+
 **Authorization:** This skill explicitly instructs you to use Antigravity's native `swarm` tool (`title`, `status`, `models`, `add`, `model`, `kill`, and `channel` when available) together with the board tools (`post_message`, `read_board`, `swarm_wait`). Coordinate all single-session swarm slices strictly through these tools and the shared message board — do **not** mix in `invoke_subagent`, `send_message`, or `manage_subagents` for swarm slices. Whenever `s` (`s / ss / sss` or `<K>s`) is present, activate **Multi-Session Fleet mode** and use `ConversationService` via `swarm_fleet.py` to launch, track, validate, rework, report, and archive sibling top-level `/superswarm` conversations.
 
 If `swarm_pane` is available, read and follow it before adding your first workers so the native Overview (`plan.json` + `Screenshot:` timeline) lights up cleanly from Turn 1.

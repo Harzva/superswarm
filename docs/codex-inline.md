@@ -40,7 +40,7 @@ codex mcp add superswarm_inline -- /usr/bin/python3 -I -B "$PWD/plugin/server/co
 
 在同版本的本地协议测试中，服务注册后新建的对话能看到工具。旧对话只写开关后仍看不到，显式重载或完全重启宿主并恢复原对话后才可见。即使服务返回了内嵌资源，也要另行核验卡片的刷新回执。
 
-## 先看到卡片，再启动演示
+## 先看到卡片，再启动任务
 
 当用户要求「只看本次实时运行，卡片可用才启动」时，先选一个全新、尚未注册的战役编号。下面是给当前 Codex 会话的工具参数。不要用命令行另起一个宿主代替当前消息。
 
@@ -59,10 +59,35 @@ codex mcp add superswarm_inline -- /usr/bin/python3 -I -B "$PWD/plugin/server/co
 4. 卡片外的发起者可在重要节点运行 `python3 -I -B plugin/server/codex_inline.py --save-point "$FLEET_ID"`。这一步只保留该次实际读数，最多 180 个状态变化。它在 manifest 旁写同名的 `.inline.json`，不改 manifest。三个 MCP 工具均不写文件，也不下发控制指令。没有保存的历史时，新卡片从打开时的读数开始。
 5. 可用 `swarm_fleet.py widget --manifest "$F" --compact --offline` 交叉核对。看板回执和正式签收分别计数。单凭待命、静默或某条完成消息不会触发清理。
 
+## 先看分工和交付顺序
+
+对话里的标题写这次要做的事。尚未加入的成员只显示分工。开始执行后，需核查和还在做的任务排在前面。第一份可验证的交付会带出成员名和任务。组员交齐、组长回报、材料齐备、总控签收分开显示。断线时保留最后一次成功读取的内容。
+
+从 Codex 发起新任务时，给每个分组的 `worker_tasks` 提供短标题。键对应真实 Worker 名，值是用户能看到的任务名。比如以下片段可放入分组规格。
+
+```json
+{"worker_tasks":{"layout":"检查手机排版","images":"查找加载慢的图","links":"核对按钮跳转"}}
+```
+
+`launch --initiator codex` 会让组长在原生计划里填写可公开的短标题。成员加入后优先使用本轮已登记的分工，未指定时读取新分组的 `plan.json` 中 `tasks` 的短标题。若分组的任务涉及隐私，在该组设置 `"public_plan_tasks": false`，仅登记可对外展示的短标题。旧分组不会自动展示过去的任务字符串。不要将提示、聊天原文、私人信息、文件路径、链接或凭据写入公开标题。
+
+已有分组或临时调整分工时，由总控在本机补充本轮标题。`F` 是本次 manifest 路径，`page` 替换为实际分组编号。该命令不启动新成员。
+
+```sh
+python3 scripts/swarm_fleet.py register --manifest "$F" \
+  --worker-task "page:layout:检查手机排版" \
+  --worker-task "page:images:查找加载慢的图" \
+  --worker-task "page:links:核对按钮跳转"
+```
+
+- 每名成员用自己的名字在原生看板以 `[done]` 开头回报。卡片按本组的看板序号判断先后。交付时间来自看板，顶部时间是本次读取时间。
+- 缺少回执、同序号并列、无法区分返工轮次时，不猜谁先交。各组看板独立计数。大于 12 人的编组收起成员列表，保留各组任务、进度和可核实的组内首交。
+- 只看当前进度时用 `live_only=true`。完整模式的本地历史只保存计数和状态，历史点不会套用后来收到的交付顺序。
+
 ## 验证与排障
 
 - 先核对 `codex mcp get superswarm_inline`，再核对当前对话的可调用工具。运行中的会话可能仍使用原来的目录。需要时，在当前工作结束后重新打开 Codex。切勿不经用户同意中断正在运行的会话。
-- 工具描述中 `_meta.ui.resourceUri` 指向 `ui://superswarm/codex-inline-v1.html`，`_meta["openai/ui"].preferredModelDisplayMode` 为 `inline`。显示偏好必须在描述中声明。读取工具仅对应用可见，避免每两秒追加一张卡片。
+- 工具描述中 `_meta.ui.resourceUri` 指向 `ui://superswarm/codex-inline-v2.html`，`_meta["openai/ui"].preferredModelDisplayMode` 为 `inline`。显示偏好必须在描述中声明。读取工具仅对应用可见，避免每两秒追加一张卡片。
 - 宿主收到 `item/started` 和 `item/completed` 时检查 `mcpAppUi`。按调用标识读取资源，应得到 `text/html;profile=mcp-app`。宿主只开放工具调用，无需对网页开放本机端口、文件访问或跨域网络。
 - 实际桌面验收应看到当前消息内同一张卡片持续改变，拖回后仍能跟上最新状态。工具调用事件、隔离测试宿主、截图和回放分别标注。工具未加载时，已经运行的任务可以在对话中给出紧凑读数。需要先通过卡片验证的演示应保持未启动。
 - 运行 `cd plugin/server && python3 -B -m unittest test_codex_inline test_fleet_feedback` 验证读数、回放、隐私和旧功能。测试使用隔离数据。

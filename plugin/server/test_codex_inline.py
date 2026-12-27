@@ -54,6 +54,143 @@ class InlineTests(unittest.TestCase):
         patch.start()
         self.addCleanup(patch.stop)
 
+    def _messages(self, *items):
+        (self.swarm / "board.jsonl").write_text(
+            "".join(json.dumps(v, ensure_ascii=False)+"\n" for v in items), encoding="utf-8")
+
+    def test_assignments_and_first_receipt_use_one_native_read(self):
+        self.slice["worker_tasks"] = {"two": "Check spacing"}
+        write_json(self.manifest, self.record)
+        write_json(self.swarm / "plan.json", {"tasks": {
+            "one": {"display_title": "Check links", "prompt": "private notes"},
+            "two": {"display_title": "Original label"}}})
+        self.roster["members"]["one"]["wake_mode"] = "mentions"
+        write_json(self.swarm / "members.json", self.roster)
+        self._messages(
+            dict(self.board, agent="one", seq=3, time="10:02:06"),
+            dict(self.board, seq=1, text="@coordinator [done] confidential", time="2026-01-01 10:02:05"),
+            dict(self.board, seq=2, time="10:02:06"))
+        with mock.patch.object(live.scanner, "_load_board", wraps=live.scanner._load_board) as load:
+            snap = live.observe(self.slug)
+        self.assertEqual(load.call_count, 1)
+        group = snap["groups"][0]
+        self.assertEqual(group["first"], {"name":"two", "task":"Check spacing",
+                         "seq":1, "at":"10:02:05", "status":"delivered"})
+        self.assertEqual({w["name"]:w["seq"] for w in group["members"]}, {"one":3, "two":1})
+        self.assertIn("Check links", str(snap))
+        for text in ("private notes", "Original label", "confidential", "abc123", "/etc/", "[done]"):
+            self.assertNotIn(text, str(snap))
+
+    def test_uncertain_sequence_never_awards_first(self):
+        self.roster["members"]["one"]["wake_mode"] = "mentions"
+        write_json(self.swarm / "members.json", self.roster)
+        for earliest in (dict(self.board, text="quote [done] in the reply"),
+                         dict(self.board, seq=2), dict(self.board, seq=0)):
+            self._messages(earliest, dict(self.board, agent="one", seq=2))
+            self.assertNotIn("first", live.observe(self.slug)["groups"][0])
+        self._messages(dict(self.board, time="28:61:01"))
+        g = live.observe(self.slug)["groups"][0]
+        self.assertEqual(g["first"]["name"], "two")
+        self.assertNotIn("at", g["first"])
+
+    def test_no_reuse_of_previous_round_assignments_or_first(self):
+        self.slice.update(worker_tasks={"two":"First pass"}, round=2)
+        write_json(self.manifest, self.record)
+        group = live.observe(self.slug)["groups"][0]
+        self.assertNotIn("first", group)
+        self.assertNotIn("First pass", str(group))
+        self.slice.update(worker_tasks_round=2, worker_tasks={"two":"Check again"})
+        write_json(self.manifest, self.record)
+        second = live.observe(self.slug)["groups"][0]
+        self.assertIn("Check again", str(second))
+        self.assertNotIn("first", second)
+
+    def test_waiting_has_planned_work_without_counting_members(self):
+        self.slice["worker_tasks"] = {"one":"Check links", "two":"Check layout"}
+        write_json(self.manifest, self.record)
+        write_json(self.swarm / "members.json", {"members":{}})
+        self._messages()
+        result = live.invoke(dict(self.params, live_only=True), True)
+        snap = result["structuredContent"]
+        self.assertEqual(snap["total"], 0)
+        self.assertEqual(len(snap["groups"][0]["planned"]), 2)
+        self.assertNotIn("0/0", str(result["content"]))
+        self.assertNotIn("first", snap["groups"][0])
+
+    def test_public_labels_only_and_no_extraction_from_prompts(self):
+        self.slice["worker_tasks"] = {"two":"password 123456", "one":"see /tmp/work"}
+        write_json(self.manifest, self.record)
+        write_json(self.swarm / "plan.json", {"tasks":{"two":"private prompt",
+                   "one":{"display_title":"url https://invalid.invalid", "title":"private title"}}})
+        self._messages(dict(self.board, agent="coordinator", text="[done] private prompt"))
+        g = live.observe(self.slug)["groups"][0]
+        self.assertNotIn("first", g)
+        self.assertFalse(any("task" in w for w in g["members"]))
+        self.assertNotIn("private", str(g))
+        self.assertEqual(live.feedback.public_tasks({"x":"A\nB","y":"<b>","z":"密钥","../q":"Read",
+            "a":"A"*41,"b":"  核对  手机排版 ","c":None,"d":"123456789","e":"\u202ehidden"}),
+            {"b":"核对 手机排版"})
+
+    def test_large_fleet_is_compact_and_uses_per_board_order(self):
+        for number in range(11):
+            self.roster["members"]["extra"+str(number)] = {
+                "role":"worker", "conversation_id":"unique"+str(number), "wake_mode":"working"}
+        self.slice["worker_tasks"] = {"one":"Inspect layout"}
+        write_json(self.swarm / "members.json", self.roster)
+        write_json(self.manifest, self.record)
+        group = live.observe(self.slug)["groups"][0]
+        self.assertEqual(group["total"], 13)
+        self.assertEqual(group["focus"]["task"], "Inspect layout")
+        self.assertEqual(group["first"]["name"], "two")
+        self.assertNotIn("members", group)
+        self.assertNotIn("extra10", str(group))
+
+    def test_register_worker_task_and_reject_unsafe_title_atomically(self):
+        cli = ROOT.parents[1] / "scripts" / "swarm_fleet.py"
+        if not cli.is_file():
+            self.skipTest("CLI is shipped separately in plugin-only installs")
+        command = [sys.executable, "-B", str(cli), "register", "--manifest", str(self.manifest),
+                   "--registry", str(self.registry), "--worker-task", "verify:one:Scan links"]
+        def register(*args):
+            return subprocess.run(command+list(args), capture_output=True, text=True, timeout=20,
+                                  env=dict(os.environ, SUPERSWARM_LIVE="0"))
+        old = self.manifest.read_bytes()
+        self.assertNotEqual(register("--worker-task", "verify:two:/tmp/draft").returncode, 0)
+        self.assertEqual(self.manifest.read_bytes(), old)
+        self.assertEqual(register("--dry-run").returncode, 0)
+        self.assertEqual(self.manifest.read_bytes(), old)
+        res = register("--worker-task", "verify:two:Check phone")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        group = live.observe(self.slug)["groups"][0]
+        self.assertEqual({w["task"] for w in group["members"]}, {"Scan links", "Check phone"})
+
+
+    def test_new_codex_launch_native_plan_titles_are_scoped(self):
+        # The string form is the native plan format. Older fleets keep their private text.
+        write_json(self.swarm / "plan.json", {"tasks":{"one":"核查手机布局", "two":"Read /tmp/files"}})
+        self.assertNotIn("核查手机布局", str(live.observe(self.slug)))
+        self.slice.update(public_plan_tasks=True)
+        write_json(self.manifest, self.record)
+        names = {w["name"]:w.get("task") for w in live.observe(self.slug)["groups"][0]["members"]}
+        self.assertEqual(names, {"one":"核查手机布局", "two":None})
+        self.slice.update(worker_tasks={"one":"核对图片"})
+        write_json(self.manifest, self.record)
+        latest = live.observe(self.slug)
+        self.assertIn("核对图片", str(latest))
+        self.assertNotIn("核查手机布局", str(latest))
+
+    def test_separate_groups_do_not_share_receipts(self):
+        self.record["sessions"].append(dict(self.slice, slice="other", conversation_id="session-b"))
+        target = self.brain / "session-b" / ".system_generated/swarm"
+        write_json(target / "members.json", {"members":{"one":self.roster["members"]["two"]}})
+        write_json(target / "board.jsonl", dict(self.board, agent="one", seq=7))
+        write_json(self.manifest, self.record)
+        result = live.observe(self.slug)
+        self.assertEqual([(g["first"]["name"], g["first"]["seq"]) for g in result["groups"]],
+                         [("two",1), ("one",7)])
+        self.assertNotIn("first", result)
+
+
     def test_descriptor_is_inline_and_read_only(self):
         show, read, check = live.TOOLS
         self.assertEqual(check["_meta"]["ui"], {"visibility":["model"]})

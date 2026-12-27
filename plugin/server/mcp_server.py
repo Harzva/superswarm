@@ -1294,6 +1294,9 @@ def handle_message(msg: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             }
         if method == "ping":
             return {"jsonrpc": "2.0", "id": req_id, "result": {}}
+        if method == "resources/templates/list":
+            # All views have fixed URIs. Codex probes templates during full discovery.
+            return {"jsonrpc": "2.0", "id": req_id, "result": {"resourceTemplates": []}}
         if method == "resources/list":
             return {
                 "jsonrpc": "2.0",

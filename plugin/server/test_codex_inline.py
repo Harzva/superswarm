@@ -63,6 +63,24 @@ class InlineTests(unittest.TestCase):
         self.assertNotIn("resourceUri", read["_meta"]["ui"])
         self.assertTrue(all(t["annotations"]["readOnlyHint"] for t in live.TOOLS))
 
+    def test_static_resource_catalog_has_no_templates(self):
+        calls = [
+            ("initialize", {"protocolVersion": "2025-11-25"}),
+            ("resources/templates/list", {}),
+            ("resources/list", {}),
+            ("tools/list", {}),
+        ]
+        req = "".join(json.dumps({"jsonrpc": "2.0", "id": i, "method": m, "params": p}) + "\n"
+                      for i, (m, p) in enumerate(calls))
+        proc = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "codex_inline.py")],
+                              input=req, text=True, capture_output=True, check=True, timeout=20)
+        replies = [json.loads(line) for line in proc.stdout.splitlines()]
+        self.assertEqual([r["id"] for r in replies], list(range(len(calls))))
+        self.assertEqual(replies[1]["result"], {"resourceTemplates": []})
+        self.assertEqual([r["uri"] for r in replies[2]["result"]["resources"]], [live.URI])
+        self.assertEqual([t["name"] for t in replies[3]["result"]["tools"]],
+                         [live.SHOW, live.POLL, live.CHECK])
+
     def test_stdio_is_scoped(self):
         calls = [
             ("initialize", {"protocolVersion":"2025-11-25"}),

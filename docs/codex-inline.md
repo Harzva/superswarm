@@ -19,6 +19,27 @@ codex mcp add superswarm_inline -- /usr/bin/python3 -I -B "$PWD/plugin/server/co
 
 若当前 Codex 版本提供 `enable_mcp_apps` 且未开启，使用 `codex features enable enable_mcp_apps`。这是本次实测版本的实验选项。无需启动额外的网页服务。无需覆盖反重力现有的插件目录。
 
+## 设置里已启用，原对话仍然缺工具
+
+先查当前会话的工具目录。`codex mcp get superswarm_inline` 只检查配置，`mcpServerStatus/list` 也可能列出当前对话尚未加载的服务。
+
+| 观察结果 | 处理办法 |
+| --- | --- |
+| 设置里找不到服务 | 确认 CLI 和桌面端指向同一账号的配置目录，再按上文注册一次 |
+| 服务器能列出两个模型工具，旧对话里缺少其中之一 | 让持有该对话的宿主重载 MCP，下一轮检查工具目录 |
+| 卡片出现，但 `inline_ready` 仍为假 | 保持原卡可见，确认宿主报告 `inline`，用本次 `view_id` 核查。不要替卡片调用读取工具 |
+| 旧日志有 `resources/templates/list` 的 `-32601` 错误 | 更新插件。卡片使用固定资源 URI，服务应返回空的 `resourceTemplates` 列表 |
+
+桌面端若没有可用的 MCP 重载动作，等其他任务结束后完全退出客户端，再打开原对话发送一条新消息。macOS 可用 `⌘Q`。只关闭窗口、切换服务开关或回到仍然加载着的旧对话，都可能保留原来的工具列表。无需删除会话或重新注册同名服务。
+
+自建客户端可以在**持有该会话的现有连接**上调用 [App Server 的 MCP 重载接口](https://learn.chatgpt.com/docs/app-server#api-overview)，等待成功响应，再进入下一轮。另启服务进程只影响那个进程里的会话。
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"config/mcpServer/reload","params":null}
+```
+
+在同版本的本地协议测试中，服务注册后新建的对话能看到工具。旧对话只写开关后仍看不到，显式重载或完全重启宿主并恢复原对话后才可见。即使服务返回了内嵌资源，也要另行核验卡片的刷新回执。
+
 ## 先看到卡片，再启动演示
 
 当用户要求「只看本次实时运行，卡片可用才启动」时，先选一个全新、尚未注册的战役编号。下面是给当前 Codex 会话的工具参数。不要用命令行另起一个宿主代替当前消息。

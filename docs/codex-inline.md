@@ -1,0 +1,59 @@
+# Codex 对话中的 SuperSwarm 实时卡片
+
+在支持 MCP Apps 的 Codex 对话中，发起者调用一次 `superswarm_live`。卡片每两秒通过宿主调用只读工具 `superswarm_read_status`。用户不需要切到浏览器、EdgeDeck 或 Antigravity。原生 Antigravity 继续负责 Worker 和看板。
+
+## 本机启用
+
+从 SuperSwarm 仓库根目录运行，确保 CLI 使用桌面端当前账号的 Codex 配置目录。先查看是否已有同名服务，以免覆盖不同安装。
+
+```sh
+codex mcp get superswarm_inline
+codex features list | grep enable_mcp_apps
+```
+
+如果缺少服务，在 macOS 上使用下面的注册命令。其他系统请把 Python 换成实际的 Python 3.9 或更高版本。
+
+```sh
+codex mcp add superswarm_inline -- /usr/bin/python3 -I -B "$PWD/plugin/server/codex_inline.py"
+```
+
+若当前 Codex 版本提供 `enable_mcp_apps` 且未开启，使用 `codex features enable enable_mcp_apps`。这是本次实测版本的实验选项。无需启动额外的网页服务。无需覆盖反重力现有的插件目录。
+
+## 先看到卡片，再启动演示
+
+当用户要求「只看本次实时运行，卡片可用才启动」时，先选一个全新、尚未注册的战役编号。下面是给当前 Codex 会话的工具参数。不要用命令行另起一个宿主代替当前消息。
+
+1. 先看本对话的工具目录。需要同时有 `superswarm_live` 和 `superswarm_check_inline`。若缺少工具，报告未加载并停在启动之前。
+2. 在本对话调用一次 `superswarm_live`，传入 `{"fleet_id":"my-new-fleet-001","live_only":true}`，将示例中的编号换成当次唯一的 ASCII 编号。初次返回应是 `connection=waiting`。读取 `structuredContent.view_id`。此时未启动 Worker。
+3. 约 5 秒后，调用 `superswarm_check_inline`，传入相同的 `fleet_id` 和刚返回的 `view_id`。只在 `live_only=true` 且 `inline_ready=true` 时继续。检查工具不渲染第二张卡。禁止代替卡片主动调用 `superswarm_read_status` 来获得回执。
+4. 使用原编号登记并启动任务，核对当前消息中同一张卡从等待进入工作状态。每次读取只保留当前状态，不加载或保存历史，不弹出窗口。最近一次请求超过 7 秒、宿主未报告内嵌模式、返回了另一个视图或用户看不到卡片时，不凭配置或孤立测试结果放行新演示。
+
+连接回执来自当前 MCP 服务进程，按视图分别记录，最多保留 128 项。卡片在布局完成、文档可见且宿主报告 `inline` 时才发送内嵌状态。连续两次有效读取至少间隔 1 秒。回执能证明组件在请求数据，最终显示效果仍以当前对话画面为准。重启服务后旧回执失效。
+
+## 在对话中使用
+
+1. 调度时沿用 `swarm_fleet.py launch --initiator codex`。单组 CLI 任务先将真实协调会话对应的 manifest 注册到已有的 fleets.json。
+2. 目标战役编号确定后，直接在 Codex 当前对话中调用一次 `superswarm_inline` 的 `superswarm_live`。只传 `{"fleet_id":"实际战役编号"}`。在等待 Worker 前调用。只传已登记的编号，禁止传文件名或选择最近一场。
+3. 卡片显示真实计数和小组成员。拖动后仍接收新状态，点击「回到实时」恢复跟踪。只有状态变化才形成新采样，横轴按采样顺序排列，不代表等长时间。归档后停止轮询。断线保留最近读数并退避重连。
+4. 卡片外的发起者可在重要节点运行 `python3 -I -B plugin/server/codex_inline.py --save-point "$FLEET_ID"`。这一步只保留该次实际读数，最多 180 个状态变化。它在 manifest 旁写同名的 `.inline.json`，不改 manifest。三个 MCP 工具均不写文件，也不下发控制指令。没有保存的历史时，新卡片从打开时的读数开始。
+5. 可用 `swarm_fleet.py widget --manifest "$F" --compact --offline` 交叉核对。看板回执和正式签收分别计数。单凭待命、静默或某条完成消息不会触发清理。
+
+## 验证与排障
+
+- 先核对 `codex mcp get superswarm_inline`，再核对当前对话的可调用工具。运行中的会话可能仍使用原来的目录。需要时，在当前工作结束后重新打开 Codex。切勿不经用户同意中断正在运行的会话。
+- 工具描述中 `_meta.ui.resourceUri` 指向 `ui://superswarm/codex-inline-v1.html`，`_meta["openai/ui"].preferredModelDisplayMode` 为 `inline`。显示偏好必须在描述中声明。读取工具仅对应用可见，避免每两秒追加一张卡片。
+- 宿主收到 `item/started` 和 `item/completed` 时检查 `mcpAppUi`。按调用标识读取资源，应得到 `text/html;profile=mcp-app`。宿主只开放工具调用，无需对网页开放本机端口、文件访问或跨域网络。
+- 实际桌面验收应看到当前消息内同一张卡片持续改变，拖回后仍能跟上最新状态。工具调用事件、隔离测试宿主、截图和回放分别标注。工具未加载时，已经运行的任务可以在对话中给出紧凑读数。需要先通过卡片验证的演示应保持未启动。
+- 运行 `cd plugin/server && python3 -B -m unittest test_codex_inline test_fleet_feedback` 验证读数、回放、隐私和旧功能。测试使用隔离数据。
+
+## 可选的本地控制台
+
+需要多战役矩阵与血缘图时，从仓库根目录运行 `python3 -B plugin/server/fleet_http_bridge.py serve --auto-snapshot`。本机控制台位于 `http://127.0.0.1:3868/`，使用 `?fleet_id=编号` 固定一支舰队。设置 `SUPERSWARM_CONSOLE_DIR` 可指定已有控制台目录。已有工作台入口时直接复用它。对话卡片本身不需要 HTTP 服务。
+
+`python3 superswarm.py install --target both --with-mcp-app` 同时安装控制台和脚本，但不会替你更改 Codex 的服务注册。已登记的 Codex 战役推进时，CLI 可以唤醒本机控制台。只需要对话时可在启动前设置 `SUPERSWARM_LIVE=0`，卡片仍由 MCP 工具刷新。`widget --compact --offline` 只读本地文件。不要提交战役快照、看板数据或采样文件。
+
+## 停用
+
+`codex mcp remove superswarm_inline` 只移除本服务。若这是唯一依赖上述实验选项的组件，且此前未开启，可以单独运行 `codex features disable enable_mcp_apps`。其他 MCP 服务与反重力插件无须调整。
+
+[Codex App Server 事件协议](https://github.com/openai/codex/blob/main/codex-rs/app-server/README.md#mcp-app-ui) · [Codex 的工具描述读取逻辑](https://github.com/openai/codex/blob/main/codex-rs/core/src/mcp_tool_call.rs#L2451-L2469)

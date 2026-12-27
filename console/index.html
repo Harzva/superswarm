@@ -1,0 +1,4374 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-intensity="vivid">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SuperSwarm · 舰队总控台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23181B1F'/%3E%3Cpath d='M3 25Q9 21 15 16' fill='none' stroke='%2338BDF8' stroke-width='1.15' stroke-linecap='round' stroke-dasharray='1.6 2.1' stroke-opacity='0.78'/%3E%3Cpath d='M3.5 17Q6.5 14 9 12.5' fill='none' stroke='%23FB7185' stroke-width='1.05' stroke-linecap='round' stroke-dasharray='1.3 1.9' stroke-opacity='0.78'/%3E%3Cpath d='M6.5 28.5Q10 26 13.5 23.5' fill='none' stroke='%23FB7185' stroke-width='1.05' stroke-linecap='round' stroke-dasharray='1.3 1.9' stroke-opacity='0.68'/%3E%3Cg transform='translate(16 22.4) rotate(-25) scale(0.76)'%3E%3Cellipse cx='-1.5' cy='-3.6' rx='2.3' ry='3.1' transform='rotate(-18 -1.5 -3.6)' fill='%2338BDF8' fill-opacity='0.58'/%3E%3Cellipse cx='1' cy='-3.9' rx='2.6' ry='3.4' transform='rotate(14 1 -3.9)' fill='%2393C5FD' fill-opacity='0.88'/%3E%3Cellipse cx='0' cy='0' rx='5.2' ry='3.5' fill='%23F59E0B'/%3E%3Crect x='-3.4' y='-3' width='1.5' height='6' rx='0.6' fill='%23181B1F'/%3E%3Crect x='-0.4' y='-3.3' width='1.6' height='6.6' rx='0.6' fill='%23181B1F'/%3E%3Ccircle cx='3.1' cy='-0.6' r='0.75' fill='%23181B1F'/%3E%3C/g%3E%3Cg transform='translate(9.4 11.8) rotate(-16) scale(0.72)'%3E%3Cellipse cx='-1.5' cy='-3.6' rx='2.3' ry='3.1' transform='rotate(-18 -1.5 -3.6)' fill='%2338BDF8' fill-opacity='0.58'/%3E%3Cellipse cx='1' cy='-3.9' rx='2.6' ry='3.4' transform='rotate(14 1 -3.9)' fill='%2393C5FD' fill-opacity='0.88'/%3E%3Cellipse cx='0' cy='0' rx='5.2' ry='3.5' fill='%23F59E0B'/%3E%3Crect x='-3.4' y='-3' width='1.5' height='6' rx='0.6' fill='%23181B1F'/%3E%3Crect x='-0.4' y='-3.3' width='1.6' height='6.6' rx='0.6' fill='%23181B1F'/%3E%3Ccircle cx='3.1' cy='-0.6' r='0.75' fill='%23181B1F'/%3E%3C/g%3E%3Cg transform='translate(20.2 13) rotate(-22)'%3E%3Cellipse cx='-1.5' cy='-3.6' rx='2.3' ry='3.1' transform='rotate(-18 -1.5 -3.6)' fill='%2338BDF8' fill-opacity='0.6'/%3E%3Cellipse cx='1' cy='-3.9' rx='2.6' ry='3.4' transform='rotate(14 1 -3.9)' fill='%2393C5FD' fill-opacity='0.92'/%3E%3Cellipse cx='0' cy='0' rx='5.2' ry='3.5' fill='%23FBBF24'/%3E%3Crect x='-3.4' y='-3' width='1.5' height='6' rx='0.6' fill='%23181B1F'/%3E%3Crect x='-0.4' y='-3.3' width='1.6' height='6.6' rx='0.6' fill='%23181B1F'/%3E%3Ccircle cx='3.1' cy='-0.6' r='0.75' fill='%23181B1F'/%3E%3C/g%3E%3C/svg%3E" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg-page: #FFFFFF;
+      --bg-sidebar: #F9F9F9;
+      --bg-surface: #F9F9F9;
+      --bg-hover: #F3F3F3;
+      --bg-selected: #EEEFEF;
+      --bg-input: #F3F3F3;
+      --code-bg: #F3F3F3;
+      --text-heading: #202123;
+      --text-body: #4E5052;
+      --text-muted: #646669;
+      --cta-bg: #191C1D;
+      --cta-hover: #343839;
+      --cta-text: #FFFFFF;
+      --hairline: rgba(32, 33, 35, 0.08);
+
+      /* Semantic accents — strictly ZERO dark/army/olive green */
+      --c-moving: #2563EB;
+      --c-moving-soft: rgba(37, 99, 235, 0.10);
+      --c-rework: #D97706;
+      --c-rework-soft: rgba(217, 119, 6, 0.12);
+      --c-blocked: #DC2626;
+      --c-blocked-soft: rgba(220, 38, 38, 0.10);
+      --c-review: #4F46E5;
+      --c-review-soft: rgba(79, 70, 229, 0.11);
+      --c-done: #0284C7;
+      --c-done-soft: rgba(2, 132, 199, 0.10);
+      --c-archived: #71717A;
+      --c-archived-soft: rgba(113, 113, 122, 0.12);
+
+      --focus-ring: #2563EB;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+      --sidebar-w: 248px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-page: #111315;
+      --bg-sidebar: #181B1F;
+      --bg-surface: #181B1F;
+      --bg-hover: #22262C;
+      --bg-selected: #2A2F36;
+      --bg-input: #1E2228;
+      --code-bg: #1E2228;
+      --text-heading: #F3F4F6;
+      --text-body: #C9CDD2;
+      --text-muted: #939AA2;
+      --cta-bg: #F3F4F6;
+      --cta-hover: #DCE0E5;
+      --cta-text: #111315;
+      --hairline: rgba(243, 244, 246, 0.09);
+
+      --c-moving: #3B82F6;
+      --c-moving-soft: rgba(59, 130, 246, 0.18);
+      --c-rework: #F59E0B;
+      --c-rework-soft: rgba(245, 158, 11, 0.18);
+      --c-blocked: #EF4444;
+      --c-blocked-soft: rgba(239, 68, 68, 0.18);
+      --c-review: #818CF8;
+      --c-review-soft: rgba(129, 140, 248, 0.18);
+      --c-done: #38BDF8;
+      --c-done-soft: rgba(56, 189, 248, 0.18);
+      --c-archived: #A1A1AA;
+      --c-archived-soft: rgba(161, 161, 170, 0.16);
+
+      --focus-ring: #60A5FA;
+    }
+
+    @media (forced-colors: active) {
+      button, a, select, input, textarea, summary {
+        outline: 1px solid CanvasText;
+      }
+    }
+
+    html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after {
+      transition: none !important;
+    }
+
+    /* Vivid vs Quiet Bracket Tag System (zero dark/army/olive green; WCAG AA >= 4.5:1) */
+    .tag-bracket {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.9em;
+      font-weight: 600;
+      line-height: 1.25;
+      padding: 1px 6px;
+      border-radius: 5px;
+      margin-right: 4px;
+      vertical-align: baseline;
+      letter-spacing: -0.01em;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .tag-bracket .tag-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      flex-shrink: 0;
+      background: currentColor;
+      opacity: 0.85;
+    }
+    .tag-slice {
+      background: rgba(32, 33, 35, 0.06);
+      color: #3F3F46;
+      font-weight: 500;
+    }
+    html[data-theme="dark"] .tag-slice {
+      background: rgba(243, 244, 246, 0.09);
+      color: #D4D4D8;
+    }
+    html[data-intensity="vivid"] .tag-fleet.slot-0 { background: #DBEAFE; color: #1E40AF; }
+    html[data-intensity="vivid"] .tag-fleet.slot-1 { background: #EDE9FE; color: #5B21B6; }
+    html[data-intensity="vivid"] .tag-fleet.slot-2 { background: #FFEDD5; color: #9A3412; }
+    html[data-intensity="vivid"] .tag-fleet.slot-3 { background: #E0F2FE; color: #075985; }
+    html[data-intensity="vivid"] .tag-fleet.slot-4 { background: #FFE4E6; color: #9F1239; }
+    html[data-intensity="vivid"] .tag-fleet.slot-5 { background: #FEF3C7; color: #92400E; }
+    html[data-theme="dark"][data-intensity="vivid"] .tag-fleet.slot-0 { background: rgba(59, 130, 246, 0.24); color: #BFDBFE; }
+    html[data-theme="dark"][data-intensity="vivid"] .tag-fleet.slot-1 { background: rgba(139, 92, 246, 0.26); color: #DDD6FE; }
+    html[data-theme="dark"][data-intensity="vivid"] .tag-fleet.slot-2 { background: rgba(249, 115, 22, 0.24); color: #FED7AA; }
+    html[data-theme="dark"][data-intensity="vivid"] .tag-fleet.slot-3 { background: rgba(14, 165, 233, 0.24); color: #BAE6FD; }
+    html[data-theme="dark"][data-intensity="vivid"] .tag-fleet.slot-4 { background: rgba(244, 63, 94, 0.24); color: #FECDD3; }
+    html[data-theme="dark"][data-intensity="vivid"] .tag-fleet.slot-5 { background: rgba(245, 158, 11, 0.24); color: #FDE68A; }
+
+    html[data-intensity="quiet"] .tag-fleet {
+      background: rgba(32, 33, 35, 0.055);
+      color: #4E5052;
+      font-weight: 500;
+    }
+    html[data-theme="dark"][data-intensity="quiet"] .tag-fleet {
+      background: rgba(243, 244, 246, 0.075);
+      color: #B8BDC4;
+      font-weight: 500;
+    }
+    html[data-intensity="quiet"] .tag-bracket .tag-dot { display: none; }
+    html[data-intensity="quiet"] .tag-slice {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 0 2px;
+      margin-right: 3px;
+    }
+    html[data-intensity="quiet"] .nav-badge.is-live,
+    html[data-intensity="quiet"] .state-pill.state-moving,
+    html[data-intensity="quiet"] .state-pill.state-done,
+    html[data-intensity="quiet"] .state-pill.state-review {
+      background: var(--bg-selected);
+      color: var(--text-body);
+    }
+    html[data-intensity="quiet"] .state-pill.state-moving .state-dot,
+    html[data-intensity="quiet"] .state-pill.state-done .state-dot,
+    html[data-intensity="quiet"] .state-pill.state-review .state-dot {
+      background: var(--text-muted);
+    }
+    html[data-intensity="quiet"] .seg-moving,
+    html[data-intensity="quiet"] .seg-done,
+    html[data-intensity="quiet"] .seg-review {
+      opacity: 0.55;
+    }
+    .sidebar-tools button[aria-pressed="true"]#intensityBtn {
+      color: var(--text-heading);
+      font-weight: 600;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--text-body);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    /* Strictly borderless controls */
+    button {
+      border: 0;
+      box-shadow: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 500;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    button:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--text-heading);
+    }
+    button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--cta-bg);
+      color: var(--cta-text);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--cta-hover);
+      color: var(--cta-text);
+    }
+
+    .btn-soft {
+      background: var(--bg-surface);
+      color: var(--text-heading);
+    }
+    .btn-soft:hover:not(:disabled) {
+      background: var(--bg-selected);
+    }
+
+    .btn-surface-white {
+      background: var(--bg-page);
+      color: var(--text-heading);
+    }
+    .btn-surface-white:hover:not(:disabled) {
+      background: var(--bg-hover);
+    }
+
+    .btn-accent-blue {
+      background: var(--c-moving-soft);
+      color: var(--c-moving);
+      font-weight: 600;
+    }
+    .btn-accent-blue:hover:not(:disabled) {
+      background: var(--c-moving);
+      color: #FFFFFF;
+    }
+
+    .btn-accent-amber {
+      background: var(--c-rework-soft);
+      color: var(--c-rework);
+      font-weight: 600;
+    }
+    .btn-accent-amber:hover:not(:disabled) {
+      background: var(--c-rework);
+      color: #FFFFFF;
+    }
+
+    .mono { font-family: var(--font-mono); }
+
+    /* Shell */
+    .shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      align-items: start;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      min-height: 100vh;
+      background: var(--bg-sidebar);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 6px;
+      min-width: 0;
+    }
+    .brand-mark { width: 28px; height: 28px; flex-shrink: 0; }
+    .brand-text { display: flex; flex-direction: column; min-width: 0; }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-heading);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .src-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--c-done);
+    }
+    .src-dot.is-live { background: var(--c-moving); }
+    .src-dot.is-offline { background: var(--c-rework); }
+
+    .sidebar-section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      padding: 0 8px;
+      margin-bottom: 4px;
+    }
+
+    .nav-list, .campaign-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .nav-item {
+      width: 100%;
+      justify-content: flex-start;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      color: var(--text-body);
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      gap: 8px;
+      min-width: 0;
+    }
+    .nav-item[aria-current="page"],
+    .nav-item[aria-selected="true"] {
+      background: var(--bg-selected);
+      color: var(--text-heading);
+      font-weight: 600;
+    }
+    .nav-label {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .nav-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+    .nav-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg-hover);
+      color: var(--text-muted);
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-badge.is-live {
+      background: var(--c-moving-soft);
+      color: var(--c-moving);
+    }
+
+    .sidebar-spacer { flex: 1; }
+
+    .sidebar-tools {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+    }
+    .sidebar-tool-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3px;
+    }
+    .sidebar-tools button {
+      font-size: 12px;
+      padding: 6px 8px;
+      color: var(--text-muted);
+    }
+    .sidebar-tools button:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--text-heading);
+    }
+    .btn-refresh {
+      width: 100%;
+      background: var(--bg-selected);
+      color: var(--text-heading);
+      font-weight: 600;
+    }
+
+    /* Main Content */
+    .main {
+      padding: 20px 26px 40px;
+      min-width: 0;
+      max-width: 1280px;
+      width: 100%;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .page-head-left { min-width: 0; flex: 1 1 260px; }
+    .page-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-heading);
+      overflow-wrap: anywhere;
+    }
+    .page-meta {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+    }
+    .page-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 0 1 auto;
+      max-width: 100%;
+    }
+
+    /* State Pills */
+    .state-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .state-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .tone-moving { background: var(--c-moving-soft); color: var(--c-moving); }
+    .tone-moving .state-dot { background: var(--c-moving); }
+    .tone-rework { background: var(--c-rework-soft); color: var(--c-rework); }
+    .tone-rework .state-dot { background: var(--c-rework); }
+    .tone-blocked { background: var(--c-blocked-soft); color: var(--c-blocked); }
+    .tone-blocked .state-dot { background: var(--c-blocked); }
+    .tone-review { background: var(--c-review-soft); color: var(--c-review); }
+    .tone-review .state-dot { background: var(--c-review); }
+    .tone-done { background: var(--c-done-soft); color: var(--c-done); }
+    .tone-done .state-dot { background: var(--c-done); }
+    .tone-archived { background: var(--c-archived-soft); color: var(--c-archived); }
+    .tone-archived .state-dot { background: var(--c-archived); }
+
+    /* KPI Strip (4 cols -> 2 cols -> 0 orphans) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      align-items: start;
+      margin-bottom: 10px;
+    }
+    .kpi {
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      min-width: 0;
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-heading);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      overflow-wrap: anywhere;
+    }
+
+    /* Segmented Progress Bar */
+    .seg-bar {
+      display: flex;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bg-selected);
+      margin-bottom: 16px;
+      gap: 2px;
+    }
+    .seg-part { height: 100%; min-width: 0; transition: width 180ms ease; }
+    .seg-moving { background: var(--c-moving); }
+    .seg-rework { background: var(--c-rework); }
+    .seg-blocked { background: var(--c-blocked); }
+    .seg-review { background: var(--c-review); }
+    .seg-done { background: var(--c-done); }
+    .seg-archived { background: var(--c-archived); }
+
+    /* Filter Bar */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .chip-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--bg-surface);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+    }
+    .chip-btn {
+      font-size: 12px;
+      padding: 5px 10px;
+      color: var(--text-muted);
+      border-radius: 5px;
+    }
+    .chip-btn[aria-pressed="true"] {
+      background: var(--bg-selected);
+      color: var(--text-heading);
+      font-weight: 600;
+    }
+
+    /* Confirm Banner */
+    .confirm-bar {
+      background: var(--c-rework-soft);
+      color: var(--c-rework);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .confirm-bar[hidden] { display: none; }
+
+    /* Master-Detail Grid */
+    .master-detail {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(330px, 0.85fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .lane-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .lane-card {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      text-align: left;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      color: var(--text-body);
+      min-width: 0;
+    }
+    .lane-card:hover { background: var(--bg-hover); }
+    .lane-card[aria-selected="true"] {
+      background: var(--bg-selected);
+      border-left: 3px solid var(--c-moving);
+      padding-left: 11px;
+    }
+    .lane-card.is-archived { opacity: 0.78; }
+
+    .lane-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .lane-title-wrap { min-width: 0; flex: 1 1 auto; }
+    .lane-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-heading);
+      overflow-wrap: anywhere;
+    }
+    .lane-sub {
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+    }
+    .lane-flags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .mini-flag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-page);
+      color: var(--text-muted);
+    }
+    .mini-flag.is-star {
+      background: var(--c-rework-soft);
+      color: var(--c-rework);
+    }
+
+    .lane-mid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--hairline);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .worker-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .wdot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      background: var(--c-archived);
+    }
+    .wdot.st-working, .wdot.st-moving { background: var(--c-moving); }
+    .wdot.st-done { background: var(--c-done); }
+    .wdot.st-waiting { background: var(--c-rework); }
+    .wdot.st-stuck { background: var(--c-blocked); }
+    .lane-excerpt {
+      font-size: 12px;
+      color: var(--text-body);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    /* Detail Drawer */
+    .detail-panel {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    .detail-head {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--hairline);
+      min-width: 0;
+    }
+    .uri-row {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .uri-text {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .uri-row button {
+      flex-shrink: 0;
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+    .detail-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-heading);
+      overflow-wrap: anywhere;
+    }
+    .sub-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .sub-heading {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-heading);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .gates-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      align-items: start;
+    }
+    .gate-item {
+      background: var(--bg-page);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      min-width: 0;
+    }
+    .gate-k {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .gate-v {
+      margin-top: 3px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      color: var(--text-heading);
+      overflow-wrap: anywhere;
+    }
+    .gdot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--c-archived);
+    }
+    .gdot.is-pass { background: var(--c-done); }
+    .gdot.is-fail { background: var(--c-blocked); }
+    .gdot.is-pending { background: var(--c-rework); }
+
+    .surface-box {
+      background: var(--bg-page);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--text-body);
+      overflow-wrap: anywhere;
+    }
+    .surface-box details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-heading);
+    }
+    .file-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .file-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--c-moving-soft);
+      color: var(--c-moving);
+    }
+    .file-chip:hover {
+      background: var(--c-moving);
+      color: #FFFFFF;
+    }
+
+    .shots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      align-items: start;
+    }
+    .shot-card {
+      background: var(--bg-page);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      width: 100%;
+      text-align: left;
+      min-width: 0;
+    }
+    .shot-card img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+      background: var(--bg-hover);
+    }
+    .shot-name {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-heading);
+      width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .shot-meta {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-heading);
+    }
+    .text-input, .select-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      color: var(--text-heading);
+      font-size: 13px;
+      min-width: 0;
+    }
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .cmd-box {
+      background: var(--code-bg);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .cmd-pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.48;
+      color: var(--text-heading);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      overflow-x: auto;
+    }
+    .history-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Secondary Views: Sidebar Preview / Rework Channels / Delivery */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+      margin-bottom: 16px;
+    }
+    .four-col {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      align-items: start;
+      margin-bottom: 16px;
+    }
+    .panel-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .panel-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-heading);
+    }
+    .sidebar-sim-zone {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .sidebar-sim-item {
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-heading);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sidebar-sim-item.is-meta {
+      border-left: 3px solid var(--c-moving);
+      font-weight: 700;
+    }
+    .sidebar-sim-item.is-muted {
+      color: var(--text-muted);
+    }
+
+    .data-table-wrap {
+      overflow-x: auto;
+      width: 100%;
+    }
+    table.spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+    }
+    table.spec-table th {
+      padding: 8px 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+      border-bottom: 1px solid var(--hairline);
+      white-space: nowrap;
+    }
+    table.spec-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--hairline);
+      color: var(--text-body);
+    }
+
+    .empty-state {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    /* Embedded Sub-Tab: 模型 · 额度 · 兜底 */
+    .main.is-quota-view {
+      max-width: none;
+      padding: 0;
+      height: 100vh;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .view-panel.quota-panel.active {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+      height: 100%;
+    }
+    .quota-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 18px;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--hairline);
+      flex-shrink: 0;
+      min-width: 0;
+    }
+    .quota-strip-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      min-width: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .quota-strip-meta strong {
+      color: var(--text-heading);
+      font-weight: 600;
+    }
+    .quota-strip-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-body);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .quota-strip-link:hover {
+      background: var(--bg-hover);
+      color: var(--text-heading);
+    }
+    .quota-frame {
+      display: block;
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      height: 100%;
+      border: 0;
+      background: var(--bg-page);
+    }
+
+    /* Toast (hidden attribute, zero opacity:0 pre-hide) */
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      max-width: min(380px, calc(100vw - 36px));
+      background: var(--cta-bg);
+      color: var(--cta-text);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 500;
+      z-index: 1000;
+    }
+    .toast[hidden] { display: none; }
+
+    /* Lightbox modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: rgba(17, 19, 21, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox[hidden] { display: none; }
+    .lightbox-card {
+      background: var(--bg-page);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      max-width: min(980px, 100%);
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: auto;
+    }
+    .lightbox-card img {
+      max-width: 100%;
+      max-height: 75vh;
+      object-fit: contain;
+      border-radius: var(--radius-sm);
+      display: block;
+    }
+
+    /* Cross-Session Fleet Lineage Graph (zero forbidden green hues, borderless Codex flat) */
+    .lg-badge-src {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--c-done-soft);
+      color: var(--c-done);
+      white-space: nowrap;
+    }
+    .lg-badge-src.is-fallback {
+      background: var(--c-rework-soft);
+      color: var(--c-rework);
+    }
+    .lg-tax-bar {
+      display: flex;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bg-selected);
+      margin-top: 6px;
+      gap: 2px;
+    }
+    .lg-tax-exec { background: var(--c-moving); height: 100%; }
+    .lg-tax-aux { background: var(--c-review); height: 100%; }
+    .lg-hotspot-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+      min-width: 0;
+    }
+    .lg-hotspot-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+    .lg-hotspot-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 0;
+      box-shadow: none;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      text-align: left;
+    }
+    .lg-hotspot-pill.is-rework { background: var(--c-rework-soft); color: var(--c-rework); }
+    .lg-hotspot-pill.is-kill { background: var(--c-blocked-soft); color: var(--c-blocked); }
+    .lg-hotspot-pill.is-switch { background: var(--c-review-soft); color: var(--c-review); }
+    .lg-hotspot-pill:hover:not(:disabled) { opacity: 0.9; }
+    .lg-hotspot-pill[aria-pressed="true"] {
+      background: var(--cta-bg);
+      color: var(--cta-text);
+    }
+    .lg-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(300px, 0.62fr);
+      gap: 16px;
+      align-items: start;
+      min-width: 0;
+    }
+    .lg-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .lg-node-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .lg-node-card.is-meta {
+      background: var(--bg-surface);
+    }
+    .lg-node-head-btn {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 6px 8px;
+      margin: -6px -8px 0;
+      border-radius: var(--radius-sm);
+      border: 0;
+      box-shadow: none;
+      text-align: left;
+      background: transparent;
+      min-width: 0;
+    }
+    .lg-node-head-btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+    }
+    .lg-node-head-btn[aria-pressed="true"] {
+      background: var(--bg-selected);
+    }
+    .lg-node-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-heading);
+      overflow-wrap: anywhere;
+      min-width: 0;
+      flex: 1 1 160px;
+    }
+    .lg-node-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 0;
+    }
+    .lg-trunk-svg {
+      display: block;
+      width: 100%;
+      height: 22px;
+      overflow: visible;
+    }
+    .lg-slices-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .lg-lane {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .lg-lane-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      min-width: 0;
+    }
+    .lg-lane-title {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-heading);
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .lg-domain-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg-page);
+      color: var(--text-muted);
+    }
+    .lg-round-chain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 6px;
+      min-width: 0;
+    }
+    .lg-round-btn {
+      flex: 1 1 170px;
+      max-width: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 3px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      color: var(--text-body);
+      text-align: left;
+      border: 0;
+      box-shadow: none;
+    }
+    .lg-round-btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+    }
+    .lg-round-btn[aria-pressed="true"] {
+      background: var(--bg-selected);
+      color: var(--text-heading);
+    }
+    .lg-round-btn.is-superseded {
+      opacity: 0.78;
+    }
+    .lg-round-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 6px;
+      width: 100%;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-heading);
+    }
+    .lg-round-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+      width: 100%;
+    }
+    .lg-round-arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--c-rework);
+      padding: 0 2px;
+      flex-shrink: 0;
+      align-self: center;
+    }
+    .lg-bee-section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .lg-bees-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
+    }
+    .lg-bee-btn {
+      flex: 1 1 154px;
+      max-width: 100%;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 7px;
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      border: 0;
+      box-shadow: none;
+      text-align: left;
+      color: var(--text-body);
+    }
+    .lg-bee-btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--text-heading);
+    }
+    .lg-bee-btn[aria-pressed="true"] {
+      background: var(--bg-selected);
+      color: var(--text-heading);
+    }
+    .lg-bee-btn.is-retired {
+      opacity: 0.72;
+    }
+    .lg-bee-svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      image-rendering: pixelated;
+    }
+    .lg-bee-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .lg-bee-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-heading);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+    .lg-bee-meta {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      line-height: 1.25;
+    }
+    .lg-tag-aux {
+      padding: 0 4px;
+      border-radius: 3px;
+      background: var(--c-review-soft);
+      color: var(--c-review);
+      font-weight: 600;
+    }
+    .lg-tag-switch {
+      padding: 0 4px;
+      border-radius: 3px;
+      background: var(--c-rework-soft);
+      color: var(--c-rework);
+      font-weight: 700;
+    }
+    .lg-retired-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--hairline);
+      min-width: 0;
+    }
+    .lg-retired-toggle {
+      align-self: flex-start;
+      background: var(--bg-page);
+      color: var(--text-body);
+      border: 0;
+      box-shadow: none;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      gap: 6px;
+    }
+    .lg-retired-toggle:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--text-heading);
+    }
+    .lg-retired-toggle .lg-chev {
+      display: inline-block;
+      transition: transform 140ms ease;
+    }
+    .lg-retired-toggle[aria-expanded="true"] .lg-chev {
+      transform: rotate(90deg);
+    }
+    .lg-retired-drawer[hidden] { display: none; }
+    .lg-collab-box {
+      padding-top: 6px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .lg-collab-svg {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      background: var(--bg-page);
+      border-radius: var(--radius-sm);
+    }
+    .lg-edge-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-width: 0;
+    }
+    .lg-edge-chip {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      padding: 3px 7px;
+      border-radius: 4px;
+      background: var(--bg-page);
+      color: var(--text-body);
+      border: 0;
+      box-shadow: none;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      text-align: left;
+    }
+    .lg-edge-chip:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--text-heading);
+    }
+    .lg-edge-chip.is-hit {
+      background: var(--c-moving-soft);
+      color: var(--c-moving);
+      font-weight: 600;
+    }
+    .lg-inspector {
+      position: sticky;
+      top: 16px;
+      align-self: start;
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .lg-kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      min-width: 0;
+    }
+    .lg-kv {
+      background: var(--bg-page);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      min-width: 0;
+    }
+    .lg-kv-k {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+    .lg-kv-v {
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-heading);
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    .lg-copy-feedback {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--c-done);
+    }
+    .lg-edge-section-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .lg-edge-section-list li {
+      min-width: 0;
+    }
+    .lg-edge-jump-btn {
+      width: 100%;
+      justify-content: space-between;
+      padding: 5px 8px;
+      background: var(--bg-page);
+      border: 0;
+      box-shadow: none;
+      font-size: 11.5px;
+      border-radius: var(--radius-sm);
+      color: var(--text-body);
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    .lg-edge-jump-btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--text-heading);
+    }
+    .lg-cross-summary {
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--text-body);
+    }
+    .lg-cross-summary summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-heading);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1080px) {
+      .master-detail, .two-col, .lg-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .lg-inspector {
+        position: static;
+      }
+      .four-col {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      .shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .sidebar {
+        position: sticky;
+        top: 0;
+        min-height: auto;
+        z-index: 40;
+        padding: 10px 12px;
+        gap: 10px;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .nav-list, .campaign-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .nav-item {
+        width: auto;
+        flex: 0 0 auto;
+        padding: 6px 10px;
+      }
+      .sidebar-spacer { display: none; }
+      .sidebar-tools {
+        border-top: 0;
+        padding-top: 0;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .sidebar-tool-row { display: flex; gap: 4px; }
+      .btn-refresh { width: auto; }
+      .main { padding: 16px 14px 36px; }
+      .main.is-quota-view {
+        padding: 0;
+        height: auto;
+        min-height: 75vh;
+        overflow: visible;
+      }
+      .view-panel.quota-panel.active {
+        height: auto;
+        min-height: 75vh;
+      }
+      .quota-frame {
+        height: 82vh;
+        min-height: 580px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .gates-grid, .shots-grid, .action-grid, .four-col {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .page-title { font-size: 18px; }
+      .uri-row { flex-wrap: wrap; }
+      button, select, input {
+        min-height: 44px;
+        min-width: 44px;
+        max-width: 100%;
+      }
+      .nav-item { min-height: 44px; }
+      .lg-bee-btn { flex: 1 1 100%; }
+      .lg-kv-grid { grid-template-columns: minmax(0, 1fr); }
+      .lg-trunk-svg { display: none; }
+      .lg-retired-toggle, .lg-hotspot-pill, .lg-edge-chip, .lg-bee-btn, .lg-round-btn, .lg-node-head-btn, .lg-edge-jump-btn {
+        min-height: 44px;
+        min-width: 44px;
+      }
+      .lg-round-btn { flex: 1 1 100%; }
+      .quota-strip { padding: 8px 12px; flex-wrap: wrap; }
+      .quota-strip-link { min-height: 44px; padding: 6px 10px; }
+    }
+
+    @media (max-width: 360px) {
+      .main { padding: 12px 10px 28px; }
+      .kpi-value { font-size: 19px; }
+      .page-actions button { padding: 7px 10px; font-size: 13px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    /* Fleet telemetry shares the existing overview, campaign selector and inspector. */
+    .sidebar {height:100vh; min-height:0}
+    .campaigns { min-height:0; display:flex; flex-direction:column; }
+    .campaign-list { min-height:0; overflow:auto; overscroll-behavior:contain; }
+    .sidebar-spacer { min-height:0; }
+    .sidebar-tools,.brand {flex-shrink:0}
+    .nav-item[data-open=true] { color:var(--c-moving);font-weight:650; }
+    .nav-item[data-open=true] .nav-label::before {content:"● ";font-size:11px;}
+    .nav-item[aria-selected=true] { color:var(--text-heading); font-weight:700; background:var(--bg-selected); }
+    #menuToggle { display:none; margin-left:auto }
+    #followFleet {font-size:12px;text-align:left;align-self:start;color:var(--text-body);padding:7px;min-height:32px;}
+    #followFleet[aria-pressed=true]::before {content:"✓  ";}
+    #followFleet[aria-pressed=false] {color:var(--c-moving);}
+    #linkStatus { color:var(--text-muted);font-size:12px;white-space:nowrap; font-variant-numeric:tabular-nums; }
+    #linkStatus::before {content:"";display:inline-block;width:7px;height:7px;background:var(--c-moving);border-radius:50%;margin-right:6px;}
+    #linkStatus.is-offline::before {background:var(--c-rework);}
+    #view-overview.has-matrix #kpiGrid,#view-overview.has-matrix #segBar {display:none}
+    #view-overview .page-head {margin-bottom:10px; align-items:center;}
+    #view-overview .page-head-left {flex:1 1 160px}
+    .live-check {display:flex;align-items:center;gap:6px;}
+    .live-check button {padding:7px 9px;font-size:12px}
+    #fleetActions {margin:8px 0 14px; gap:4px}
+    #fleetActions button {font-size:13px; padding:7px 12px}
+    #fleetMatrix {--success:#11758C;--corrected:#AE5407;--problem:#B91C1C;--pending:#858890;color:var(--text-body);font-variant-numeric:tabular-nums;}
+    html[data-theme=dark] #fleetMatrix {--success:#56CAE1;--corrected:#FEB65C;--problem:#FD8181;--pending:#9BA2AD;}
+    .matrix-title,.matrix-tally,.matrix-foot {display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+    .matrix-title { justify-content:space-between;gap:4px;padding-top:10px;border-top:1px solid var(--hairline);}
+    .matrix-title h2 {font-size:clamp(19px,2vw,26px);font-weight:650;margin:0;letter-spacing:-.025em;color:var(--text-heading);}
+    .matrix-title h2 span {color:var(--text-muted);font-weight:400;margin:0 4px;}
+    .matrix-title button,.matrix-foot button {font-size:13px;font-weight:550;padding:5px 7px;color:var(--text-heading);}
+    .matrix-tally {font-size:14px;gap:8px 22px;}
+    .matrix-tally b {color:var(--text-heading);margin-left:4px}
+    .matrix-tally .total {font-size:15px;font-weight:550;color:var(--text-heading);}
+    .total strong {font-weight:650;letter-spacing:-.035em;font-size:36px;line-height:1.25;}
+    .worker-counts {display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));padding:14px 0;gap:8px;}
+    .worker-counts>div {display:flex;gap:4px;flex-direction:column;min-width:0;}
+    .worker-counts span {display:flex;align-items:center;color:var(--text-body);gap:6px;font-size:13px;}
+    .worker-counts b {color:var(--text-heading);font-size:24px;line-height:1.15;font-weight:600;}
+    .unit {display:inline-block;flex:none;width:9px;height:9px;border-radius:2px;background:var(--pending,#858890);}
+    .unit.delivered {background:var(--success,#11758C);}
+    .unit.working {background:var(--c-moving);border-radius:12px;}
+    .unit.auto_cleaned {background:var(--corrected,#AE5407);border-radius:1px;transform:skew(-12deg);}
+    .unit.stuck {background:var(--problem,#B91C1C);}
+    .unit.retired {background:var(--c-archived);opacity:.6;}
+    .unit.waiting {background:var(--pending,#858890);opacity:.45;}
+    .matrix-rows {padding:5px 0;border-block:1px solid var(--hairline)}
+    .matrix-row {display:grid;grid-template-columns:minmax(145px,1.1fr) minmax(120px,2fr) 62px 68px 80px;
+                 gap:12px;text-align:right;align-items:stretch;width:100%;min-height:40px;padding:6px 10px;
+                 font-size:14px;color:var(--text-body);font-weight:450;}
+    .matrix-row>span {display:flex;align-items:center}
+    .matrix-row>span:nth-child(n+3) {justify-content:flex-end}
+    .matrix-row>span:first-child,.matrix-row>span:nth-child(2){text-align:left;min-width:0;overflow-wrap:anywhere;}
+    .matrix-row.column-head {font-size:12px;font-weight:500;color:var(--text-muted);min-height:28px;padding-block:3px;}
+    .matrix-row[aria-pressed=true] {background:var(--bg-surface);}
+    .group-name,.group-count {color:var(--text-heading);font-weight:550}
+    .group-name .row-idx {color:var(--text-muted);font-size:12px;margin-right:14px;font-weight:400;}
+    .group-report {font-size:13px;color:var(--text-muted);}
+    .group-status.fixed {color:var(--corrected);font-weight:650}
+    .group-status.hot {color:var(--c-moving);font-weight:650}
+    .group-status.bad {color:var(--problem);font-weight:650}
+    .roster {display:flex;gap:4px;min-width:0;align-items:center;}
+    .roster .unit {height:13px;flex:1;min-width:0;max-width:36px;}
+    .roster-wait {color:var(--text-muted);font-size:12px}
+    .matrix-foot {padding:8px 0;gap:2px 8px;color:var(--text-muted);font-size:13px;}
+    .matrix-foot .artifact {font-family:var(--font-mono);overflow-wrap:anywhere;white-space:normal;text-align:left;}
+    .artifact svg {vertical-align:-2px}
+    .copy-panel {margin-left:auto;}
+    .branch-wrap {margin:0 0 18px;}
+    .branch-title {text-align:center;font-size:15px;overflow-wrap:anywhere;color:var(--text-body);}
+    .branch-title strong {color:var(--text-heading);font-size:17px;}
+    .branch-title>span {padding:0 10px;}
+    .branch-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:5px;margin-top:22px;position:relative;}
+    .branch-list:before {content:'';position:absolute;top:-12px;left:10%;right:10%;height:1px;background:var(--text-muted);opacity:.5;}
+    .branch-list:after {content:'';position:absolute;top:-20px;left:50%;height:9px;width:1px;background:var(--text-muted);opacity:.5;}
+    .branch-list button {position:relative;text-align:center;padding:9px 6px;font-weight:450;overflow-wrap:anywhere;white-space:normal;display:block;}
+    .branch-list button:before {content:'';position:absolute;top:-12px;left:50%;width:1px;height:10px;background:var(--text-muted);opacity:.5;}
+    .branch-list button[aria-pressed=true] {background:var(--bg-selected);}
+    .branch-list button>span {display:block;color:var(--text-muted);font-size:12px;margin-top:5px}
+    .branch-list button .roster {display:flex;gap:2px;justify-content:center;margin-top:10px;}
+    .branch-list .unit {height:8px;}
+    .filter-row,.page-meta,.lane-card,.detail-panel,.lane-top,.chip-strip,.lg-node-card,.lg-node-head-btn,.lg-node-title,.lg-edge-chip,.lg-inspector,.lg-slice-card,.lg-bee-btn,.lg-bees-grid {min-width:0;max-width:100%;overflow-wrap:anywhere;}
+    .lane-card.is-archived {opacity:1}
+    .sidebar-section-label {flex-shrink:0}
+    #groupLabel {overflow-wrap:anywhere}
+    .chip-strip {flex-wrap:wrap}
+    #view-overview.has-matrix .page-title {font-size:17px;}
+    .nav-item,.lg-node-head-btn,.lane-card,.matrix-row {white-space:normal;}
+    #ovMeta .mono {overflow-wrap:anywhere}
+    #btnArchiveDone[hidden],#fleetActions[hidden],[hidden] {display:none!important;}
+    @media (max-width:900px) {
+      .shell {grid-template-rows:auto 1fr}
+      .sidebar {height:auto;min-height:0;gap:6px; padding:6px 10px;max-height:90vh;overflow:auto;}
+      #menuToggle {display:flex;align-items:center;min-height:44px;}
+      .sidebar:not(.is-open)>:not(.brand) {display:none;}
+      .sidebar.is-open .campaigns {flex-shrink:0;}
+      .sidebar.is-open .campaign-list {display:grid;grid-template-columns:1fr;gap:3px;}
+      .sidebar .nav-item {max-width:100%}
+      .sidebar .nav-label {min-width:0;}
+      .sidebar-tools {order:2;}
+      .campaigns {order:3;}
+      .main {padding-top:12px;}
+      .brand {padding:0 4px;}
+      .brand-title {font-size:15px}
+      .brand-sub {font-size:12px}
+      #linkStatus {display:none;}
+      .matrix-row {grid-template-columns:minmax(130px,1.1fr) minmax(120px,2fr) 45px 52px 68px;min-height:44px;gap:8px;}
+      .page-actions {gap:4px;}
+      .matrix-row.column-head {min-height:28px;}
+      .branch-list {grid-template-columns:1fr;margin-top:10px;gap:2px;}
+      .branch-list:before,.branch-list:after,.branch-list button:before {display:none}
+      .branch-list button {display:grid;grid-template-columns:1.3fr 1fr 1fr;align-items:stretch;gap:6px;text-align:left;}
+      .branch-list button>strong,.branch-list button>span,.branch-list button .roster {display:flex;align-items:center;margin-top:0;min-width:0;}
+      .branch-title {text-align:left;}
+    }
+    @media(max-width:640px) {
+      .matrix-row {grid-template-columns:minmax(84px,1.3fr) minmax(50px,1.85fr) 28px 50px;padding:6px 3px;gap:6px;font-size:13px;}
+      .matrix-row.column-head,.group-status {font-size:12px}
+      .matrix-row>.group-report,.row-idx {display:none}
+      .roster {gap:2px;}
+      .roster .unit {height:12px;border-radius:1px;}
+      .roster .unit.working {border-radius:6px;}
+      .matrix-title {padding-top:3px;gap:0;}
+      .matrix-title h2 {font-size:18px;}
+      .matrix-title button {font-size:13px;padding-inline:3px;}
+      .matrix-tally {gap:4px 12px;font-size:13px;}
+      .matrix-tally b {margin-left:2px;}
+      .matrix-tally .total {font-size:13px;}
+      .total strong {font-size:29px;}
+      .worker-counts {grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 0;}
+      .worker-counts[data-count="5"] {grid-template-columns:1fr 1.15fr 1fr 1.42fr 1fr;gap:4px;}
+      .worker-counts[data-count="6"] {grid-template-columns:repeat(3,minmax(0,1fr));row-gap:10px;}
+      html[lang^="en"] .worker-counts[data-count="5"] {grid-template-columns:repeat(3,minmax(0,1fr));row-gap:10px;}
+      .worker-counts span {font-size:12px;gap:4px;overflow-wrap:anywhere}
+      .worker-counts b {font-size:22px}
+      .matrix-foot {gap:0 3px;font-size:12px;justify-content:space-between;padding:2px 0;}
+      .matrix-foot button {font-size:12px;padding:5px 3px;}
+      .copy-panel {margin-left:0;}
+      #view-overview .page-head {gap:2px;margin-bottom:6px;}
+      #view-overview .page-head-left {flex-basis:170px}
+      #view-overview .page-meta {gap:3px 5px;}
+      #view-overview.has-matrix .page-title {font-size:16px}
+      .lg-trunk-svg {display:none;}
+      .branch-list button {grid-template-columns:1.15fr 1fr .8fr;}
+      .brand {gap:8px;}
+      .page-meta,.lane-sub,.lg-node-meta {overflow-wrap:anywhere;}
+      #groupLabel {font-size:11px!important;}
+    }
+    @media (max-width:359px) {
+      .matrix-tally {gap:4px 8px;font-size:12px;}
+      .matrix-title h2 {font-size:16px;}
+      .matrix-row {gap:4px;grid-template-columns:94px minmax(48px,1fr) 24px 46px}
+      .matrix-row .roster {gap:1.5px}
+      .matrix-foot .artifact {max-width:75%}
+      .worker-counts span {font-size:12px;gap:3px}
+      .worker-counts .unit {width:7px;height:7px}
+    }
+    @media(forced-colors:active){.unit {background:CanvasText!important} .unit.auto_cleaned,.unit.stuck{background:Highlight!important} .matrix-row[aria-pressed=true]{outline:1px solid Highlight}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="SuperSwarm 舰队导航">
+      <div class="brand">
+        <svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#181B1F"/><path d="M3 25Q9 21 15 16" fill="none" stroke="#38BDF8" stroke-width="1.15" stroke-linecap="round" stroke-dasharray="1.6 2.1" stroke-opacity="0.78"/><path d="M3.5 17Q6.5 14 9 12.5" fill="none" stroke="#FB7185" stroke-width="1.05" stroke-linecap="round" stroke-dasharray="1.3 1.9" stroke-opacity="0.78"/><path d="M6.5 28.5Q10 26 13.5 23.5" fill="none" stroke="#FB7185" stroke-width="1.05" stroke-linecap="round" stroke-dasharray="1.3 1.9" stroke-opacity="0.68"/><g transform="translate(16 22.4) rotate(-25) scale(0.76)"><ellipse cx="-1.5" cy="-3.6" rx="2.3" ry="3.1" transform="rotate(-18 -1.5 -3.6)" fill="#38BDF8" fill-opacity="0.58"/><ellipse cx="1" cy="-3.9" rx="2.6" ry="3.4" transform="rotate(14 1 -3.9)" fill="#93C5FD" fill-opacity="0.88"/><ellipse cx="0" cy="0" rx="5.2" ry="3.5" fill="#F59E0B"/><rect x="-3.4" y="-3" width="1.5" height="6" rx="0.6" fill="#181B1F"/><rect x="-0.4" y="-3.3" width="1.6" height="6.6" rx="0.6" fill="#181B1F"/><circle cx="3.1" cy="-0.6" r="0.75" fill="#181B1F"/></g><g transform="translate(9.4 11.8) rotate(-16) scale(0.72)"><ellipse cx="-1.5" cy="-3.6" rx="2.3" ry="3.1" transform="rotate(-18 -1.5 -3.6)" fill="#38BDF8" fill-opacity="0.58"/><ellipse cx="1" cy="-3.9" rx="2.6" ry="3.4" transform="rotate(14 1 -3.9)" fill="#93C5FD" fill-opacity="0.88"/><ellipse cx="0" cy="0" rx="5.2" ry="3.5" fill="#F59E0B"/><rect x="-3.4" y="-3" width="1.5" height="6" rx="0.6" fill="#181B1F"/><rect x="-0.4" y="-3.3" width="1.6" height="6.6" rx="0.6" fill="#181B1F"/><circle cx="3.1" cy="-0.6" r="0.75" fill="#181B1F"/></g><g transform="translate(20.2 13) rotate(-22)"><ellipse cx="-1.5" cy="-3.6" rx="2.3" ry="3.1" transform="rotate(-18 -1.5 -3.6)" fill="#38BDF8" fill-opacity="0.6"/><ellipse cx="1" cy="-3.9" rx="2.6" ry="3.4" transform="rotate(14 1 -3.9)" fill="#93C5FD" fill-opacity="0.92"/><ellipse cx="0" cy="0" rx="5.2" ry="3.5" fill="#FBBF24"/><rect x="-3.4" y="-3" width="1.5" height="6" rx="0.6" fill="#181B1F"/><rect x="-0.4" y="-3.3" width="1.6" height="6.6" rx="0.6" fill="#181B1F"/><circle cx="3.1" cy="-0.6" r="0.75" fill="#181B1F"/></g></svg>
+        <div class="brand-text">
+          <span class="brand-title">SuperSwarm · 舰队总控台</span>
+          <span class="brand-sub"><span id="srcDot" class="src-dot"></span><span id="srcLabel">Snapshot</span></span>
+        </div>
+        <button type="button" id="menuToggle" aria-expanded="false" aria-controls="viewNav campaignList">菜单</button>
+      </div>
+
+      <div>
+        <div class="sidebar-section-label" data-i18n="sec_views">工作视图</div>
+        <nav class="nav-list" id="viewNav" aria-label="视图切换">
+          <button type="button" class="nav-item" data-view="overview" aria-current="page">
+            <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="3.5" width="6" height="5" rx="1"/><rect x="11.5" y="3.5" width="6" height="5" rx="1"/><rect x="2.5" y="11.5" width="6" height="5" rx="1"/><rect x="11.5" y="11.5" width="6" height="5" rx="1"/><path d="M8.5 6h3M8.5 14h3M10 6v8"/></svg>
+            <span class="nav-label" data-i18n="nav_overview">舰队总览</span>
+          </button>
+          <button type="button" class="nav-item" data-view="lineage">
+            <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="4" r="2"/><circle cx="4.5" cy="15.5" r="2"/><circle cx="10" cy="15.5" r="2"/><circle cx="15.5" cy="15.5" r="2"/><path d="M10 6v3.5M4.5 13.5V11a1.5 1.5 0 0 1 1.5-1.5h8a1.5 1.5 0 0 1 1.5 1.5v2.5M10 9.5v4"/></svg>
+            <span class="nav-label" data-i18n="nav_lineage">跨会话血缘图</span>
+          </button>
+          <button type="button" class="nav-item" data-view="sidebar">
+            <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M8 3v14"/></svg>
+            <span class="nav-label" data-i18n="nav_sidebar">侧栏分组实景</span>
+          </button>
+          <button type="button" class="nav-item" data-view="rework">
+            <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10a6 6 0 0 1 10.2-4.2L16 7.5M16 4v3.5h-3.5M16 10a6 6 0 0 1-10.2 4.2L4 12.5M4 16v-3.5h3.5"/></svg>
+            <span class="nav-label" data-i18n="nav_rework">双通道返工协议</span>
+          </button>
+          <button type="button" class="nav-item" data-view="delivery">
+            <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 3h7l4 4v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M12 3v4h4M7 11h6M7 14h4"/></svg>
+            <span class="nav-label" data-i18n="nav_delivery">4 层交付与战报</span>
+          </button>
+          <button type="button" class="nav-item" data-view="quota" hidden>
+            <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 14.5h14M4.5 14.5V9.5m5.5 5V5m5.5 9.5v-7"/><circle cx="4.5" cy="8.5" r="1"/><circle cx="10" cy="4" r="1"/><circle cx="15.5" cy="6.5" r="1"/></svg>
+            <span class="nav-label" data-i18n="nav_quota">模型 · 额度 · 兜底</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="campaigns">
+        <div class="sidebar-section-label" data-i18n="sec_campaigns">战役列表</div>
+        <button type="button" id="followFleet" aria-pressed="true">自动跟随战役</button>
+        <div class="campaign-list" id="campaignList" role="listbox" aria-label="战役列表"></div>
+      </div>
+
+      <div class="sidebar-spacer"></div>
+
+      <div class="sidebar-tools">
+        <div class="sidebar-tool-row">
+          <button type="button" id="langBtn" aria-label="切换语言">EN</button>
+          <button type="button" id="themeBtn" aria-label="切换明暗主题">深色</button>
+          <button type="button" id="intensityBtn" aria-pressed="true" aria-label="切换鲜明或安静模式">鲜明</button>
+        </div>
+        <button type="button" id="refreshBtn" class="btn-refresh" data-i18n="btn_refresh">实时刷新</button>
+      </div>
+    </aside>
+
+    <main class="main" id="mainRoot">
+      <!-- View 1: Overview -->
+      <section class="view-panel active" id="view-overview" aria-labelledby="ovTitle">
+        <div class="page-head">
+          <div class="page-head-left">
+            <h1 class="page-title" id="ovTitle">SuperSwarm 舰队总控台</h1>
+            <div class="page-meta" id="ovMeta"></div>
+          </div>
+          <div class="live-check">
+            <span id="linkStatus"></span>
+            <button type="button" id="reloadLink">刷新</button>
+          </div>
+        </div>
+
+        <section id="fleetMatrix" aria-label="舰队矩阵" hidden></section>
+          <div class="page-actions" id="fleetActions">
+            <button type="button" class="btn-soft" id="btnValidate" data-i18n="btn_validate">校验 4 项门禁</button>
+            <button type="button" class="btn-soft" id="btnReport" data-i18n="btn_report">生成战报</button>
+            <button type="button" class="btn-primary" id="btnArchiveDone" data-i18n="btn_archive_done">📦 归档全部已交付</button>
+          </div>
+        <div id="archiveConfirmBar" class="confirm-bar" hidden role="region" aria-label="归档确认">
+          <span id="archiveConfirmText"></span>
+          <div class="page-actions">
+            <button type="button" class="btn-primary" id="btnArchiveConfirmExec" data-i18n="btn_confirm">确认执行归档</button>
+            <button type="button" class="btn-surface-white" id="btnArchiveCancel" data-i18n="btn_cancel">取消</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="seg-bar" id="segBar" role="img" aria-label="舰队 7 态分布进度条"></div>
+
+        <div class="filter-row">
+          <div class="chip-strip" id="filterStrip" role="group" aria-label="按 7 态筛选子会话">
+            <button type="button" class="chip-btn" data-flt="all" aria-pressed="true">全部</button>
+            <button type="button" class="chip-btn" data-flt="active" aria-pressed="false">进行中 / 返工</button>
+            <button type="button" class="chip-btn" data-flt="review" aria-pressed="false">待验收 🧪</button>
+            <button type="button" class="chip-btn" data-flt="done" aria-pressed="false">已交付 ✅</button>
+            <button type="button" class="chip-btn" data-flt="archived" aria-pressed="false">已归档 📦</button>
+          </div>
+          <span class="mono" style="font-size:12px;color:var(--text-muted);" id="groupLabel"></span>
+        </div>
+
+        <div class="master-detail">
+          <div class="lane-list" id="laneList" role="listbox" aria-label="子会话泳道卡"></div>
+          <div class="detail-panel" id="detailPanel" aria-label="子会话详情抽屉"></div>
+        </div>
+      </section>
+
+      <!-- View 1.5: Cross-Session Fleet Lineage Graph -->
+      <section class="view-panel" id="view-lineage" aria-labelledby="lgTitle">
+        <div class="page-head">
+          <div class="page-head-left">
+            <h1 class="page-title" id="lgTitle" data-i18n="lg_title">跨会话血缘图</h1>
+            <div class="page-meta" id="lgMeta"></div>
+          </div>
+          <div class="page-actions">
+            <div class="chip-strip" id="lgFilterStrip" role="group" aria-label="筛选血缘切片">
+              <button type="button" class="chip-btn" data-lg-flt="all" aria-pressed="true" data-i18n="lg_filter_all">全部切片</button>
+              <button type="button" class="chip-btn" data-lg-flt="hotspot" aria-pressed="false" data-i18n="lg_filter_hot">仅热点</button>
+            </div>
+            <button type="button" class="btn-soft" id="btnLgToggleAllRetired" aria-expanded="false">展开全部已退役</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="lgKpiGrid"></div>
+        <div class="lg-hotspot-bar" id="lgHotspotBar" aria-label="血缘热点与切换统计"></div>
+
+        <div class="lg-layout">
+          <div class="lg-stage" id="lgStage"></div>
+          <aside class="lg-inspector" id="lgInspector" aria-label="节点血缘检查器"></aside>
+        </div>
+      </section>
+
+      <!-- View 2: Sidebar Live Simulator & 7-State Contract -->
+      <section class="view-panel" id="view-sidebar" aria-labelledby="sbTitle">
+        <div class="page-head">
+          <div class="page-head-left">
+            <h1 class="page-title" id="sbTitle" data-i18n="sb_title">侧栏分组与 7 态徽标实景</h1>
+            <div class="page-meta" data-i18n="sb_sub">基于 ConversationService 原生 conversationGroupId 与四维 tags 实时同步</div>
+          </div>
+        </div>
+
+        <div class="two-col" id="sidebarSimGrid"></div>
+
+        <div class="panel-card">
+          <h2 class="panel-title" data-i18n="sb_table_title">7 态标题徽标与侧栏行为契约</h2>
+          <div class="data-table-wrap">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>徽标</th>
+                  <th>状态</th>
+                  <th>pinned</th>
+                  <th>starred</th>
+                  <th>archived</th>
+                  <th>触发时机</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono">⚡</td><td>自举中 (boot)</td><td class="mono">true</td><td class="mono">false</td><td class="mono">false</td><td>刚 CreateConversation，等待三锁验证 plan.json</td></tr>
+                <tr><td class="mono">🔄</td><td>并行中 (running)</td><td class="mono">true</td><td class="mono">false</td><td class="mono">false</td><td>原生 Swarm 激活，子 Workers 并行执行</td></tr>
+                <tr><td class="mono">🔁 R&lt;n&gt;</td><td>返工 / 复派 (rework)</td><td class="mono">true</td><td class="mono">false</td><td class="mono">false</td><td>退回返工或复派新任务，携带清晰轮次号</td></tr>
+                <tr><td class="mono">⚠️</td><td>阻塞待决 (blocked)</td><td class="mono">true</td><td class="mono" style="color:var(--c-rework);font-weight:700;">true</td><td class="mono">false</td><td>卡死 / 超 3 轮熔断 / 需人工拍板，星标高亮</td></tr>
+                <tr><td class="mono">🧪</td><td>待合流验 (review)</td><td class="mono">true</td><td class="mono">false</td><td class="mono">false</td><td>已落盘 HANDOFF.json，待主控校验与合流</td></tr>
+                <tr><td class="mono">✅</td><td>冷却交付 (done)</td><td class="mono">false</td><td class="mono">false</td><td class="mono">false</td><td>验收通过并合流，退出置顶但保留可点检</td></tr>
+                <tr><td class="mono">📦</td><td>冷归档 (archived)</td><td class="mono">false</td><td class="mono">false</td><td class="mono" style="font-weight:700;">true</td><td>收官归档退出主侧栏，完整日志与证据链永存</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 3: Honest Dual-Channel Rework / Reassign -->
+      <section class="view-panel" id="view-rework" aria-labelledby="rwTitle">
+        <div class="page-head">
+          <div class="page-head-left">
+            <h1 class="page-title" id="rwTitle" data-i18n="rw_title">双通道反复返工与热交接协议</h1>
+            <div class="page-meta" data-i18n="rw_sub">桌面 Antigravity 会话库与 agy CLI 会话库物理隔离——自动选择实测可用的精确通道</div>
+          </div>
+        </div>
+        <div class="two-col" id="reworkCards"></div>
+      </section>
+
+      <!-- View 4: 4-Layer Delivery & Report -->
+      <section class="view-panel" id="view-delivery" aria-labelledby="dlTitle">
+        <div class="page-head">
+          <div class="page-head-left">
+            <h1 class="page-title" id="dlTitle" data-i18n="dl_title">4 层标准交付与自动拒收门禁</h1>
+            <div class="page-meta" id="dlMeta"></div>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="btn-primary" id="btnCopyHandoffJson" data-i18n="btn_copy_json">复制当前 HANDOFF JSON</button>
+          </div>
+        </div>
+
+        <div class="four-col">
+          <div class="panel-card">
+            <span class="mono" style="font-size:11.5px;color:var(--c-moving);">Layer 1 · 机器回执</span>
+            <h2 class="panel-title">HANDOFF.json v2</h2>
+            <p style="margin:0;font-size:12.5px;">声明轮次 round、创建文件、测试命令与结果、截图与返工轨迹，供主控程序化核验。</p>
+          </div>
+          <div class="panel-card">
+            <span class="mono" style="font-size:11.5px;color:var(--c-moving);">Layer 2 · 人类单页卡</span>
+            <h2 class="panel-title">DELIVERY.md</h2>
+            <p style="margin:0;font-size:12.5px;">30 秒速览交付清单、关键决策、启动方式与风险提示，无需翻阅数万字对话。</p>
+          </div>
+          <div class="panel-card">
+            <span class="mono" style="font-size:11.5px;color:var(--c-moving);">Layer 3 · 自动准入门禁</span>
+            <h2 class="panel-title">Reject-on-Fail</h2>
+            <p style="margin:0;font-size:12.5px;">核验文件真实存在 + off_limits 基线哈希零篡改 + 单测/ui-kb 全绿；不达标即拒收返工。</p>
+          </div>
+          <div class="panel-card">
+            <span class="mono" style="font-size:11.5px;color:var(--c-moving);">Layer 4 · 战役总账本</span>
+            <h2 class="panel-title">FLEET_REPORT.md</h2>
+            <p style="margin:0;font-size:12.5px;">自动汇总所有子会话链接、测试统计、截图证据与合流结果，挂入总控台持久留档。</p>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="sub-heading">
+            <span id="handoffViewerTitle">HANDOFF 实时结构预览</span>
+            <span class="mono" style="font-size:11.5px;color:var(--text-muted);" id="handoffViewerSchema"></span>
+          </div>
+          <pre class="cmd-pre" id="handoffViewerPre" style="background:var(--code-bg);padding:12px;border-radius:var(--radius-sm);"></pre>
+        </div>
+      </section>
+
+      <!-- View 5: Model · Quota · Fallback (offline iframe embed) -->
+      <section class="view-panel quota-panel" id="view-quota" aria-label="模型 · 额度 · 兜底">
+        <div class="quota-strip">
+          <div class="quota-strip-meta">
+            <strong data-i18n="quota_strip_title">模型 · 额度 · 兜底</strong>
+            <span data-i18n="quota_strip_sub">订阅池离线快照 · 同源嵌入</span>
+          </div>
+          <a class="quota-strip-link" id="quotaOpenStandalone" href="./model-quota-dashboard.html" target="_blank" rel="noopener" data-i18n="quota_open_standalone">独立打开 ↗</a>
+        </div>
+        <iframe
+          id="quotaFrame"
+          class="quota-frame"
+          data-src="./model-quota-dashboard.html"
+          title="模型 · 额度 · 兜底"
+          sandbox="allow-scripts allow-same-origin allow-downloads"
+          allow="clipboard-write"
+          referrerpolicy="no-referrer"
+        ></iframe>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="截图预览">
+    <div class="lightbox-card">
+      <div class="uri-row">
+        <strong id="lightboxCaption" class="mono" style="font-size:12px;color:var(--text-heading);"></strong>
+        <button type="button" class="btn-soft" id="lightboxClose">关闭 (Esc)</button>
+      </div>
+      <img id="lightboxImg" alt="截图大图预览" />
+    </div>
+  </div>
+
+  <script>
+    // EdgeDeck file:// can use a local seed without a CORS request. HTTP uses the bridge.
+    if (location.protocol==='file:') document.write('<script src="./fleet-snapshot.js"><\/script>');
+  </script>
+  <script>
+    (function () {
+      'use strict';
+
+      const BRIDGE_BASE = /^https?:$/.test(location.protocol) && ['127.0.0.1','localhost'].includes(location.hostname) ? location.origin : 'http://127.0.0.1:3868';
+      const STATE_META = {
+        boot:     { icon: '⚡', zh: '自举中', en: 'Booting',   tone: 'moving' },
+        running:  { icon: '🔄', zh: '并行中', en: 'Running',   tone: 'moving' },
+        rework:   { icon: '🔁', zh: '返工中', en: 'Rework',    tone: 'rework' },
+        blocked:  { icon: '⚠️', zh: '阻塞待决', en: 'Blocked', tone: 'blocked' },
+        review:   { icon: '🧪', zh: '待验收', en: 'In Review', tone: 'review' },
+        done:     { icon: '✅', zh: '已交付', en: 'Delivered', tone: 'done' },
+        archived: { icon: '📦', zh: '已归档', en: 'Archived',  tone: 'archived' }
+      };
+
+      const I18N = {
+        zh: {
+          sec_views: '工作视图',
+          sec_campaigns: '战役列表',
+          nav_overview: '舰队总览',
+          nav_lineage: '跨会话血缘图',
+          nav_sidebar: '侧栏分组实景',
+          lg_title: '跨会话血缘图',
+          lg_filter_all: '全部切片',
+          lg_filter_hot: '仅热点',
+          nav_rework: '双通道返工协议',
+          nav_delivery: '4 层交付与战报',
+          nav_quota: '模型 · 额度 · 兜底',
+          quota_strip_title: '模型 · 额度 · 兜底',
+          quota_strip_sub: '订阅池离线快照 · 同源嵌入',
+          quota_open_standalone: '独立打开 ↗',
+          btn_refresh: '实时刷新',
+          btn_validate: '校验 4 项门禁',
+          btn_report: '生成战报',
+          btn_archive_done: '📦 归档全部已交付',
+          btn_confirm: '确认执行归档',
+          btn_cancel: '取消',
+          btn_copy_json: '复制当前 HANDOFF JSON',
+          sb_title: '侧栏分组与 7 态徽标实景',
+          sb_sub: '基于 ConversationService 原生 conversationGroupId 与四维 tags 实时同步',
+          sb_table_title: '7 态标题徽标与侧栏行为契约',
+          rw_title: '双通道反复返工与热交接协议',
+          rw_sub: '桌面 Antigravity 会话库与 agy CLI 会话库物理隔离——自动选择实测可用的精确通道',
+          dl_title: '4 层标准交付与自动拒收门禁'
+        },
+        en: {
+          sec_views: 'Views',
+          sec_campaigns: 'Campaigns',
+          nav_overview: 'Fleet Overview',
+          nav_lineage: 'Lineage Graph',
+          nav_sidebar: 'Sidebar & 7 States',
+          lg_title: 'Cross-Session Lineage Graph',
+          lg_filter_all: 'All Slices',
+          lg_filter_hot: 'Hotspots Only',
+          nav_rework: 'Dual-Channel Rework',
+          nav_delivery: '4-Layer Delivery',
+          nav_quota: 'Models · Quota · Fallback',
+          quota_strip_title: 'Models · Quota · Fallback',
+          quota_strip_sub: 'Offline subscription pool snapshot · Embedded',
+          quota_open_standalone: 'Open Standalone ↗',
+          btn_refresh: 'Refresh',
+          btn_validate: 'Validate Gates',
+          btn_report: 'Generate Report',
+          btn_archive_done: '📦 Archive Delivered',
+          btn_confirm: 'Confirm Archive',
+          btn_cancel: 'Cancel',
+          btn_copy_json: 'Copy HANDOFF JSON',
+          sb_title: 'Live Sidebar Grouping & 7-State Badges',
+          sb_sub: 'Synced via native ConversationService conversationGroupId & 4D tags',
+          sb_table_title: '7-State Badge & Sidebar Contract',
+          rw_title: 'Dual-Channel Rework & Handoff Protocol',
+          rw_sub: 'Desktop Antigravity and agy CLI session DBs are isolated — auto-routes to verified channel',
+          dl_title: '4-Layer Delivery & Reject-on-Fail Gates'
+        }
+      };
+
+      /* Embedded MA-Top8 fallback snapshot for strict offline file:// open */
+      const state = {
+        lang: 'zh',
+        theme: 'light',
+        intensity: 'vivid',
+        view: 'overview',
+        source: 'offline',
+        generatedAt: '',
+        fleets: [],
+        selectedFleetId: null,
+        selectedSlice: null,
+        filter: 'all',
+        actionDraft: '',
+        actionChannel: 'auto',
+        pendingCmd: null,
+        archiveConfirmOpen: false,
+        toastTimer: null,
+        lastFocusEl: null,
+        lineageFilter: 'all',
+        lineageExpandedDrawers: {},
+        lineageSelectedKey: null,
+        lineageCopiedKey: null,
+        lineageCopyTimer: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const t = (k) => (I18N[state.lang] && I18N[state.lang][k]) || I18N.zh[k] || k;
+      const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.hidden = false;
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => { el.hidden = true; }, 2800);
+      }
+
+      async function copyText(text, msg) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+        } catch (_) {}
+        showToast(msg || (state.lang === 'zh' ? '已复制到剪贴板' : 'Copied to clipboard'));
+      }
+
+      function syncQuotaTheme() {
+        const frame = $('quotaFrame');
+        if (!frame || !frame.contentWindow) return;
+        try {
+          frame.contentWindow.postMessage({ type: 'superswarm-theme', theme: state.theme }, '*');
+        } catch (_) {}
+      }
+
+      function applyTheme(next) {
+        state.theme = next === 'dark' ? 'dark' : 'light';
+        document.documentElement.classList.add('theme-switching');
+        document.documentElement.setAttribute('data-theme', state.theme);
+        void document.documentElement.offsetHeight;
+        document.documentElement.classList.remove('theme-switching');
+        $('themeBtn').textContent = state.theme === 'dark'
+          ? (state.lang === 'zh' ? '浅色' : 'Light')
+          : (state.lang === 'zh' ? '深色' : 'Dark');
+        syncQuotaTheme();
+      }
+
+      function applyIntensity(next) {
+        state.intensity = next === 'quiet' ? 'quiet' : 'vivid';
+        document.documentElement.setAttribute('data-intensity', state.intensity);
+        try { localStorage.setItem('superswarm_intensity', state.intensity); } catch (_) {}
+        const btn = $('intensityBtn');
+        if (btn) {
+          btn.textContent = state.intensity === 'vivid'
+            ? (state.lang === 'zh' ? '鲜明' : 'Vivid')
+            : (state.lang === 'zh' ? '安静' : 'Quiet');
+          btn.setAttribute('aria-pressed', String(state.intensity === 'vivid'));
+          btn.title = state.lang === 'zh'
+            ? (state.intensity === 'vivid' ? '当前鲜明彩色标签，点击切到安静低噪模式' : '当前安静低噪模式，点击切到鲜明彩色标签')
+            : (state.intensity === 'vivid' ? 'Vivid color tags active — click for Quiet mode' : 'Quiet minimal mode active — click for Vivid mode');
+        }
+      }
+
+      function resolveBracketSlot(label) {
+        const key = String(label || '').trim().toLowerCase();
+        if (key.startsWith('ma-') || key.startsWith('ma·') || key === 'ma' || key.includes('motionarena')) return 0;
+        if (key.startsWith('mba') || key.includes('mirabase')) return 1;
+        if (key.startsWith('wm') || key.includes('wemedia')) return 2;
+        if (key.startsWith('bs') || key.includes('botstudio')) return 3;
+        if (key.includes('promo') || key.includes('alert') || key.includes('urgent')) return 4;
+        if (key.includes('atlas') || key.includes('contexthub') || key.includes('hub')) return 5;
+        let h = 0;
+        for (let i = 0; i < key.length; i += 1) h = ((h << 5) - h + key.charCodeAt(i)) | 0;
+        return Math.abs(h) % 6;
+      }
+
+      function formatBracketTitleHtml(rawTitle, fleetHint) {
+        const src = String(rawTitle || '');
+        if (!src.includes('[')) return esc(src);
+        let bracketIdx = 0;
+        let out = '';
+        let last = 0;
+        const re = /\[([^\]]+)\]/g;
+        let m;
+        while ((m = re.exec(src)) !== null) {
+          out += esc(src.slice(last, m.index));
+          const inner = m[1];
+          const isSlice = bracketIdx > 0 || /^S\d+\/\d+/i.test(inner.trim()) || inner.includes('· S');
+          bracketIdx += 1;
+          if (!isSlice) {
+            const slot = resolveBracketSlot(inner || fleetHint);
+            out += `<span class="tag-bracket tag-fleet slot-${slot}"><span class="tag-dot" aria-hidden="true"></span>${esc(inner)}</span>`;
+          } else {
+            out += `<span class="tag-bracket tag-slice">${esc(inner)}</span>`;
+          }
+          last = m.index + m[0].length;
+        }
+        out += esc(src.slice(last));
+        return out.replace(/<\/span>\s+<span class="tag-bracket/g, '</span><span class="tag-bracket');
+      }
+
+      function applyI18n() {
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          el.textContent = t(el.getAttribute('data-i18n'));
+        });
+        $('langBtn').textContent = state.lang === 'zh' ? 'EN' : '中文';
+        $('themeBtn').textContent = state.theme === 'dark'
+          ? (state.lang === 'zh' ? '浅色' : 'Light')
+          : (state.lang === 'zh' ? '深色' : 'Dark');
+        applyIntensity(state.intensity);
+      }
+
+      function getFleet() {
+        if (!state.fleets.length) return null;
+        return state.fleets.find((f) => f.fleet_id === state.selectedFleetId) || null;
+      }
+
+      function getSlice(fleet) {
+        if (!fleet || !Array.isArray(fleet.sessions) || !fleet.sessions.length) return null;
+        return fleet.sessions.find((s) => s.slice === state.selectedSlice) || fleet.sessions[0];
+      }
+
+      function statePillHtml(st, round) {
+        const m = STATE_META[st] || STATE_META.boot;
+        const prefix = st === 'rework' ? `🔁 R${round || 2}` : m.icon;
+        const label = state.lang === 'zh' ? m.zh : m.en;
+        return `<span class="state-pill tone-${m.tone}">${esc(prefix)} ${esc(label)}</span>`;
+      }
+
+      function matchFilter(s) {
+        if (state.filter === 'all') return true;
+        if (state.filter === 'active') return ['boot', 'running', 'rework', 'blocked'].includes(s.state);
+        return s.state === state.filter;
+      }
+
+      function recomputeCounts(fleet) {
+        const ss = fleet.sessions || [];
+        const cnt = { total_sessions: ss.length, boot: 0, running: 0, rework: 0, blocked: 0, review: 0, done: 0, archived: 0, active: 0, delivered: 0, pinned: 0, starred: 0 };
+        for (const s of ss) {
+          if (cnt[s.state] !== undefined) cnt[s.state]++;
+          if (['boot', 'running', 'rework', 'blocked'].includes(s.state)) cnt.active++;
+          if (s.state === 'done' || s.state === 'archived') cnt.delivered++;
+          if (s.pinned) cnt.pinned++;
+          if (s.starred) cnt.starred++;
+        }
+        fleet.counts = cnt;
+        fleet.progress_pct = ss.length ? Math.round((cnt.delivered / ss.length) * 100) : 0;
+        fleet.status = cnt.blocked > 0 ? 'blocked' : (cnt.rework > 0 ? 'rework' : (cnt.running > 0 ? 'running' : (cnt.review > 0 ? 'review' : (cnt.archived === ss.length && ss.length > 0 ? 'archived' : 'done'))));
+      }
+
+      function buildCliCmd(fleet, sess, mode, text, channel) {
+        const manifest = (fleet && fleet.manifest_path) || 'fleet_manifest.json';
+        const base = 'python3 ~/.agents/skills/superswarm/scripts/swarm_fleet.py';
+        const ch = channel || 'auto';
+        if (mode === 'rework') {
+          const reason = (text || '补齐边缘用例与 DELIVERY.md 并重跑门禁').replace(/"/g, '\\"');
+          return `${base} rework --manifest "${manifest}" --slice "${sess.slice}" --channel "${ch}" --reason "${reason}"`;
+        }
+        if (mode === 'reassign') {
+          const task = (text || '追加新需求并更新 HANDOFF.json v2 与 DELIVERY.md').replace(/"/g, '\\"');
+          return `${base} reassign --manifest "${manifest}" --slice "${sess.slice}" --channel "${ch}" --task "${task}"`;
+        }
+        if (mode === 'accept') return `${base} accept --manifest "${manifest}" --slice "${sess.slice}"`;
+        if (mode === 'archive') return `${base} archive --manifest "${manifest}" --slice "${sess.slice}"`;
+        if (mode === 'unarchive') return `${base} unarchive --manifest "${manifest}" --slice "${sess.slice}"`;
+        return `${base} status --manifest "${manifest}" --sync-sidebar`;
+      }
+
+      /* ---------------- Data Loading (Live Bridge + Local Snapshot + Offline Fallback) ---------------- */
+      async function fetchWithTimeout(url, opts, timeoutMs) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, Object.assign({}, opts || {}, { signal: ctrl.signal }));
+          clearTimeout(timer);
+          return res;
+        } catch (err) {
+          clearTimeout(timer);
+          throw err;
+        }
+      }
+
+      const params = new URLSearchParams(location.search);
+      const offlineOnly = params.get('offline') === '1';
+      const directFleet = params.get('fleet_id') || params.get('fleet') || '';
+      let following = !directFleet;
+      let pinnedFleet = directFleet;
+      let revision = '';
+      let pollTimer = 0;
+      let inFlight = false;
+      let reloadRequested = false;
+      let lastCheck = '';
+      const localTime = (t) => t && Number.isFinite(Date.parse(t)) ?
+        new Date(t).toLocaleTimeString('zh-CN', {hour12:false}) : '—';
+      const clockText = () => new Date().toLocaleTimeString('zh-CN', {hour12:false});
+      const tr = (zh, en) => state.lang === 'zh' ? zh : en;
+      const isOpen = (f) => f && ['boot','running','rework','blocked'].includes(f.status);
+      const hostName = (f) => ({codex:'Codex', antigravity:'Antigravity', cli:'CLI'})[f.initiator] || tr('来源未记录', 'Unattributed');
+      const groupLabel = (s) => String(s.title || s.label || s.slice || '').replace(/^(?:\[[^\]]+\]\s*)+/, '').replace(/\s*·\s*(SwarmPro|SuperSwarm)\s*$/i,'') || s.slice;
+      function selectCampaign(id) {
+        if (state.selectedFleetId === id) return;
+        state.selectedFleetId = id;
+        state.selectedSlice = null;
+        state.filter = 'all';
+        state.actionDraft = '';
+        state.pendingCmd = null;
+        state.archiveConfirmOpen = false;
+        state.lineageFilter = 'all';
+        state.lineageSelectedKey = null;
+        state.lineageExpandedDrawers = {};
+      }
+
+      function applyPayload(data, source) {
+        if (!data || !Array.isArray(data.fleets) || !data.fleets.every(f=>f && f.fleet_id && Array.isArray(f.sessions))) return false;
+        const was = getFleet();
+        const hadSource = state.source;
+        const prevId = state.selectedFleetId;
+        const wanted = !following ? pinnedFleet :
+          (data.fleets.find(isOpen) || data.active_fleet || data.fleets[0] || {}).fleet_id;
+        const requested = data.fleets.find(f => f.fleet_id === wanted);
+        const intended = requested || (following && data.fleets[0]);
+        const editing = state.pendingCmd || state.archiveConfirmOpen || state.actionDraft || document.activeElement?.matches('textarea, input, select');
+        const keep = editing && data.fleets.some(f=>f.fleet_id === prevId);
+        state.fleets = data.fleets;
+        state.source = source;
+        state.generatedAt = data.generated_at || '';
+        revision = source === 'live' ? data.revision || '' : '';
+        if (!keep) selectCampaign(intended ? intended.fleet_id : null);
+        const f = getFleet();
+        if (f && f.sessions.length && !f.sessions.some(s=>s.slice===state.selectedSlice)) {
+          state.selectedSlice = (f.sessions.find(s=>s.state === 'blocked' || s.running_workers > 0) || f.sessions[0]).slice;
+        }
+        if (source==='live' && prevId===state.selectedFleetId && hadSource===source &&
+            JSON.stringify(was)===JSON.stringify(f)) {
+          renderSourceIndicator();
+          renderCampaigns();
+        } else {
+          const focused = document.activeElement;
+          const attr = ['data-lg-node','data-lg-jump','data-lg-drawer','data-campaign-id','data-slice','data-matrix-slice'].find(k=>focused?.hasAttribute(k));
+          const focusId = focused?.id;
+          const selection = focused?.tagName === 'TEXTAREA' ? [focused.selectionStart,focused.selectionEnd] : null;
+          if (was && f && was.fleet_id === f.fleet_id && state.pendingCmd) {
+            const key = state.pendingCmd.slice;
+            const oldRow=was.sessions.find(s=>s.slice===key), nextRow=f.sessions.find(s=>s.slice===key);
+            if (!nextRow || !oldRow || nextRow.round!==oldRow.round || nextRow.conversation_id!==oldRow.conversation_id ||
+                nextRow.state!==oldRow.state) state.pendingCmd=null;
+          }
+          if (was && f && state.archiveConfirmOpen && JSON.stringify(was.sessions)!==JSON.stringify(f.sessions)) state.archiveConfirmOpen=false;
+          const openDetails = [...document.querySelectorAll('#detailPanel details')].map(node=>node.open);
+          renderAll();
+          if (prevId===state.selectedFleetId) {
+            [...document.querySelectorAll('#detailPanel details')].forEach((node,i)=>{node.open=!!openDetails[i]});
+            if (focused && !focused.isConnected) {
+              const replacement = focusId ? $(focusId) : attr && [...document.querySelectorAll('['+attr+']')].find(n=>n.getAttribute(attr)===focused.getAttribute(attr));
+              if (replacement) { replacement.focus({preventScroll:true}); if(selection) replacement.setSelectionRange(...selection); }
+            }
+          }
+        }
+        return true;
+      }
+
+      function planPoll() {
+        clearTimeout(pollTimer);
+        if (offlineOnly || document.hidden) return;
+        const busy = state.fleets.some(isOpen);
+        pollTimer = setTimeout(()=>loadData({poll:true}), state.source !== 'live' ? 5000 : busy ? 2000 : 4000);
+      }
+      async function loadData(opts = {}) {
+        if (inFlight) { if (!opts.poll) reloadRequested = true; return; }
+        inFlight=true;
+        clearTimeout(pollTimer);
+        try {
+          if (!offlineOnly) {
+            const query = opts.manual ? '?refresh=1' : opts.poll && revision ? '?since='+encodeURIComponent(revision) : '';
+            const res = await fetchWithTimeout(BRIDGE_BASE+'/api/fleets'+query, {cache:'no-store'}, 8000);
+            if (!res.ok) throw new Error('bridge');
+            lastCheck = clockText();
+            if (res.status === 204) { renderSourceIndicator(); return; }
+            if (!applyPayload(await res.json(),'live')) throw new Error('invalid payload');
+            if (opts.manual) showToast(tr('已更新实时数据','Live data refreshed'));
+            return;
+          }
+          if (location.protocol !== 'file:') {
+            const res = await fetchWithTimeout('./fleet-snapshot.json',{cache:'no-store'},3500);
+            if (res.ok && applyPayload(await res.json(),'snapshot')) return;
+          }
+          if (window.__SUPERSWARM_FLEET_SNAPSHOT__) applyPayload(window.__SUPERSWARM_FLEET_SNAPSHOT__,'snapshot');
+        } catch (_) {
+          // Hold on to the last good frame during an outage. Never label it live.
+          if (state.source==='live') {
+            state.source='snapshot';
+            state.pendingCmd=null;
+            state.archiveConfirmOpen=false;
+            revision='';
+            renderAll();
+          } else if (!state.generatedAt && window.__SUPERSWARM_FLEET_SNAPSHOT__) {
+            applyPayload(window.__SUPERSWARM_FLEET_SNAPSHOT__,'snapshot');
+          } else renderSourceIndicator();
+          if (opts.manual) showToast(tr('桥接离线，保留上一次数据','Offline · retained last known state'));
+        } finally {
+          inFlight=false;
+          if (reloadRequested) { reloadRequested=false; loadData({manual:true}); }
+          else planPoll();
+        }
+      }
+      document.addEventListener('visibilitychange',()=>{
+        clearTimeout(pollTimer);
+        if (!document.hidden && !offlineOnly) loadData({poll:true});
+      });
+      window.addEventListener('pageshow',e=>{ if(e.persisted && !offlineOnly) loadData({poll:true}); });
+      window.addEventListener('online',()=>{if(!offlineOnly)loadData()});
+
+      async function postBridgeAction(payload) {
+        if (state.source !== 'live') return null;
+        try {
+          const url = window.location.origin === BRIDGE_BASE ? '/api/action' : `${BRIDGE_BASE}/api/action`;
+          const res = await fetchWithTimeout(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          }, 8000);
+          if (res.ok) return await res.json();
+        } catch (_) {}
+        return null;
+      }
+
+      /* ---------------- Renderers ---------------- */
+      function renderSourceIndicator() {
+        const live=state.source==='live';
+        $('srcDot').className = live ? 'src-dot is-live':'src-dot is-offline';
+        $('srcLabel').textContent = live ?
+          tr('实时连接','Connected')+' · '+lastCheck :
+          state.generatedAt ? tr('离线快照','Offline')+' · '+localTime(state.generatedAt) :
+          tr('尚未连接','Disconnected');
+        $('srcLabel').title = live ? BRIDGE_BASE : state.generatedAt;
+        $('menuToggle').textContent = $('sidebar').classList.contains('is-open') ? tr('收起','Close') : tr('菜单','Menu');
+        $('followFleet').textContent = following ? tr('自动跟随战役','Following latest') : tr('跟随最新战役','Follow latest');
+        $('followFleet').setAttribute('aria-pressed',String(following));
+        $('reloadLink').textContent=tr('刷新','Refresh');
+        $('linkStatus').textContent = live ?
+          tr('实时','Live')+' · '+lastCheck :
+          state.generatedAt ? tr('离线快照','Offline')+' · '+localTime(state.generatedAt) : tr('尚未连接','Disconnected');
+        $('linkStatus').classList.toggle('is-offline',!live);
+      }
+
+      const matrixKinds = [
+        ['working','活跃','Working'],['delivered','已交付','Delivered'],['stuck','卡顿','Stuck'],
+        ['auto_cleaned','自动清理','Auto-cleared'],['waiting','等待','Waiting'],['retired','其他退役','Retired']
+      ];
+      function groupBar(g) {
+        if (!g.total) return '<span class="roster-wait">'+tr('等待成员','Awaiting workers')+'</span>';
+        return matrixKinds.map(([kind,zh,en])=>{
+          const n = Math.max(0, Number(g[kind]) || 0);
+          if (!n) return '';
+          const label = esc(tr(zh,en)+' '+n);
+          if(g.total>48) return `<span class="unit ${kind}" style="flex:${n}" title="${label}"></span>`;
+          return `<span class="unit ${kind}" title="${label}"></span>`.repeat(n);
+        }).join('');
+      }
+      function renderMatrix(fleet) {
+        const b=fleet?.heartbeat;
+        const panel=$('fleetMatrix');
+        const show=!!b && Array.isArray(b.groups);
+        $('view-overview').classList.toggle('has-matrix', show);
+        panel.hidden=!show;
+        if (!show) {panel.textContent=''; return;}
+        const workerMetrics=matrixKinds.filter(([key],i)=>i<4 || b[key+'_workers']);
+        const names = new Map(fleet.sessions.map(s=>[s.slice,groupLabel(s)]));
+        const groups= b.groups.map((g,i)=>{
+          let desc=matrixKinds.filter(([key])=>g[key]).map(([key,zh,en])=>tr(zh,en)+' '+g[key]).join(' · ');
+          const note=g.stuck ? tr('卡顿 ','Stuck ')+g.stuck :
+            g.working ? tr('活跃 ','Working ')+g.working :
+            g.auto_cleaned ? tr('清理 ','Cleared ')+g.auto_cleaned :
+            g.accepted ? tr('已签收','Accepted') : g.ready ? tr('待验收','Review') : (STATE_META[g.state]||STATE_META.boot)[state.lang];
+          return `<button type="button" class="matrix-row" data-matrix-slice="${esc(g.slice)}" aria-pressed="${g.slice===state.selectedSlice}"
+                 title="${esc(desc)}" aria-label="${esc(names.get(g.slice))} · ${esc(desc)} · ${esc(note)}">
+              <span class="group-name"><span class="row-idx">${String(i+1).padStart(2,'0')}</span>${esc(names.get(g.slice))}</span>
+              <span class="roster" aria-hidden="true">${groupBar(g)}</span>
+              <span class="group-count">${Number(g.total)}</span>
+              <span class="group-report">#${Number(g.board_seq)}</span>
+              <span class="group-status ${g.stuck?'bad':g.auto_cleaned?'fixed':g.working?'hot':''}">${esc(note)}</span>
+            </button>`;
+        }).join('');
+        const fpath = b.latest_artifact || '';
+        const shortPath = String(fpath).split('/').slice(-2).join('/');
+        panel.innerHTML=`
+          <div class="matrix-title">
+            <h2>${esc(hostName(fleet))} ${tr('总控','lead')} <span aria-hidden="true">→</span> Antigravity</h2>
+            <button type="button" id="showLineage">${tr('血缘图','Lineage')} ↗</button>
+          </div>
+          <div class="matrix-tally">
+            <div class="total"><strong>${Number(b.total_created_workers)}</strong> Worker</div>
+            <span>${tr('小组签收','Accepted')} <b>${Number(b.delivered_groups)}/${Number(b.group_count)}</b></span>
+            <span>${tr('交付回执','Receipts')} <b>${Number(b.ready_groups)}/${Number(b.group_count)}</b></span>
+          </div>
+          <div class="worker-counts" data-count="${workerMetrics.length}" role="status" aria-live="polite">
+            ${workerMetrics.map(([key,zh,en])=>`<div><span><i class="unit ${key}" aria-hidden="true"></i>${tr(zh,en)}</span><b>${Number(b[key+'_workers'])}</b></div>`).join('')}
+          </div>
+          <div class="matrix-rows">
+            <div class="matrix-row column-head" aria-hidden="true">
+              <span>${tr('舰队矩阵','Fleet matrix')}</span><span>${tr('成员状态','Worker status')}</span><span>${tr('累计','Total')}</span>
+              <span class="group-report">${tr('看板','Board')}</span><span>${tr('进度','Status')}</span>
+            </div>${groups}
+          </div>
+          <div class="matrix-foot">
+            <span>${tr('最新产物','Latest file')}</span>
+            ${fpath ? `<button type="button" class="artifact" id="copyArtifact" title="${esc(fpath)}" aria-label="${tr('复制产物路径','Copy file path')} ${esc(shortPath)}">${esc(shortPath)} <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" fill="none"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M3 11H2V2h9v1"/></svg></button>` : tr('待交付','Pending')}
+            <button type="button" id="copyPanel" class="copy-panel">${tr('复制面板地址','Copy panel link')}</button>
+          </div>`;
+        $('showLineage').onclick=()=>{switchView('lineage');window.scrollTo(0,0)};
+        if ($('copyArtifact')) $('copyArtifact').onclick=()=>copyText(fpath,tr('已复制产物路径','Copied file path'));
+        $('copyPanel').onclick=()=>copyText(BRIDGE_BASE+'/?fleet_id='+encodeURIComponent(fleet.fleet_id),tr('已复制面板地址','Copied panel link'));
+        panel.querySelectorAll('[data-matrix-slice]').forEach(btn=>btn.onclick=()=>{
+          state.selectedSlice=btn.dataset.matrixSlice;
+          state.filter='all'; state.actionDraft=''; state.pendingCmd=null;
+          renderOverview(); renderDeliveryView();renderReworkView();
+          const row=[...$('laneList').querySelectorAll('[data-slice]')].find(el=>el.dataset.slice===state.selectedSlice);
+          if (row) {
+            row.focus({preventScroll:true});
+            (window.innerWidth<=1080?$('detailPanel'):row).scrollIntoView({block:'nearest'});
+          }
+        });
+      }
+
+      function lineageSummary(fleet, visible) {
+        const beat = fleet.heartbeat;
+        if (!beat || !visible.length) return '';
+        return `<div class="branch-wrap">
+          <div class="branch-title"><strong>${esc(hostName(fleet))} ${tr('总控','lead')}</strong><span>→</span><strong>Antigravity</strong> · ${beat.group_count} ${tr('组','groups')} · ${beat.total_created_workers} Worker</div>
+          <div class="branch-list">${visible.map(sl=>{
+            const g=beat.groups.find(group=>group.slice===sl.slice);
+            const row=fleet.sessions.find(r=>r.slice===sl.slice);
+            if(!g||!row)return '';
+            const key='round:'+sl.slice+':r'+sl.current_round;
+            return `<button type="button" data-lg-jump="${esc(key)}" aria-pressed="${state.lineageSelectedKey===key}">
+              <strong>${esc(groupLabel(row))}</strong><span>${esc(sl.slice)} · ${g.total}</span>
+              <span class="roster" aria-hidden="true">${groupBar(g)}</span>
+            </button>`;
+          }).join('')}</div></div>`;
+      }
+
+      function renderCampaigns() {
+        const el = $('campaignList');
+        el.innerHTML = state.fleets.map((f) => {
+          const c = f.counts || {};
+          const deliv = Number(c.delivered ?? ((c.done || 0) + (c.archived || 0)));
+          const tot = Number(c.total_sessions || (f.sessions || []).length || 0);
+          const m = STATE_META[f.status] || STATE_META.done;
+          const active = f.fleet_id === state.selectedFleetId;
+          const caption = (f.initiator === 'codex' ? 'Codex · ' : '') + (f.title || f.fleet_id);
+          return `
+            <button type="button" class="nav-item" role="option" title="${esc(caption)}" data-open="${isOpen(f)}" aria-selected="${active}" data-campaign-id="${esc(f.fleet_id)}">
+              <span>${esc(m.icon)}</span>
+              <span class="nav-label">${esc(caption)}</span>
+              <span class="nav-badge ${Number(c.active || 0) > 0 ? 'is-live' : ''}">${deliv}/${tot}</span>
+            </button>
+          `;
+        }).join('');
+        el.querySelectorAll('[data-campaign-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            following=false;
+            pinnedFleet=btn.getAttribute('data-campaign-id');
+            selectCampaign(pinnedFleet);
+            closeMenu();
+            state.pendingCmd = null;
+            state.archiveConfirmOpen = false;
+            state.lineageSelectedKey = null;
+            const f = getFleet();
+            if (f && f.sessions && f.sessions.length) state.selectedSlice = f.sessions[0].slice;
+            renderAll();
+          });
+        });
+      }
+
+      function renderOverview() {
+        const fleet = getFleet();
+        const confirmBar = $('archiveConfirmBar');
+        if (!fleet) renderMatrix(null);
+        $('fleetActions').hidden = !fleet;
+        $('btnArchiveDone').hidden = state.source !== 'live' || !fleet?.sessions.some(s=>s.state==='done' && !s.archived);
+        if (fleet && state.archiveConfirmOpen) {
+          const n = (fleet.sessions || []).filter((s) => s.state === 'done' && !s.archived).length;
+          $('archiveConfirmText').textContent = state.lang === 'zh'
+            ? `确认将 ${n} 个已交付（✅）子会话移入冷归档（📦，保留全部日志与证据，绝不删除）？`
+            : `Confirm cold-archiving ${n} delivered (✅) sub-session(s) to 📦 (zero deletion)?`;
+          confirmBar.hidden = false;
+        } else {
+          confirmBar.hidden = true;
+        }
+
+        if (!fleet) {
+          $('ovTitle').textContent = 'SuperSwarm · 舰队总控台';
+          $('ovMeta').textContent = !following && pinnedFleet ? tr('未找到指定战役，请在菜单中切换','Fleet not found. Choose a campaign from the menu.') : tr('等待接入舰队','Waiting for a fleet');
+          $('kpiGrid').innerHTML = '';
+          $('segBar').innerHTML = '';
+          $('laneList').innerHTML = '<div class="empty-state">暂无舰队数据</div>';
+          $('detailPanel').innerHTML = '<div class="empty-state">暂无舰队数据</div>';
+          return;
+        }
+
+        const sessions = Array.isArray(fleet.sessions) ? fleet.sessions : [];
+        const c = fleet.counts || {};
+        const tot = Number(c.total_sessions || sessions.length || 0);
+        const deliv = Number(c.delivered ?? sessions.filter((s) => s.state === 'done' || s.state === 'archived').length);
+        const arch = Number(c.archived ?? sessions.filter((s) => s.archived || s.state === 'archived').length);
+        const pinned = Number(c.pinned ?? sessions.filter((s) => s.pinned).length);
+        const starred = Number(c.starred ?? sessions.filter((s) => s.starred).length);
+        const pct = tot > 0 ? Math.round((deliv / tot) * 100) : 0;
+
+        $('ovTitle').textContent = fleet.title || fleet.fleet_id;
+        $('ovMeta').innerHTML = [
+          statePillHtml(fleet.status || 'boot', 1),
+          `<span class="mono">${esc(fleet.fleet_id)}</span>`
+        ].filter(Boolean).join('');
+        $('groupLabel').textContent = `Group: ${fleet.group_id || ('fleet-' + fleet.fleet_id)}`;
+
+        const wSum = getFleetWorkerSummary(fleet);
+        const wSubTxt = wSum.retired > 0
+          ? (state.lang === 'zh'
+            ? `在役 ${wSum.active} · +${wSum.retired} 已退役 · ${tot} 子会话`
+            : `Active ${wSum.active} · +${wSum.retired} retired · ${tot} slices`)
+          : (state.lang === 'zh'
+            ? `${Number(fleet.running_workers || 0)} 运行中 · 在役 ${wSum.active} · ${tot} 子会话`
+            : `${Number(fleet.running_workers || 0)} running · ${wSum.active} active · ${tot} slices`);
+        $('kpiGrid').innerHTML = [
+          { label: state.lang === 'zh' ? '战役交付进度' : 'Delivery Progress', val: `${deliv} / ${tot}`, sub: state.lang === 'zh' ? `${pct}% 切片已签收` : `${pct}% delivered`, dot: 'var(--c-done)' },
+          { label: state.lang === 'zh' ? '全舰队 Workers' : 'Fleet Workers', val: String(wSum.total || Number(fleet.total_workers || 0)), sub: wSubTxt, dot: 'var(--c-moving)' },
+          { label: state.lang === 'zh' ? '返工轮次' : 'Rework Rounds', val: `${Number(fleet.rework_rounds || 0)}`, sub: 'handoff-spawn / cli-resume', dot: 'var(--c-rework)' },
+          { label: state.lang === 'zh' ? '侧栏归档降噪' : 'Sidebar Cleanup', val: `${arch} ${state.lang === 'zh' ? '已归档' : 'archived'}`, sub: state.lang === 'zh' ? `${pinned} 置顶 · ${starred} 星标` : `${pinned} pinned · ${starred} starred`, dot: 'var(--c-archived)' }
+        ].map((k) => `
+          <div class="kpi">
+            <div class="kpi-label"><span class="state-dot" style="background:${k.dot}"></span>${esc(k.label)}</div>
+            <div class="kpi-value">${esc(k.val)}</div>
+            <div class="kpi-sub">${esc(k.sub)}</div>
+          </div>
+        `).join('');
+
+        const segTot = Math.max(1, tot);
+        const segParts = [
+          { cls: 'seg-moving', v: Number(c.boot || 0) + Number(c.running || 0) },
+          { cls: 'seg-rework', v: Number(c.rework || 0) },
+          { cls: 'seg-blocked', v: Number(c.blocked || 0) },
+          { cls: 'seg-review', v: Number(c.review || 0) },
+          { cls: 'seg-done', v: Number(c.done || 0) },
+          { cls: 'seg-archived', v: Number(c.archived || 0) }
+        ].filter((p) => p.v > 0);
+        $('segBar').innerHTML = segParts.map((p) => `<div class="seg-part ${p.cls}" style="width:${(p.v / segTot) * 100}%"></div>`).join('');
+
+        const fltCnt = {
+          all: sessions.length,
+          active: sessions.filter((s) => ['boot', 'running', 'rework', 'blocked'].includes(s.state)).length,
+          review: sessions.filter((s) => s.state === 'review').length,
+          done: sessions.filter((s) => s.state === 'done').length,
+          archived: sessions.filter((s) => s.state === 'archived').length
+        };
+        const fltLabels = state.lang === 'zh'
+          ? { all: '全部', active: '进行中 / 返工', review: '待验收 🧪', done: '已交付 ✅', archived: '已归档 📦' }
+          : { all: 'All', active: 'Active / Rework', review: 'Review 🧪', done: 'Delivered ✅', archived: 'Archived 📦' };
+
+        $('filterStrip').querySelectorAll('[data-flt]').forEach((btn) => {
+          const k = btn.getAttribute('data-flt');
+          btn.setAttribute('aria-pressed', String(k === state.filter));
+          btn.textContent = `${fltLabels[k]} (${fltCnt[k]})`;
+        });
+
+        const visible = sessions.filter(matchFilter);
+        if (!visible.length) {
+          $('laneList').innerHTML = `<div class="empty-state">${state.lang === 'zh' ? '当前筛选条件下暂无子会话' : 'No sub-sessions match this filter'}</div>`;
+        } else {
+          if (!visible.some((s) => s.slice === state.selectedSlice)) {
+            state.selectedSlice = visible[0].slice;
+          }
+          $('laneList').innerHTML = visible.map((s) => {
+            const isSel = s.slice === state.selectedSlice;
+            const g = s.gates || {};
+            const gd = g.details || {};
+            const ws = Array.isArray(s.workers) ? s.workers : [];
+            const activeWs = ws.filter((w) => !isRetiredWorker(w) && String(w.name || '').toLowerCase() !== 'coordinator');
+            const retiredWs = s.retired_worker_details || ws.filter((w) => isRetiredWorker(w));
+            const dots = activeWs.map((w) => `<span class="wdot st-${esc(w.state || 'not_started')}" title="${esc(w.name)} (${esc(w.state || '')})"></span>`).join('');
+            const testsLbl = (gd.tests_passed && gd.tests_passed.label) || (g.tests_passed ? 'Tests PASS' : 'Tests pending');
+            const uikbLbl = (gd.ui_kb && gd.ui_kb.label) || (g.ui_kb ? 'ui-kb 0' : 'ui-kb check');
+            const excerpt = (s.board && s.board.last_excerpt) || '';
+            const retiredTag = retiredWs.length > 0
+              ? ` <span class="mini-flag mono">+${retiredWs.length} ${state.lang === 'zh' ? '已退役' : 'retired'}</span>`
+              : '';
+            return `
+              <button type="button" class="lane-card ${s.archived ? 'is-archived' : ''}" role="option" aria-selected="${isSel}" data-slice="${esc(s.slice)}">
+                <div class="lane-top">
+                  <div class="lane-title-wrap">
+                    <div class="lane-title">${formatBracketTitleHtml(s.sidebar_title || s.title || s.label, fleet.fleet_tag || fleet.fleet_id)}</div>
+                    <div class="lane-sub mono">
+                      <span>id:${esc(s.short_id || String(s.conversation_id || '').slice(0, 8))}</span>
+                      <span>R${Number(s.round || 1)}</span>
+                      <span>${esc(testsLbl)}</span>
+                      <span>${esc(uikbLbl)}</span>
+                    </div>
+                  </div>
+                  <div class="lane-flags">
+                    ${s.pinned ? '<span class="mini-flag mono">PIN</span>' : ''}
+                    ${s.starred ? '<span class="mini-flag is-star mono">★</span>' : ''}
+                    ${statePillHtml(s.state, s.round)}
+                  </div>
+                </div>
+                <div class="lane-mid">
+                  <span class="worker-dots"><span>${state.lang === 'zh' ? '在役' : 'Active'}(${activeWs.length}):</span>${dots || '<span>—</span>'}${retiredTag}</span>
+                  <span class="mono">${g.all_passed ? '4/4 PASS' : 'CHECK'}</span>
+                </div>
+                ${excerpt ? `<div class="lane-excerpt">${esc(excerpt)}</div>` : ''}
+              </button>
+            `;
+          }).join('');
+
+          $('laneList').querySelectorAll('[data-slice]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.selectedSlice = btn.getAttribute('data-slice');
+              state.actionDraft='';
+              state.pendingCmd = null;
+              renderOverview();
+              renderDeliveryView();
+              renderReworkView();
+            });
+          });
+        }
+
+        renderMatrix(fleet);
+        renderDetail(fleet, sessions.find((s) => s.slice === state.selectedSlice) || visible[0] || sessions[0]);
+      }
+
+      function renderDetail(fleet, sess) {
+        const panel = $('detailPanel');
+        if (!sess) {
+          panel.innerHTML = `<div class="empty-state">${state.lang === 'zh' ? '请选择左侧子会话' : 'Select a sub-session'}</div>`;
+          return;
+        }
+        const g = sess.gates || {};
+        const gd = g.details || {};
+        const gateCards = [
+          { k: state.lang === 'zh' ? '自动化测试' : 'Tests', d: gd.tests_passed || { status: g.tests_passed ? 'pass' : 'pending', label: g.tests_passed ? 'PASS' : 'Pending' } },
+          { k: state.lang === 'zh' ? 'UI 门禁' : 'UI-KB Gate', d: gd.ui_kb || { status: g.ui_kb ? 'pass' : 'pending', label: g.ui_kb ? 'exit 0' : 'Pending' } },
+          { k: state.lang === 'zh' ? '文件边界' : 'Boundary', d: gd.boundary_clean || { status: g.boundary_clean ? 'pass' : 'pending', label: g.boundary_clean ? '0 越界' : 'Check' } },
+          { k: state.lang === 'zh' ? 'HANDOFF 回执' : 'HANDOFF', d: gd.handoff_ok || { status: g.handoff_ok ? 'pass' : 'pending', label: `R${sess.round || 1}` } }
+        ];
+        const ho = sess.handoff || {};
+        const dl = sess.delivery || {};
+        const shots = Array.isArray(sess.screenshots) ? sess.screenshots : [];
+        const hist = Array.isArray(sess.rework_history) ? sess.rework_history : [];
+        const files = Array.isArray(ho.files_created) ? ho.files_created : [];
+        const uri = sess.conversation_uri || `conversation://${sess.conversation_id || ''}`;
+        const nextR = Number(sess.round || 1) + 1;
+
+        const cmdHtml = state.pendingCmd && state.pendingCmd.slice === sess.slice ? `
+          <div class="cmd-box">
+            <div class="sub-heading">
+              <span>${state.lang === 'zh' ? '安全命令预览' : 'Command Preview'}</span>
+              <span class="mono" style="font-size:11px;color:var(--text-muted);">${esc(state.pendingCmd.mode)}</span>
+            </div>
+            <pre class="cmd-pre">${esc(state.pendingCmd.command)}</pre>
+            <div class="page-actions">
+              <button type="button" class="btn-surface-white" id="btnCopyPendingCmd">${state.lang === 'zh' ? '复制命令' : 'Copy Command'}</button>
+              ${state.source === 'live' ? `<button type="button" class="btn-primary" id="btnExecPendingCmd">${state.lang === 'zh' ? '确认经 :3868 执行' : 'Confirm Execute (:3868)'}</button>` : ''}
+            </div>
+          </div>
+        ` : '';
+
+        panel.innerHTML = `
+          <div class="detail-head">
+            <div class="uri-row">
+              <span class="uri-text">${esc(uri)}</span>
+              <button type="button" class="btn-surface-white" id="btnCopyUri">${state.lang === 'zh' ? '复制跳转链接' : 'Copy URI'}</button>
+            </div>
+            <h2 class="detail-title">${formatBracketTitleHtml(String(sess.title || '').trim().startsWith('[') ? String(sess.title) : ((sess.label ? `[${fleet.fleet_tag || fleet.title || 'Fleet'}][${sess.label}] ` : '') + (sess.title || sess.slice || '')), fleet.fleet_tag || fleet.fleet_id)}</h2>
+            <div class="page-meta mono">
+              ${statePillHtml(sess.state, sess.round)}
+              <span>channel:${esc(sess.channel_hint || 'handoff-spawn')}</span>
+              <span>R${Number(sess.round || 1)}/${Number(sess.max_rework_rounds || 3)}</span>
+            </div>
+          </div>
+
+          <div class="sub-block">
+            <div class="sub-heading"><span>${state.lang === 'zh' ? '4 项准入门禁' : '4 Admission Gates'}</span><span class="mono">${g.all_passed ? 'ALL PASS' : 'CHECK'}</span></div>
+            <div class="gates-grid">
+              ${gateCards.map((gc) => `
+                <div class="gate-item">
+                  <div class="gate-k"><span>${esc(gc.k)}</span><span class="gdot is-${esc(gc.d.status || 'pending')}"></span></div>
+                  <div class="gate-v">${esc(gc.d.label || gc.d.status || '—')}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="sub-block">
+            <div class="sub-heading"><span>HANDOFF.json &amp; DELIVERY.md</span><span class="mono">${esc(ho.schema || 'v1')}</span></div>
+            <div class="surface-box">
+              <div><strong>HANDOFF.json</strong>: ${ho.exists ? esc(ho.routes_prefix || ho.status || 'done') : '未落盘'} ${ho.global_mount ? `<span class="mono">· ${esc(ho.global_mount)}</span>` : ''}</div>
+              ${ho.test_summary ? `<details style="margin-top:6px;"><summary>${state.lang === 'zh' ? '展开测试摘要' : 'Test Summary'} (${files.length} files)</summary><div style="margin-top:6px;">${esc(ho.test_summary)}</div></details>` : ''}
+              ${files.length ? `<div class="file-chips">${files.slice(0, 6).map((f) => `<button type="button" class="file-chip" data-copy-path="${esc(f)}">${esc(f.split('/').pop())}</button>`).join('')}</div>` : ''}
+            </div>
+            <div class="surface-box">
+              <div><strong>DELIVERY.md</strong>: ${dl.exists ? esc(dl.excerpt || '已生成') : (state.lang === 'zh' ? '尚未生成（可在返工或收官流程自动生成单页交付卡）' : 'Not generated yet')}</div>
+            </div>
+          </div>
+
+          ${shots.length ? `
+          <div class="sub-block">
+            <div class="sub-heading"><span>${state.lang === 'zh' ? '截图缩略图证据' : 'Screenshots'}</span><span class="mono">${shots.length}</span></div>
+            <div class="shots-grid" id="detailShotsGrid">
+              ${shots.slice(0, 6).map((sh, i) => {
+                const liveImgUrl = (state.source === 'live' && sh.asset_url)
+                  ? (window.location.origin === BRIDGE_BASE ? sh.asset_url : `${BRIDGE_BASE}${sh.asset_url}`)
+                  : (sh.data_url || '');
+                return `
+                  <button type="button" class="shot-card" data-shot-idx="${i}" data-shot-path="${esc(sh.path || sh.name)}" data-shot-url="${esc(liveImgUrl)}" data-shot-name="${esc(sh.name || 'screenshot.png')}">
+                    ${liveImgUrl ? `<img src="${esc(liveImgUrl)}" alt="${esc(sh.name || 'screenshot')}" loading="eager" />` : ''}
+                    <span class="shot-name">${esc(sh.name || 'screenshot.png')}</span>
+                    <span class="shot-meta">${liveImgUrl ? (state.lang === 'zh' ? '点击查看大图' : 'Click to enlarge') : (state.lang === 'zh' ? '点击复制路径' : 'Copy path')}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>` : ''}
+
+          <div class="sub-block">
+            <div class="sub-heading"><span>${state.lang === 'zh' ? '子会话返工 / 复派 / 验收 / 归档' : 'Slice Actions'}</span></div>
+            <div class="field">
+              <label class="field-label" for="actionReasonInput">${state.lang === 'zh' ? '返工原因或追加新任务' : 'Rework reason or new task'}</label>
+              <input id="actionReasonInput" type="text" class="text-input" value="${esc(state.actionDraft)}" placeholder="${state.lang === 'zh' ? '输入返工原因或追加新任务（留空使用示例）…' : 'Enter rework reason or new task…'}" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="actionChannelSelect">${state.lang === 'zh' ? '执行通道' : 'Channel'}</label>
+              <select id="actionChannelSelect" class="select-input">
+                <option value="auto" ${state.actionChannel === 'auto' ? 'selected' : ''}>auto (${esc(sess.channel_hint || 'handoff-spawn')})</option>
+                <option value="handoff-spawn" ${state.actionChannel === 'handoff-spawn' ? 'selected' : ''}>handoff-spawn (桌面热交接)</option>
+                <option value="cli-resume" ${state.actionChannel === 'cli-resume' ? 'selected' : ''}>cli-resume (agy --resume)</option>
+                <option value="in-place-only" ${state.actionChannel === 'in-place-only' ? 'selected' : ''}>in-place-only (原会话提示词)</option>
+              </select>
+            </div>
+            <div class="action-grid">
+              <button type="button" class="btn-accent-amber" data-op="rework">🔁 ${state.lang === 'zh' ? `退回返工 (R${nextR})` : `Rework (R${nextR})`}</button>
+              <button type="button" class="btn-surface-white" data-op="reassign">➕ ${state.lang === 'zh' ? '复派新任务' : 'Reassign'}</button>
+              <button type="button" class="btn-accent-blue" data-op="accept">✅ ${state.lang === 'zh' ? '验收通过' : 'Accept'}</button>
+              <button type="button" class="btn-surface-white" data-op="${sess.archived ? 'unarchive' : 'archive'}">${sess.archived ? (state.lang === 'zh' ? '📤 恢复归档' : '📤 Unarchive') : (state.lang === 'zh' ? '📦 移入归档' : '📦 Archive')}</button>
+            </div>
+            ${cmdHtml}
+          </div>
+
+          <div class="sub-block">
+            <div class="sub-heading"><span>${state.lang === 'zh' ? '迭代与交接轨迹' : 'Trajectory'}</span><span class="mono">${hist.length}</span></div>
+            <ul class="history-list">
+              ${hist.length ? hist.map((h) => `<li><strong>R${Number(h.round || 1)}</strong> [${esc(h.verdict || h.kind || 'log')}] ${esc(h.summary || h.reason || '')}</li>`).join('') : '<li>R1 初始轮次</li>'}
+            </ul>
+          </div>
+        `;
+
+        // Safe fallback if any live image fails to load -> remove broken <img> so broken_images=0 always
+        panel.querySelectorAll('.shot-card img').forEach((img) => {
+          img.addEventListener('error', () => {
+            const card = img.closest('.shot-card');
+            img.remove();
+            if (card) {
+              card.setAttribute('data-shot-url', '');
+              const m = card.querySelector('.shot-meta');
+              if (m) m.textContent = state.lang === 'zh' ? '点击复制路径' : 'Copy path';
+            }
+          });
+        });
+
+        $('btnCopyUri').addEventListener('click', () => copyText(uri, (state.lang === 'zh' ? '已复制链接：' : 'Copied: ') + uri));
+        $('actionReasonInput').addEventListener('input', (ev) => { state.actionDraft = ev.target.value; });
+        $('actionChannelSelect').addEventListener('change', (ev) => { state.actionChannel = ev.target.value; });
+
+        panel.querySelectorAll('[data-copy-path]').forEach((btn) => {
+          btn.addEventListener('click', () => copyText(btn.getAttribute('data-copy-path')));
+        });
+        panel.querySelectorAll('.shot-card').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const url = btn.getAttribute('data-shot-url');
+            const name = btn.getAttribute('data-shot-name');
+            const p = btn.getAttribute('data-shot-path');
+            if (url) {
+              openLightbox(url, name, btn);
+            } else {
+              copyText(p, (state.lang === 'zh' ? '已复制截图路径：' : 'Copied path: ') + name);
+            }
+          });
+        });
+        panel.querySelectorAll('[data-op]').forEach((btn) => {
+          btn.addEventListener('click', () => handleSliceOp(fleet, sess, btn.getAttribute('data-op')));
+        });
+
+        const copyCmdBtn = $('btnCopyPendingCmd');
+        if (copyCmdBtn && state.pendingCmd) {
+          copyCmdBtn.addEventListener('click', () => copyText(state.pendingCmd.command));
+        }
+        const execBtn = $('btnExecPendingCmd');
+        if (execBtn && state.pendingCmd) {
+          execBtn.addEventListener('click', async () => {
+            const p = state.pendingCmd;
+            const res = await postBridgeAction({
+              action: 'fleet_rework_cmd',
+              fleet_id: fleet.fleet_id,
+              slice: sess.slice,
+              mode: p.mode,
+              reason: p.mode === 'rework' ? p.text : undefined,
+              task: p.mode === 'reassign' ? p.text : undefined,
+              channel: state.actionChannel,
+              execute: true,
+              confirm: true
+            });
+            if (res && res.ok) {
+              state.pendingCmd = null;
+              showToast(state.lang === 'zh' ? '已通过 :3868 执行并刷新' : 'Executed via :3868');
+              await loadData();
+            } else {
+              showToast((res && (res.error || res.message)) || '执行失败，请复制命令运行');
+            }
+          });
+        }
+      }
+
+      async function handleSliceOp(fleet, sess, mode) {
+        const text = (state.actionDraft || '').trim();
+        let command = buildCliCmd(fleet, sess, mode, text, state.actionChannel);
+
+        if (state.source === 'live') {
+          const res = await postBridgeAction({
+            action: 'fleet_rework_cmd',
+            fleet_id: fleet.fleet_id,
+            slice: sess.slice,
+            mode,
+            reason: mode === 'rework' ? (text || '补齐边缘用例与 DELIVERY.md 并重跑门禁') : undefined,
+            task: mode === 'reassign' ? (text || '追加新需求并更新 HANDOFF.json v2') : undefined,
+            channel: state.actionChannel,
+            execute: false
+          });
+          if (res && res.command) command = res.command;
+        }
+        // Commands are previews only. An offline snapshot cannot confirm an action.
+        if (getFleet()?.fleet_id !== fleet.fleet_id || state.selectedSlice !== sess.slice) return;
+
+        state.pendingCmd = { slice: sess.slice, mode, text, command };
+        renderAll();
+        showToast(state.lang === 'zh' ? `已生成 ${mode} 命令预览` : `Prepared ${mode} command`);
+      }
+
+      function renderSidebarSimView() {
+        const fleet = getFleet();
+        const grid = $('sidebarSimGrid');
+        if (!fleet) { grid.innerHTML = ''; return; }
+        const ss = fleet.sessions || [];
+        const pinned = ss.filter((s) => s.pinned && !s.archived);
+        const cooled = ss.filter((s) => !s.pinned && !s.archived);
+        const archived = ss.filter((s) => s.archived || s.state === 'archived');
+        const deliv = ss.filter((s) => s.state === 'done' || s.state === 'archived').length;
+        const allDone = ss.length > 0 && deliv === ss.length;
+
+        grid.innerHTML = `
+          <div class="panel-card">
+            <h2 class="panel-title">治理前：散落无序的侧栏</h2>
+            <div class="sidebar-sim-zone">
+              <div class="sidebar-sim-item is-muted">Build MotionArena S4 Media Studio</div>
+              <div class="sidebar-sim-item is-muted">Build L0-L3 funnel</div>
+              <div class="sidebar-sim-item is-muted">Deliver S1 Core slice</div>
+              <div class="sidebar-sim-item is-muted">Ship S2 Radar honesty</div>
+              <div class="sidebar-sim-item is-muted">ESP32 实时语音项目推荐</div>
+            </div>
+            <ul class="history-list">
+              <li>看不出谁在跑、谁阻塞、谁已验收</li>
+              <li>子会话与日常闲聊混杂，跑两轮侧栏即爆炸</li>
+              <li>退回返工时找不到对应会话 ID 与轮次</li>
+            </ul>
+          </div>
+
+          <div class="panel-card">
+            <h2 class="panel-title">SSS v2 治理后：实时联动侧栏</h2>
+            <div class="sidebar-sim-zone">
+              <div class="sidebar-section-label" style="padding:0;">📌 置顶区（仅活跃 / 返工 / 待决）</div>
+              <div class="sidebar-sim-item is-meta">${state.intensity === 'quiet' ? '◆' : (allDone ? '✅ 🐝 🏁' : '🔄 🐝 🏁')} ${formatBracketTitleHtml(`[${fleet.title || fleet.fleet_id}][总控] 跨会话舰队主线 · ${deliv}/${ss.length}`, fleet.fleet_tag || fleet.fleet_id)}</div>
+              ${pinned.length ? pinned.map((s) => `<div class="sidebar-sim-item">${formatBracketTitleHtml(s.sidebar_title || s.title, fleet.fleet_tag || fleet.fleet_id)}</div>`).join('') : '<div class="sidebar-sim-item is-muted">（无活跃子会话置顶，顶部极度清爽）</div>'}
+            </div>
+            <div class="sidebar-sim-zone">
+              <div class="sidebar-section-label" style="padding:0;">📂 分组 ${esc(fleet.group_id || ('fleet-' + fleet.fleet_id))}（冷却交付区）</div>
+              ${cooled.length ? cooled.map((s) => `<div class="sidebar-sim-item">${formatBracketTitleHtml(s.sidebar_title || s.title, fleet.fleet_tag || fleet.fleet_id)}</div>`).join('') : '<div class="sidebar-sim-item is-muted">（全部子会话已置顶或归档）</div>'}
+            </div>
+            <div class="sidebar-sim-zone">
+              <div class="sidebar-section-label" style="padding:0;">📦 已归档区（archived: true · 零噪音）</div>
+              ${archived.length ? archived.map((s) => `<div class="sidebar-sim-item is-muted">${formatBracketTitleHtml(s.sidebar_title || s.title, fleet.fleet_tag || fleet.fleet_id)}</div>`).join('') : '<div class="sidebar-sim-item is-muted">（尚未冷归档，可在舰队总览点击「归档全部已交付」）</div>'}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderReworkView() {
+        const fleet = getFleet();
+        const sess = getSlice(fleet) || { slice: 'radar', conversation_id: '<cid>' };
+        const manifest = (fleet && fleet.manifest_path) || 'fleet_manifest.json';
+        const cmdB = `python3 ~/.agents/skills/superswarm/scripts/swarm_fleet.py rework \\\n  --manifest "${manifest}" --slice "${sess.slice}" \\\n  --channel handoff-spawn --reason "同步最新基准并产出 DELIVERY.md"`;
+        const cmdA = `python3 ~/.agents/skills/superswarm/scripts/swarm_fleet.py rework \\\n  --manifest "${manifest}" --slice "${sess.slice}" \\\n  --channel cli-resume --reason "在 CLI 托管会话内原位续跑"`;
+
+        $('reworkCards').innerHTML = `
+          <div class="panel-card">
+            <div class="uri-row">
+              <h2 class="panel-title">通道 B：桌面会话热交接续跑（默认）</h2>
+              <span class="state-pill tone-moving">handoff-spawn</span>
+            </div>
+            <p style="margin:0;font-size:12.5px;">桌面 Antigravity 会话库（<code>~/.gemini/antigravity/</code>）与 CLI 隔离。<code>--channel auto</code> 对桌面会话自动执行热交接：备份 <code>HANDOFF.R&lt;n&gt;.json</code>、落盘 <code>REWORK_R&lt;n+1&gt;.md</code>、经 <code>CreateConversation</code> 携带完整上下文拉起新轮次（<code>🔁 R&lt;n+1&gt;</code>），并将旧轮次自动冷归档为 <code>📦</code>。</p>
+            <div class="cmd-box">
+              <pre class="cmd-pre">${esc(cmdB)}</pre>
+              <div><button type="button" class="btn-surface-white" id="btnCopyChB">复制通道 B 命令</button></div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="uri-row">
+              <h2 class="panel-title">通道 A：CLI 会话库原位热续跑</h2>
+              <span class="state-pill tone-review">cli-resume</span>
+            </div>
+            <p style="margin:0;font-size:12.5px;">仅当 <code>&lt;cid&gt;.db</code> 真实存在于 <code>~/.gemini/antigravity-cli/conversations/</code> 时，调用 <code>agy --resume &lt;cid&gt; -p ...</code> 原位唤醒续跑；否则显式拒绝并自动切通道 B，绝不产生空跑死命令。超过 <code>max_rework_rounds = 3</code> 自动标 <code>⚠️</code> + <code>starred: true</code> 交由人类拍板。</p>
+            <div class="cmd-box">
+              <pre class="cmd-pre">${esc(cmdA)}</pre>
+              <div><button type="button" class="btn-surface-white" id="btnCopyChA">复制通道 A 命令</button></div>
+            </div>
+          </div>
+        `;
+        $('btnCopyChB').addEventListener('click', () => copyText(cmdB));
+        $('btnCopyChA').addEventListener('click', () => copyText(cmdA));
+      }
+
+      function renderDeliveryView() {
+        const fleet = getFleet();
+        const sess = getSlice(fleet);
+        $('dlMeta').textContent = fleet
+          ? `当前战役：${fleet.title || fleet.fleet_id} · 报告路径：${fleet.report_path || 'FLEET_REPORT.md'}`
+          : '';
+        if (!sess) {
+          $('handoffViewerTitle').textContent = 'HANDOFF 结构预览';
+          $('handoffViewerSchema').textContent = '';
+          $('handoffViewerPre').textContent = '{}';
+          return;
+        }
+        const ho = sess.handoff || {};
+        $('handoffViewerTitle').textContent = `${sess.label || sess.slice} · HANDOFF.json`;
+        $('handoffViewerSchema').textContent = ho.schema || 'superswarm.handoff.v1';
+        $('handoffViewerPre').textContent = JSON.stringify({
+          schema: ho.schema || 'superswarm.handoff.v1',
+          fleet_id: fleet.fleet_id,
+          slice: sess.slice,
+          session_id: sess.conversation_id,
+          round: sess.round || 1,
+          status: sess.state,
+          gates: sess.gates,
+          tests_command: ho.tests_command || '',
+          test_summary: ho.test_summary || '',
+          files_created: ho.files_created || [],
+          delivery_md: (sess.delivery && sess.delivery.path) || '',
+          rework_history: sess.rework_history || []
+        }, null, 2);
+      }
+
+      /* ---------------- Cross-Session Fleet Lineage Graph ---------------- */
+      const BEE_PALETTE = [
+        { body: '#F59E0B', stripe: '#181B1F', wing: '#93C5FD', wingBack: '#38BDF8' },
+        { body: '#3B82F6', stripe: '#1E293B', wing: '#BAE6FD', wingBack: '#818CF8' },
+        { body: '#818CF8', stripe: '#1E1B4B', wing: '#E0F2FE', wingBack: '#A78BFA' },
+        { body: '#FB7185', stripe: '#3B0764', wing: '#DBEAFE', wingBack: '#93C5FD' },
+        { body: '#38BDF8', stripe: '#0F172A', wing: '#EDE9FE', wingBack: '#60A5FA' },
+        { body: '#FBBF24', stripe: '#334155', wing: '#BAE6FD', wingBack: '#7C3AED' },
+        { body: '#A78BFA', stripe: '#181B1F', wing: '#E0F2FE', wingBack: '#38BDF8' },
+        { body: '#F97316', stripe: '#1E293B', wing: '#DBEAFE', wingBack: '#818CF8' }
+      ];
+
+      function isAuxWorkerName(name) {
+        const n = String(name || '').trim().toLowerCase();
+        if (!n || n === 'coordinator') return false;
+        return (
+          n === 'monitor' || n.startsWith('monitor-') ||
+          n === 'narrator' || n.startsWith('narrator-') ||
+          n === 'quota-guard' || n.startsWith('quota-guard-') ||
+          n === 'fleet-auditor' || n === 'fleet-summarizer' || n === 'trace-auditor'
+        );
+      }
+
+      function isRetiredWorker(w) {
+        if (!w) return false;
+        if (w.killed === true) return true;
+        const st = String(w.state || w.status || '').trim();
+        return /^retired|^已退役/i.test(st);
+      }
+
+      function getFleetWorkerSummary(fleet) {
+        if (!fleet) return { active: 0, retired: 0, total: 0 };
+        const lg = fleet.lineage_graph;
+        if (lg && lg.schema === 'superswarm.fleet_lineage.v1' && lg.totals) {
+          const a = Number(lg.totals.active_workers || 0);
+          const r = Number(lg.totals.retired_workers || 0);
+          return { active: a, retired: r, total: Number(lg.totals.total_created_workers ?? (a + r)) };
+        }
+        let active = 0;
+        let retired = 0;
+        const countList = (list) => {
+          for (const w of (Array.isArray(list) ? list : [])) {
+            const name = String(w.name || '').trim().toLowerCase();
+            if (name === 'coordinator') continue;
+            if (isRetiredWorker(w)) retired += 1;
+            else active += 1;
+          }
+        };
+        if (fleet.meta && Array.isArray(fleet.meta.workers)) countList(fleet.meta.workers);
+        for (const s of (Array.isArray(fleet.sessions) ? fleet.sessions : [])) {
+          countList(s.workers);
+        }
+        return { active, retired, total: active + retired };
+      }
+
+      function normalizeWorkerRecord(raw, idx) {
+        const name = String((raw && raw.name) || `worker-${idx + 1}`);
+        const killed = isRetiredWorker(raw);
+        const applied = String((raw && (raw.applied_model || raw.model)) || '');
+        const desired = String((raw && raw.desired_model) || applied || '');
+        const switched = Boolean((raw && raw.model_switched) || (applied && desired && applied !== desired));
+        const cid = String((raw && raw.conversation_id) || '');
+        const isAux = raw && typeof raw.is_aux === 'boolean' ? raw.is_aux : isAuxWorkerName(name);
+        const role = String((raw && raw.role) || (isAux ? 'monitor' : 'worker'));
+        return {
+          name,
+          role,
+          is_aux: isAux,
+          state: killed ? 'retired' : String((raw && raw.state) || 'waiting'),
+          killed,
+          color_slot: Number.isFinite(Number(raw && raw.color_slot)) ? Number(raw.color_slot) : idx,
+          applied_model: applied,
+          desired_model: desired,
+          model_switched: switched,
+          conversation_id: cid,
+          conversation_uri: String((raw && raw.conversation_uri) || (cid ? `conversation://${cid}` : '')),
+          last_seq: Number((raw && raw.last_seq) || 0)
+        };
+      }
+
+      function normalizeFleetLineage(fleet) {
+        if (!fleet) return { data: null, isFallback: true };
+        const rawLg = fleet.lineage_graph;
+        const isNativeV1 = Boolean(rawLg && rawLg.schema === 'superswarm.fleet_lineage.v1');
+        if (isNativeV1) {
+          const metaRaw = rawLg.meta || {};
+          const metaWorkers = (Array.isArray(metaRaw.workers) ? metaRaw.workers : []).map(normalizeWorkerRecord);
+          const slices = (Array.isArray(rawLg.slices) ? rawLg.slices : []).map((sl) => {
+            const rounds = (Array.isArray(sl.rounds) ? sl.rounds : []).map((rd, rIdx) => {
+              const ws = (Array.isArray(rd.workers) ? rd.workers : []).map(normalizeWorkerRecord);
+              const act = ws.length ? ws.filter((w) => !w.killed && w.name.toLowerCase() !== 'coordinator').length : Number(rd.active_workers || 0);
+              const ret = ws.length ? ws.filter((w) => w.killed).length : Number(rd.retired_workers || 0);
+              return {
+                round: Number(rd.round || (rIdx + 1)),
+                conversation_id: String(rd.conversation_id || ''),
+                conversation_uri: String(rd.conversation_uri || (rd.conversation_id ? `conversation://${rd.conversation_id}` : '')),
+                state: String(rd.state || 'running'),
+                superseded: Boolean(rd.superseded),
+                kind: String(rd.kind || 'initial'),
+                reason: String(rd.reason || ''),
+                active_workers: act,
+                retired_workers: ret,
+                total_created_workers: Number(rd.total_created_workers ?? (act + ret)),
+                workers: ws,
+                collaboration_edges: Array.isArray(rd.collaboration_edges) ? rd.collaboration_edges : []
+              };
+            });
+            return {
+              slice: String(sl.slice || 'slice'),
+              domain: String(sl.domain || ''),
+              current_round: Number(sl.current_round || (rounds.length ? rounds[rounds.length - 1].round : 1)),
+              current_state: String(sl.current_state || (rounds.length ? rounds[rounds.length - 1].state : 'done')),
+              rounds
+            };
+          });
+          const metaAct = metaWorkers.length ? metaWorkers.filter((w) => !w.killed && w.name.toLowerCase() !== 'coordinator').length : Number(metaRaw.active_workers || 0);
+          const metaRet = metaWorkers.length ? metaWorkers.filter((w) => w.killed).length : Number(metaRaw.retired_workers || 0);
+          const metaCid = String(metaRaw.conversation_id || fleet.parent_conversation_id || fleet.fleet_id || 'meta');
+          return {
+            isFallback: false,
+            data: {
+              schema: 'superswarm.fleet_lineage.v1',
+              fleet_id: String(rawLg.fleet_id || fleet.fleet_id || ''),
+              meta: {
+                conversation_id: metaCid,
+                conversation_uri: String(metaRaw.conversation_uri || `conversation://${metaCid}`),
+                title: String(metaRaw.title || fleet.title || fleet.fleet_id || 'Fleet'),
+                active_workers: metaAct,
+                retired_workers: metaRet,
+                total_created_workers: Number(metaRaw.total_created_workers ?? (metaAct + metaRet)),
+                workers: metaWorkers
+              },
+              totals: Object.assign({
+                child_sessions: slices.length,
+                round_nodes: slices.reduce((a, s) => a + s.rounds.length, 0),
+                active_workers: 0,
+                retired_workers: 0,
+                total_created_workers: 0,
+                rework_transitions: 0,
+                exec_workers: 0,
+                aux_workers: 0,
+                management_tax_pct: 0
+              }, rawLg.totals || {}),
+              slices,
+              edges: Array.isArray(rawLg.edges) ? rawLg.edges : [],
+              hotspots: {
+                rework_slices: (rawLg.hotspots && Array.isArray(rawLg.hotspots.rework_slices)) ? rawLg.hotspots.rework_slices : [],
+                kill_heavy_slices: (rawLg.hotspots && Array.isArray(rawLg.hotspots.kill_heavy_slices)) ? rawLg.hotspots.kill_heavy_slices : [],
+                model_switches: (rawLg.hotspots && Array.isArray(rawLg.hotspots.model_switches)) ? rawLg.hotspots.model_switches : []
+              }
+            }
+          };
+        }
+
+        // Seamless synthesis fallback from legacy fleet.sessions[] (+ fleet.meta / history / counts)
+        const metaCid = String((fleet.meta && fleet.meta.conversation_id) || fleet.parent_conversation_id || fleet.fleet_id || 'meta');
+        const metaWorkers = (fleet.meta && Array.isArray(fleet.meta.workers) ? fleet.meta.workers : []).map(normalizeWorkerRecord);
+        const sessions = Array.isArray(fleet.sessions) ? fleet.sessions : [];
+        const edges = [];
+        const slices = [];
+        const reworkSlices = [];
+        const killHeavy = [];
+        const modelSwitches = [];
+        let roundNodes = 0;
+        let totalActive = metaWorkers.filter((w) => !w.killed && w.name.toLowerCase() !== 'coordinator').length;
+        let totalRetired = metaWorkers.filter((w) => w.killed).length;
+        let execWorkers = metaWorkers.filter((w) => !w.is_aux && w.name.toLowerCase() !== 'coordinator').length;
+        let auxWorkers = metaWorkers.filter((w) => w.is_aux && w.name.toLowerCase() !== 'coordinator').length;
+        let reworkTransitions = 0;
+
+        if (totalRetired > 0) {
+          killHeavy.push({ scope: 'meta', retired: totalRetired, total: totalActive + totalRetired });
+        }
+        for (const mw of metaWorkers) {
+          if (mw.model_switched) {
+            modelSwitches.push({ scope: 'meta', name: mw.name, from: mw.desired_model, to: mw.applied_model });
+          }
+        }
+
+        for (const s of sessions) {
+          const slName = String(s.slice || 'slice');
+          const curRound = Math.max(1, Number(s.round || 1));
+          const domainTag = Array.isArray(s.tags) ? s.tags.find((tg) => String(tg).startsWith('domain:')) : '';
+          const domain = String(s.domain || (domainTag ? String(domainTag).slice(7) : '') || '');
+          const prevIds = Array.isArray(s.previous_conversation_ids) ? s.previous_conversation_ids.filter(Boolean) : [];
+          const hist = Array.isArray(s.rework_history) ? s.rework_history : (Array.isArray(s.history) ? s.history : []);
+          const rounds = [];
+
+          // Build superseded prior rounds when previous_conversation_ids or multi-round history exist
+          const priorRoundMap = new Map();
+          for (const h of hist) {
+            const rn = Number(h && h.round);
+            if (Number.isFinite(rn) && rn >= 1 && rn < curRound && !priorRoundMap.has(rn)) {
+              priorRoundMap.set(rn, h);
+            }
+          }
+          const priorCount = Math.max(prevIds.length, priorRoundMap.size, curRound > 1 ? curRound - 1 : 0);
+          for (let r = 1; r <= priorCount; r += 1) {
+            const h = priorRoundMap.get(r) || {};
+            const cid = String(prevIds[r - 1] || h.conversation_id || h.session_id || `${s.conversation_id || slName}-r${r}`);
+            rounds.push({
+              round: r,
+              conversation_id: cid,
+              conversation_uri: cid.startsWith('conversation://') ? cid : `conversation://${cid}`,
+              state: 'archived',
+              superseded: true,
+              kind: r === 1 ? 'initial' : String(h.kind || 'rework'),
+              reason: String(h.reason || h.summary || `R${r} superseded by R${r + 1}`),
+              active_workers: 0,
+              retired_workers: 0,
+              total_created_workers: 0,
+              workers: [],
+              collaboration_edges: []
+            });
+          }
+
+          const curWs = (Array.isArray(s.workers) ? s.workers : []).map(normalizeWorkerRecord);
+          const act = curWs.filter((w) => !w.killed && w.name.toLowerCase() !== 'coordinator').length;
+          const ret = curWs.filter((w) => w.killed).length;
+          const curHist = hist.find((h) => Number(h && h.round) === curRound) || hist[0] || {};
+          const curCollab = Array.isArray(s.collaboration_edges) ? s.collaboration_edges : [];
+          const curCid = String(s.conversation_id || slName);
+          rounds.push({
+            round: curRound > priorCount ? curRound : priorCount + 1,
+            conversation_id: curCid,
+            conversation_uri: String(s.conversation_uri || `conversation://${curCid}`),
+            state: String(s.state || (s.archived ? 'archived' : 'done')),
+            superseded: false,
+            kind: priorCount > 0 ? String(curHist.kind || 'rework') : String(s.channel_hint || 'initial'),
+            reason: String(curHist.reason || curHist.summary || (s.board && s.board.last_excerpt) || ''),
+            active_workers: act,
+            retired_workers: ret,
+            total_created_workers: act + ret,
+            workers: curWs,
+            collaboration_edges: curCollab
+          });
+
+          roundNodes += rounds.length;
+          totalActive += act;
+          totalRetired += ret;
+          for (const w of curWs) {
+            if (w.name.toLowerCase() === 'coordinator') continue;
+            if (w.is_aux) auxWorkers += 1;
+            else execWorkers += 1;
+            if (w.model_switched) {
+              modelSwitches.push({ scope: `${slName}:r${rounds[rounds.length - 1].round}`, name: w.name, from: w.desired_model, to: w.applied_model });
+            }
+          }
+          if (ret > 0) {
+            killHeavy.push({ scope: `${slName}:r${rounds[rounds.length - 1].round}`, retired: ret, total: act + ret });
+          }
+          if (rounds.length > 1 || Number(s.rework_rounds || 0) > 0) {
+            reworkSlices.push({ slice: slName, rounds: rounds.length });
+          }
+          edges.push({ kind: 'fleet_spawn', from: `meta:${metaCid}`, to: `slice:${slName}:r${rounds[0].round}` });
+          for (let i = 0; i < rounds.length - 1; i += 1) {
+            reworkTransitions += 1;
+            edges.push({
+              kind: 'round_shift',
+              from: `slice:${slName}:r${rounds[i].round}`,
+              to: `slice:${slName}:r${rounds[i + 1].round}`,
+              label: `rework R${rounds[i].round}->R${rounds[i + 1].round}`,
+              reason: rounds[i + 1].reason || ''
+            });
+          }
+          for (const ce of curCollab) {
+            edges.push({
+              kind: 'mention',
+              slice: slName,
+              round: rounds[rounds.length - 1].round,
+              from: String(ce.from || ''),
+              to: String(ce.to || ''),
+              count: Number(ce.count || 1)
+            });
+          }
+          slices.push({
+            slice: slName,
+            domain,
+            current_round: rounds[rounds.length - 1].round,
+            current_state: rounds[rounds.length - 1].state,
+            rounds
+          });
+        }
+
+        const denom = Math.max(1, execWorkers + auxWorkers);
+        const taxPct = Math.round((1000 * auxWorkers) / denom) / 10;
+
+        return {
+          isFallback: true,
+          data: {
+            schema: 'superswarm.fleet_lineage.v1',
+            fleet_id: String(fleet.fleet_id || ''),
+            meta: {
+              conversation_id: metaCid,
+              conversation_uri: `conversation://${metaCid}`,
+              title: String((fleet.meta && fleet.meta.title) || fleet.title || fleet.fleet_id || 'Fleet'),
+              active_workers: metaWorkers.filter((w) => !w.killed && w.name.toLowerCase() !== 'coordinator').length,
+              retired_workers: metaWorkers.filter((w) => w.killed).length,
+              total_created_workers: metaWorkers.length,
+              workers: metaWorkers
+            },
+            totals: {
+              child_sessions: slices.length,
+              round_nodes: roundNodes,
+              active_workers: totalActive,
+              retired_workers: totalRetired,
+              total_created_workers: totalActive + totalRetired,
+              rework_transitions: reworkTransitions,
+              exec_workers: execWorkers,
+              aux_workers: auxWorkers,
+              management_tax_pct: taxPct
+            },
+            slices,
+            edges,
+            hotspots: {
+              rework_slices: reworkSlices,
+              kill_heavy_slices: killHeavy,
+              model_switches: modelSwitches
+            }
+          }
+        };
+      }
+
+      function pixelBeeSvg(slot, retired) {
+        const pal = BEE_PALETTE[Math.abs(Number(slot || 0)) % BEE_PALETTE.length];
+        const body = retired ? '#94A3B8' : pal.body;
+        const stripe = retired ? '#334155' : pal.stripe;
+        const wing = retired ? '#CBD5E1' : pal.wing;
+        const wingB = retired ? '#94A3B8' : pal.wingBack;
+        return `<svg class="lg-bee-svg" viewBox="0 0 12 12" width="22" height="22" aria-hidden="true" shape-rendering="crispEdges">
+          <rect x="4" y="1" width="3" height="2" fill="${wingB}" fill-opacity="0.72"/>
+          <rect x="6" y="1" width="3" height="3" fill="${wing}" fill-opacity="0.9"/>
+          <rect x="2" y="4" width="8" height="5" fill="${body}"/>
+          <rect x="3" y="3" width="6" height="1" fill="${body}"/>
+          <rect x="3" y="9" width="6" height="1" fill="${body}"/>
+          <rect x="3" y="4" width="1" height="5" fill="${stripe}"/>
+          <rect x="5" y="3" width="1" height="7" fill="${stripe}"/>
+          <rect x="8" y="5" width="1" height="1" fill="${stripe}"/>
+          <rect x="1" y="6" width="1" height="1" fill="${stripe}"/>
+        </svg>`;
+      }
+
+      function renderCollabSvg(sliceName, roundNum, collabEdges, selectedWorkerName) {
+        if (!Array.isArray(collabEdges) || !collabEdges.length) return '';
+        const nodeSet = [];
+        for (const e of collabEdges) {
+          if (e.from && !nodeSet.includes(e.from)) nodeSet.push(e.from);
+          if (e.to && !nodeSet.includes(e.to)) nodeSet.push(e.to);
+        }
+        const capped = nodeSet.slice(0, 8);
+        const W = 560;
+        const topRow = capped.filter((_, i) => i % 2 === 0);
+        const botRow = capped.filter((_, i) => i % 2 === 1);
+        const H = botRow.length ? 112 : 68;
+        const pos = new Map();
+        const placeRow = (arr, y) => {
+          const span = Math.max(1, arr.length);
+          arr.forEach((name, idx) => {
+            const x = arr.length === 1 ? W / 2 : (56 + (idx * (W - 112)) / (span - 1));
+            pos.set(name, { x, y });
+          });
+        };
+        placeRow(topRow, botRow.length ? 26 : 36);
+        if (botRow.length) placeRow(botRow, 86);
+        const markerId = `lgArr_${String(sliceName).replace(/[^a-zA-Z0-9]/g, '')}_${roundNum}`;
+        const markerHotId = `${markerId}_hot`;
+        const paths = collabEdges.map((e) => {
+          const p1 = pos.get(e.from);
+          const p2 = pos.get(e.to);
+          if (!p1 || !p2) return '';
+          const isHit = selectedWorkerName && (e.from === selectedWorkerName || e.to === selectedWorkerName);
+          const mx = (p1.x + p2.x) / 2;
+          const my = (p1.y + p2.y) / 2 + (p1.y === p2.y ? (p1.y < 50 ? -18 : 18) : (p1.x < p2.x ? -10 : 10));
+          const sw = Math.min(3.2, 1.1 + Number(e.count || 1) * 0.28);
+          const color = isHit ? 'var(--c-moving)' : 'var(--text-muted)';
+          const op = isHit ? '0.95' : '0.45';
+          const mref = isHit ? markerHotId : markerId;
+          return `<path d="M${p1.x.toFixed(1)},${p1.y.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}" fill="none" stroke="${color}" stroke-opacity="${op}" stroke-width="${sw.toFixed(2)}" marker-end="url(#${mref})"/>`;
+        }).join('');
+        const dots = capped.map((name) => {
+          const p = pos.get(name);
+          const isSel = selectedWorkerName === name;
+          const isCoord = name.toLowerCase() === 'coordinator';
+          const shortLbl = name.length > 14 ? name.slice(0, 12) + '…' : name;
+          const fill = isSel ? 'var(--c-moving)' : (isCoord ? 'var(--c-rework)' : 'var(--text-heading)');
+          const ly = p.y < 50 ? p.y - 10 : p.y + 18;
+          return `<g><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isSel ? 5.5 : 4.2}" fill="${fill}"/><text x="${p.x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" fill="var(--text-body)">${esc(shortLbl)}</text></g>`;
+        }).join('');
+        return `<svg class="lg-collab-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sliceName)} R${roundNum} @mention 协作连线图">
+          <defs>
+            <marker id="${markerId}" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="var(--text-muted)" fill-opacity="0.6"/></marker>
+            <marker id="${markerHotId}" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="var(--c-moving)"/></marker>
+          </defs>
+          ${paths}${dots}
+        </svg>`;
+      }
+
+      function buildLineageNodeIndex(lg) {
+        const map = new Map();
+        const metaKey = `meta:${lg.meta.conversation_id}`;
+        map.set(metaKey, {
+          key: metaKey,
+          kind: 'meta',
+          scope: 'meta',
+          title: `🏁 ${lg.meta.title}`,
+          role: 'meta-queen',
+          state: getFleet()?.status || 'boot',
+          applied_model: '',
+          desired_model: '',
+          model_switched: false,
+          last_seq: 0,
+          conversation_id: lg.meta.conversation_id,
+          conversation_uri: lg.meta.conversation_uri,
+          active_workers: lg.meta.active_workers,
+          retired_workers: lg.meta.retired_workers,
+          reason: '',
+          workerName: 'coordinator'
+        });
+        for (const w of lg.meta.workers) {
+          const wk = `worker:meta:${w.name}`;
+          map.set(wk, {
+            key: wk,
+            kind: w.killed ? 'retired-worker' : (w.is_aux ? 'aux-worker' : 'active-worker'),
+            scope: 'meta',
+            title: w.name,
+            role: w.role,
+            state: w.state,
+            killed: w.killed,
+            is_aux: w.is_aux,
+            applied_model: w.applied_model,
+            desired_model: w.desired_model,
+            model_switched: w.model_switched,
+            last_seq: w.last_seq,
+            conversation_id: w.conversation_id,
+            conversation_uri: w.conversation_uri,
+            workerName: w.name
+          });
+        }
+        for (const sl of lg.slices) {
+          for (const rd of sl.rounds) {
+            const rk = `round:${sl.slice}:r${rd.round}`;
+            map.set(rk, {
+              key: rk,
+              kind: 'round',
+              scope: `${sl.slice}:r${rd.round}`,
+              slice: sl.slice,
+              round: rd.round,
+              domain: sl.domain,
+              title: `${sl.slice} · R${rd.round}`,
+              role: rd.kind,
+              state: rd.state,
+              superseded: rd.superseded,
+              reason: rd.reason,
+              active_workers: rd.active_workers,
+              retired_workers: rd.retired_workers,
+              last_seq: rd.workers.reduce((mx, x) => Math.max(mx, x.last_seq || 0), 0),
+              applied_model: '',
+              desired_model: '',
+              model_switched: false,
+              conversation_id: rd.conversation_id,
+              conversation_uri: rd.conversation_uri,
+              collaboration_edges: rd.collaboration_edges,
+              workerName: 'coordinator'
+            });
+            for (const w of rd.workers) {
+              const wk = `worker:${sl.slice}:r${rd.round}:${w.name}`;
+              map.set(wk, {
+                key: wk,
+                kind: w.killed ? 'retired-worker' : (w.is_aux ? 'aux-worker' : 'active-worker'),
+                scope: `${sl.slice}:r${rd.round}`,
+                slice: sl.slice,
+                round: rd.round,
+                title: w.name,
+                role: w.role,
+                state: w.state,
+                killed: w.killed,
+                is_aux: w.is_aux,
+                applied_model: w.applied_model,
+                desired_model: w.desired_model,
+                model_switched: w.model_switched,
+                last_seq: w.last_seq,
+                conversation_id: w.conversation_id,
+                conversation_uri: w.conversation_uri,
+                workerName: w.name
+              });
+            }
+          }
+        }
+        return map;
+      }
+
+      function renderLineageBeeCard(w, nodeKey, selectedKey) {
+        const isSel = selectedKey === nodeKey;
+        const stLbl = w.killed ? (state.lang === 'zh' ? '已退役' : 'retired') : w.state;
+        return `<button type="button" class="lg-bee-btn ${w.killed ? 'is-retired' : ''}" data-lg-node="${esc(nodeKey)}" aria-pressed="${isSel}">
+          ${pixelBeeSvg(w.color_slot, w.killed)}
+          <span class="lg-bee-info">
+            <span class="lg-bee-name">${esc(w.name)}</span>
+            <span class="lg-bee-meta mono">
+              <span>${esc(stLbl)}</span>
+              ${w.is_aux ? `<span class="lg-tag-aux">aux</span>` : ''}
+              ${w.model_switched ? `<span class="lg-tag-switch" title="model switched">⇄</span>` : ''}
+              ${w.last_seq ? `<span>#${w.last_seq}</span>` : ''}
+            </span>
+          </span>
+        </button>`;
+      }
+
+      function renderLineageInspector(lg, nodeMap) {
+        const panel = $('lgInspector');
+        if (!panel || !lg) return;
+        const fallbackKey = `meta:${lg.meta.conversation_id}`;
+        const activeKey = (state.lineageSelectedKey && nodeMap.has(state.lineageSelectedKey))
+          ? state.lineageSelectedKey
+          : fallbackKey;
+        const node = nodeMap.get(activeKey);
+        if (!node) {
+          panel.innerHTML = `<div class="empty-state">${state.lang === 'zh' ? '点击任意节点查看血缘详情' : 'Select any node to inspect lineage'}</div>`;
+          return;
+        }
+        const kindLabelMap = {
+          meta: state.lang === 'zh' ? 'Meta 主控 🏁' : 'Meta Queen 🏁',
+          round: state.lang === 'zh' ? '切片轮次节点' : 'Slice Round',
+          'active-worker': state.lang === 'zh' ? '在役 Worker' : 'Active Worker',
+          'aux-worker': state.lang === 'zh' ? '辅助治理 Aux' : 'Aux Role',
+          'retired-worker': state.lang === 'zh' ? '已退役 Worker' : 'Retired Worker'
+        };
+        const stTone = node.killed ? 'archived' : ((STATE_META[node.state] && STATE_META[node.state].tone) || (node.state === 'working' ? 'moving' : (node.state === 'waiting' ? 'rework' : 'done')));
+        const uri = node.conversation_uri || (node.conversation_id ? `conversation://${node.conversation_id}` : '');
+        const isCopied = state.lineageCopiedKey === activeKey;
+
+        // Incident @mention edges
+        const incident = [];
+        for (const e of (lg.edges || [])) {
+          if (e.kind !== 'mention') continue;
+          if (node.kind === 'round') {
+            if (e.slice === node.slice && Number(e.round || 1) === Number(node.round || 1)) {
+              incident.push({ dir: 'slice', peer: `${e.from} → ${e.to}`, count: e.count || 1, jumpKey: `worker:${e.slice}:r${e.round}:${e.to}` });
+            }
+          } else if (node.kind === 'meta') {
+            continue;
+          } else if (e.slice === node.slice && Number(e.round || 1) === Number(node.round || 1)) {
+            if (e.from === node.workerName) {
+              incident.push({ dir: 'out', peer: e.to, count: e.count || 1, jumpKey: `worker:${e.slice}:r${e.round}:${e.to}` });
+            } else if (e.to === node.workerName) {
+              incident.push({ dir: 'in', peer: e.from, count: e.count || 1, jumpKey: `worker:${e.slice}:r${e.round}:${e.from}` });
+            }
+          }
+        }
+        const spawnEdges = node.kind === 'meta'
+          ? (lg.edges || []).filter((e) => e.kind === 'fleet_spawn')
+          : [];
+
+        panel.innerHTML = `
+          <div class="detail-head" style="padding-bottom:10px;">
+            <div class="page-meta" style="margin-top:0;">
+              <span class="state-pill tone-${stTone}">${esc(kindLabelMap[node.kind] || node.kind)}</span>
+              ${node.superseded ? `<span class="mini-flag mono">superseded</span>` : ''}
+              ${node.model_switched ? `<span class="state-pill tone-rework">⇄ model_switched</span>` : ''}
+            </div>
+            <h2 class="detail-title">${esc(node.title)}</h2>
+            <div class="mono" style="font-size:11px;color:var(--text-muted);overflow-wrap:anywhere;">scope: ${esc(node.scope)}</div>
+          </div>
+
+          <div class="lg-kv-grid">
+            <div class="lg-kv"><div class="lg-kv-k">Role</div><div class="lg-kv-v mono">${esc(node.role || '—')}</div></div>
+            <div class="lg-kv"><div class="lg-kv-k">State</div><div class="lg-kv-v mono">${esc(node.state || '—')}</div></div>
+            <div class="lg-kv"><div class="lg-kv-k">applied_model</div><div class="lg-kv-v mono">${esc(node.applied_model || '—')}</div></div>
+            <div class="lg-kv"><div class="lg-kv-k">desired_model</div><div class="lg-kv-v mono">${esc(node.desired_model || '—')}</div></div>
+            <div class="lg-kv"><div class="lg-kv-k">last_seq</div><div class="lg-kv-v mono">${node.last_seq ? `#${node.last_seq}` : '0'}</div></div>
+            <div class="lg-kv"><div class="lg-kv-k">${node.kind === 'meta' || node.kind === 'round' ? '在役 / 已退役' : '类型'}</div><div class="lg-kv-v mono">${node.kind === 'meta' || node.kind === 'round' ? `${node.active_workers || 0} / ${node.retired_workers || 0}` : (node.is_aux ? 'aux' : 'exec')}</div></div>
+          </div>
+
+          ${node.reason ? `<div class="surface-box"><strong style="font-size:11.5px;color:var(--text-heading);">说明 / Reason</strong><div style="margin-top:3px;font-size:12px;">${esc(node.reason)}</div></div>` : ''}
+
+          <div class="sub-block">
+            <div class="sub-heading"><span>conversation:// URI</span>${isCopied ? `<span class="lg-copy-feedback" role="status">${state.lang === 'zh' ? '已复制 ✓' : 'Copied ✓'}</span>` : ''}</div>
+            <div class="surface-box" style="display:flex;flex-direction:column;gap:6px;">
+              <span class="mono" style="font-size:11px;color:var(--text-muted);overflow-wrap:anywhere;">${esc(uri || '—')}</span>
+              <div>
+                <button type="button" class="btn-primary" id="btnLgCopyUri" ${uri ? '' : 'disabled'}>${isCopied ? (state.lang === 'zh' ? '已复制 URI ✓' : 'Copied URI ✓') : (state.lang === 'zh' ? '复制 conversation:// 链接' : 'Copy conversation:// URI')}</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-block">
+            <div class="sub-heading"><span>${node.kind === 'meta' ? 'fleet_spawn 子会话边' : '@mention 关联协作边'}</span><span class="mono">${node.kind === 'meta' ? spawnEdges.length : incident.length}</span></div>
+            ${node.kind === 'meta'
+              ? (spawnEdges.length ? `<ul class="lg-edge-section-list">${spawnEdges.map((se) => {
+                  const targetParts = String(se.to || '').replace(/^slice:/, '');
+                  const jumpKey = `round:${targetParts}`;
+                  return `<li><button type="button" class="lg-edge-jump-btn mono" data-lg-jump="${esc(jumpKey)}"><span>meta → ${esc(targetParts)}</span><span>spawn</span></button></li>`;
+                }).join('')}</ul>` : '<div class="surface-box" style="font-size:12px;color:var(--text-muted);">暂无 spawn 边</div>')
+              : (incident.length ? `<ul class="lg-edge-section-list">${incident.map((ie) => {
+                  const sym = ie.dir === 'in' ? '←' : (ie.dir === 'out' ? '→' : '·');
+                  const canJump = nodeMap.has(ie.jumpKey);
+                  return `<li><button type="button" class="lg-edge-jump-btn mono" ${canJump ? `data-lg-jump="${esc(ie.jumpKey)}"` : 'disabled'}><span>${sym} ${esc(ie.peer)}</span><span>×${ie.count}</span></button></li>`;
+                }).join('')}</ul>` : `<div class="surface-box" style="font-size:12px;color:var(--text-muted);">${state.lang === 'zh' ? '该节点暂无 @mention 边' : 'No incident @mention edges'}</div>`)
+            }
+          </div>
+        `;
+
+        const copyBtn = $('btnLgCopyUri');
+        if (copyBtn && uri) {
+          copyBtn.addEventListener('click', () => {
+            copyText(uri, (state.lang === 'zh' ? '已复制：' : 'Copied: ') + uri);
+            state.lineageCopiedKey = activeKey;
+            clearTimeout(state.lineageCopyTimer);
+            renderLineageInspector(lg, nodeMap);
+            state.lineageCopyTimer = setTimeout(() => {
+              state.lineageCopiedKey = null;
+              if (state.view === 'lineage') renderLineageView();
+            }, 2200);
+          });
+        }
+        panel.querySelectorAll('[data-lg-jump]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.lineageSelectedKey = btn.getAttribute('data-lg-jump');
+            renderLineageView();
+          });
+        });
+      }
+
+      function renderLineageView() {
+        const fleet = getFleet();
+        const metaEl = $('lgMeta');
+        const kpiEl = $('lgKpiGrid');
+        const hotEl = $('lgHotspotBar');
+        const stageEl = $('lgStage');
+        const inspEl = $('lgInspector');
+        if (!stageEl || !kpiEl || !hotEl || !inspEl) return;
+
+        if (!fleet) {
+          $('lgTitle').textContent = t('lg_title');
+          metaEl.textContent = '';
+          kpiEl.innerHTML = '';
+          hotEl.innerHTML = '';
+          stageEl.innerHTML = '<div class="empty-state">暂无舰队血缘数据</div>';
+          inspEl.innerHTML = '<div class="empty-state">—</div>';
+          return;
+        }
+
+        const { data: lg, isFallback } = normalizeFleetLineage(fleet);
+        const tot = lg.totals || {};
+        const hs = lg.hotspots || { rework_slices: [], kill_heavy_slices: [], model_switches: [] };
+        const nodeMap = buildLineageNodeIndex(lg);
+        if (!state.lineageSelectedKey || !nodeMap.has(state.lineageSelectedKey)) {
+          state.lineageSelectedKey = `meta:${lg.meta.conversation_id}`;
+        }
+
+        $('lgTitle').textContent = `${lg.meta.title} · ${t('lg_title')}`;
+        metaEl.innerHTML = [
+          `<span class="lg-badge-src ${isFallback ? 'is-fallback' : ''}" title="${isFallback ? 'legacy fleet-snapshot.json lacks lineage_graph' : 'superswarm.fleet_lineage.v1'}">${isFallback ? (state.lang === 'zh' ? '快照合成回退' : 'Snapshot Fallback') : (state.source==='live' ? tr('实时血缘','Live lineage') : tr('血缘快照','Lineage snapshot'))}</span>`,
+          `<span class="mono">${esc(lg.fleet_id)}</span>`,
+          `<span class="mono">meta:${esc(String(lg.meta.conversation_id).slice(0, 8))}</span>`,
+          `<span class="mono">${state.lang === 'zh' ? `在役 ${tot.active_workers} · 已退役 ${tot.retired_workers}` : `Active ${tot.active_workers} · Retired ${tot.retired_workers}`}</span>`
+        ].join('');
+
+        // Filter strip
+        document.querySelectorAll('#lgFilterStrip [data-lg-flt]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.getAttribute('data-lg-flt') === state.lineageFilter));
+        });
+
+        const taxPct = Number(tot.management_tax_pct || 0);
+        const execW = Number(tot.exec_workers || 0);
+        const auxW = Number(tot.aux_workers || 0);
+        const execPct = Math.max(0, 100 - taxPct);
+        const hotCount = hs.rework_slices.length + hs.kill_heavy_slices.length + hs.model_switches.length;
+
+        kpiEl.innerHTML = `
+          <div class="kpi">
+            <div class="kpi-label"><span class="state-dot" style="background:var(--c-moving)"></span>${state.lang === 'zh' ? '在役 · 已退役' : 'Active · Retired'}</div>
+            <div class="kpi-value">${state.lang === 'zh' ? `在役 ${tot.active_workers}` : `${tot.active_workers} act`}</div>
+            <div class="kpi-sub mono">${state.lang === 'zh' ? `+${tot.retired_workers} 已退役 · 总创建 ${tot.total_created_workers}` : `+${tot.retired_workers} retired · ${tot.total_created_workers} total`}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label"><span class="state-dot" style="background:var(--c-rework)"></span>${state.lang === 'zh' ? '轮次与返工' : 'Rounds & Rework'}</div>
+            <div class="kpi-value">${tot.child_sessions}S · ${tot.round_nodes}R</div>
+            <div class="kpi-sub mono">${state.lang === 'zh' ? `返工切换 ${tot.rework_transitions} 次` : `${tot.rework_transitions} rework shifts`}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label"><span class="state-dot" style="background:var(--c-review)"></span>${tr('辅助成员占比','Support share')}</div>
+            <div class="kpi-value">${taxPct.toFixed(1)}%</div>
+            <div class="kpi-sub mono">${state.lang === 'zh' ? `执行 ${execW} · 辅助 ${auxW}` : `exec ${execW} · aux ${auxW}`}</div>
+            <div class="lg-tax-bar" role="img" aria-label="执行与辅助比例 ${execPct.toFixed(1)}% / ${taxPct.toFixed(1)}%">
+              <div class="lg-tax-exec" style="width:${execPct}%"></div>
+              <div class="lg-tax-aux" style="width:${taxPct}%"></div>
+            </div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label"><span class="state-dot" style="background:var(--c-blocked)"></span>${state.lang === 'zh' ? '血缘热点' : 'Hotspots'}</div>
+            <div class="kpi-value">${hotCount}</div>
+            <div class="kpi-sub mono">rework ${hs.rework_slices.length} · kill ${hs.kill_heavy_slices.length} · switch ${hs.model_switches.length}</div>
+          </div>
+        `;
+
+        // Hotspot pills
+        const hotPills = [];
+        for (const r of hs.rework_slices) {
+          const slObj = lg.slices.find((x) => x.slice === r.slice);
+          const jump = slObj ? `round:${r.slice}:r${slObj.current_round}` : '';
+          hotPills.push(`<button type="button" class="lg-hotspot-pill is-rework mono" data-lg-jump="${esc(jump)}" aria-pressed="${state.lineageSelectedKey === jump}">🔁 rework: ${esc(r.slice)} (${r.rounds}R)</button>`);
+        }
+        for (const k of hs.kill_heavy_slices) {
+          const jump = k.scope === 'meta' ? `meta:${lg.meta.conversation_id}` : `round:${k.scope}`;
+          hotPills.push(`<button type="button" class="lg-hotspot-pill is-kill mono" data-lg-jump="${esc(jump)}" aria-pressed="${state.lineageSelectedKey === jump}">${tr('退役记录','Retired')} · ${esc(k.scope)} (${k.retired}/${k.total})</button>`);
+        }
+        for (const m of hs.model_switches) {
+          const jump = m.scope === 'meta' ? `worker:meta:${m.name}` : `worker:${m.scope}:${m.name}`;
+          hotPills.push(`<button type="button" class="lg-hotspot-pill is-switch mono" data-lg-jump="${esc(jump)}" aria-pressed="${state.lineageSelectedKey === jump}">⇄ model-switch: ${esc(m.name)}</button>`);
+        }
+        hotEl.innerHTML = `<span class="lg-hotspot-label">${state.lang === 'zh' ? '热点追踪' : 'Hotspots'}</span>` +
+          (hotPills.length ? hotPills.join('') : `<span style="font-size:12px;color:var(--text-muted);">${state.lang === 'zh' ? '当前舰队零返工 / 零切模 / 零退役热点' : 'No rework, kill, or model-switch hotspots'}</span>`);
+
+        // Track all drawer keys for expand/collapse all
+        const allDrawerKeys = [];
+        const metaRetired = lg.meta.workers.filter((w) => w.killed);
+        const metaActive = lg.meta.workers.filter((w) => !w.killed && w.name.toLowerCase() !== 'coordinator');
+        if (metaRetired.length) allDrawerKeys.push('meta');
+        for (const sl of lg.slices) {
+          for (const rd of sl.rounds) {
+            if (rd.workers.some((w) => w.killed)) allDrawerKeys.push(`${sl.slice}:r${rd.round}`);
+          }
+        }
+        const allOpen = allDrawerKeys.length > 0 && allDrawerKeys.every((dk) => state.lineageExpandedDrawers[dk]);
+        const toggleAllBtn = $('btnLgToggleAllRetired');
+        if (toggleAllBtn) {
+          toggleAllBtn.disabled = allDrawerKeys.length === 0;
+          toggleAllBtn.setAttribute('aria-expanded', String(allOpen));
+          toggleAllBtn.textContent = allDrawerKeys.length === 0
+            ? (state.lang === 'zh' ? '无已退役记录' : 'No Retired Workers')
+            : (allOpen
+              ? (state.lang === 'zh' ? '收起全部已退役' : 'Collapse All Retired')
+              : (state.lang === 'zh' ? '展开全部已退役' : 'Expand All Retired'));
+        }
+
+        // Hotspot slice filter
+        const hotSliceSet = new Set();
+        hs.rework_slices.forEach((r) => hotSliceSet.add(r.slice));
+        hs.kill_heavy_slices.forEach((k) => { if (k.scope && k.scope !== 'meta') hotSliceSet.add(k.scope.split(':')[0]); });
+        hs.model_switches.forEach((m) => { if (m.scope && m.scope !== 'meta') hotSliceSet.add(m.scope.split(':')[0]); });
+        const visibleSlices = state.lineageFilter === 'hotspot'
+          ? lg.slices.filter((sl) => hotSliceSet.has(sl.slice))
+          : lg.slices;
+
+        // Meta Queen node
+        const metaKey = `meta:${lg.meta.conversation_id}`;
+        const metaDrawerOpen = Boolean(state.lineageExpandedDrawers['meta']);
+        const metaCardHtml = `
+          <div class="lg-node-card is-meta">
+            <button type="button" class="lg-node-head-btn" data-lg-node="${esc(metaKey)}" aria-pressed="${state.lineageSelectedKey === metaKey}">
+              <span class="lg-node-title">${esc(hostName(fleet))} ${tr('总控','lead')} → Antigravity <span class="lg-domain-tag mono">${esc(lg.meta.title)}</span></span>
+              <span class="lg-node-meta mono">
+                <span>id:${esc(String(lg.meta.conversation_id).slice(0, 8))}</span>
+                <span>${state.lang === 'zh' ? `在役 ${lg.meta.active_workers} · +${lg.meta.retired_workers} 已退役` : `${lg.meta.active_workers} act · +${lg.meta.retired_workers} ret`}</span>
+              </span>
+            </button>
+            ${metaActive.length ? `
+              <div class="lg-bee-section-label"><span>${state.lang === 'zh' ? `主控在役 Workers (${metaActive.length})` : `Meta Active (${metaActive.length})`}</span></div>
+              <div class="lg-bees-grid">${metaActive.map((w) => renderLineageBeeCard(w, `worker:meta:${w.name}`, state.lineageSelectedKey)).join('')}</div>
+            ` : ''}
+            ${metaRetired.length ? `
+              <div class="lg-retired-wrap">
+                <button type="button" class="lg-retired-toggle" data-lg-drawer="meta" aria-expanded="${metaDrawerOpen}" aria-controls="lg-ret-meta">
+                  <span class="lg-chev" aria-hidden="true">▸</span>
+                  <span>${metaDrawerOpen ? (state.lang === 'zh' ? `收起 ${metaRetired.length} 已退役` : `Hide ${metaRetired.length} retired`) : `+${metaRetired.length} ${state.lang === 'zh' ? '已退役' : 'retired'}`}</span>
+                </button>
+                <div id="lg-ret-meta" class="lg-retired-drawer" ${metaDrawerOpen ? '' : 'hidden'}>
+                  <div class="lg-bees-grid">${metaRetired.map((w) => renderLineageBeeCard(w, `worker:meta:${w.name}`, state.lineageSelectedKey)).join('')}</div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        // Trunk connector SVG from Meta to slices
+        const trunkSvg = visibleSlices.length > 0 ? `
+          <svg class="lg-trunk-svg" viewBox="0 0 600 22" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="300" y1="0" x2="300" y2="11" stroke="var(--text-muted)" stroke-opacity="0.45" stroke-width="1.5"/>
+            <line x1="60" y1="11" x2="540" y2="11" stroke="var(--text-muted)" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 3"/>
+            ${visibleSlices.map((_, i) => {
+              const x = visibleSlices.length === 1 ? 300 : (60 + (i * 480) / (visibleSlices.length - 1));
+              return `<line x1="${x.toFixed(1)}" y1="11" x2="${x.toFixed(1)}" y2="22" stroke="var(--c-moving)" stroke-opacity="0.6" stroke-width="1.5"/>`;
+            }).join('')}
+          </svg>
+        ` : '';
+
+        // Slice lanes
+        const lanesHtml = visibleSlices.length ? visibleSlices.map((sl, sIdx) => {
+          const curStMeta = STATE_META[sl.current_state] || STATE_META.done;
+          const chainHtml = sl.rounds.map((rd, rIdx) => {
+            const rk = `round:${sl.slice}:r${rd.round}`;
+            const rMeta = STATE_META[rd.state] || STATE_META.done;
+            const icon = rd.superseded ? '📦' : (rMeta ? rMeta.icon : '🔄');
+            const arrow = rIdx < sl.rounds.length - 1
+              ? `<span class="lg-round-arrow mono" aria-hidden="true">→ ${esc(sl.rounds[rIdx + 1].kind || 'rework')} →</span>`
+              : '';
+            return `<button type="button" class="lg-round-btn ${rd.superseded ? 'is-superseded' : ''}" data-lg-node="${esc(rk)}" aria-pressed="${state.lineageSelectedKey === rk}">
+              <span class="lg-round-head mono">
+                <span>R${rd.round} ${icon} ${esc(rd.kind)}</span>
+                ${rd.superseded ? `<span class="mini-flag">superseded</span>` : ''}
+              </span>
+              <span class="lg-round-sub mono">${state.lang === 'zh' ? `在役 ${rd.active_workers} · +${rd.retired_workers} 已退役` : `${rd.active_workers} act · +${rd.retired_workers} ret`}</span>
+              ${rd.reason ? `<span class="lg-round-sub">${esc(rd.reason)}</span>` : ''}
+            </button>${arrow}`;
+          }).join('');
+
+          // Show active/retired bees + @mention edges for the selected round in this slice, else latest round
+          let focusRound = sl.rounds[sl.rounds.length - 1];
+          for (const rd of sl.rounds) {
+            if (state.lineageSelectedKey === `round:${sl.slice}:r${rd.round}` ||
+                String(state.lineageSelectedKey || '').startsWith(`worker:${sl.slice}:r${rd.round}:`)) {
+              focusRound = rd;
+              break;
+            }
+          }
+          const selNode = nodeMap.get(state.lineageSelectedKey);
+          const selWName = (selNode && selNode.slice === sl.slice && Number(selNode.round) === Number(focusRound.round))
+            ? selNode.workerName
+            : '';
+          const actWs = focusRound.workers.filter((w) => !w.killed && w.name.toLowerCase() !== 'coordinator');
+          const retWs = focusRound.workers.filter((w) => w.killed);
+          const drawerKey = `${sl.slice}:r${focusRound.round}`;
+          const drawerId = `lg-ret-${String(sl.slice).replace(/[^a-zA-Z0-9_-]/g, '')}-r${focusRound.round}`;
+          const drawerOpen = Boolean(state.lineageExpandedDrawers[drawerKey]);
+          const collab = Array.isArray(focusRound.collaboration_edges) ? focusRound.collaboration_edges : [];
+
+          return `<div class="lg-lane">
+            <div class="lg-lane-top">
+              <span class="lg-lane-title">
+                <span class="mono" style="color:var(--text-muted);">S${sIdx + 1}</span>
+                <span>${esc(sl.slice)}</span>
+                ${sl.domain ? `<span class="lg-domain-tag mono">${esc(sl.domain)}</span>` : ''}
+              </span>
+              <span class="state-pill tone-${curStMeta.tone}">${esc(curStMeta.icon)} R${sl.current_round} · ${esc(state.lang === 'zh' ? curStMeta.zh : curStMeta.en)}</span>
+            </div>
+
+            <div class="lg-round-chain">${chainHtml}</div>
+
+            <div class="lg-bee-section-label">
+              <span>${state.lang === 'zh' ? `R${focusRound.round} 在役 Workers (${actWs.length})` : `R${focusRound.round} Active (${actWs.length})`}</span>
+              ${retWs.length ? `<span class="mono">+${retWs.length} ${state.lang === 'zh' ? '已退役已折叠' : 'retired folded'}</span>` : ''}
+            </div>
+            ${actWs.length
+              ? `<div class="lg-bees-grid">${actWs.map((w) => renderLineageBeeCard(w, `worker:${sl.slice}:r${focusRound.round}:${w.name}`, state.lineageSelectedKey)).join('')}</div>`
+              : `<div style="font-size:12px;color:var(--text-muted);">${state.lang === 'zh' ? '该轮次无在役 Worker' : 'No active workers in this round'}</div>`}
+
+            ${retWs.length ? `
+              <div class="lg-retired-wrap">
+                <button type="button" class="lg-retired-toggle" data-lg-drawer="${esc(drawerKey)}" aria-expanded="${drawerOpen}" aria-controls="${esc(drawerId)}">
+                  <span class="lg-chev" aria-hidden="true">▸</span>
+                  <span>${drawerOpen ? (state.lang === 'zh' ? `收起 ${retWs.length} 已退役` : `Hide ${retWs.length} retired`) : `+${retWs.length} ${state.lang === 'zh' ? '已退役' : 'retired'}`}</span>
+                </button>
+                <div id="${esc(drawerId)}" class="lg-retired-drawer" ${drawerOpen ? '' : 'hidden'}>
+                  <div class="lg-bees-grid">${retWs.map((w) => renderLineageBeeCard(w, `worker:${sl.slice}:r${focusRound.round}:${w.name}`, state.lineageSelectedKey)).join('')}</div>
+                </div>
+              </div>
+            ` : ''}
+
+            ${collab.length ? `
+              <div class="lg-collab-box">
+                <div class="lg-bee-section-label"><span>${state.lang === 'zh' ? `@mention 协作流 (${collab.length} 边)` : `@mention Edges (${collab.length})`}</span></div>
+                ${renderCollabSvg(sl.slice, focusRound.round, collab, selWName)}
+                <div class="lg-edge-list">
+                  ${collab.map((e) => {
+                    const isHit = selWName && (e.from === selWName || e.to === selWName);
+                    const tgtKey = `worker:${sl.slice}:r${focusRound.round}:${e.to}`;
+                    const jumpKey = nodeMap.has(tgtKey) ? tgtKey : `round:${sl.slice}:r${focusRound.round}`;
+                    return `<button type="button" class="lg-edge-chip ${isHit ? 'is-hit' : ''}" data-lg-jump="${esc(jumpKey)}">${esc(e.from)} → ${esc(e.to)} ×${e.count || 1}</button>`;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>`;
+        }).join('') : `<div class="empty-state">${state.lang === 'zh' ? '当前筛选下无热点切片' : 'No hotspot slices match filter'}</div>`;
+
+        const shiftEdges = (lg.edges || []).filter((e) => e.kind === 'round_shift');
+        const crossSummaryHtml = shiftEdges.length ? `
+          <details class="lg-cross-summary">
+            <summary>${state.lang === 'zh' ? `跨轮次返工跃迁 (${shiftEdges.length})` : `Round Shift Transitions (${shiftEdges.length})`}</summary>
+            <ul class="history-list" style="margin-top:6px;">
+              ${shiftEdges.map((e) => `<li class="mono">${esc(e.from)} → ${esc(e.to)} ${esc(e.label || '')}${e.reason ? ` · ${esc(e.reason)}` : ''}</li>`).join('')}
+            </ul>
+          </details>
+        ` : '';
+
+        stageEl.innerHTML = `${lineageSummary(fleet,visibleSlices)}${fleet.heartbeat && visibleSlices.length && !metaActive.length && !metaRetired.length ? '' : metaCardHtml + trunkSvg}<div class="lg-slices-stack">${lanesHtml}</div>${crossSummaryHtml}`;
+
+        // Bind events inside hotspot bar & stage
+        hotEl.querySelectorAll('[data-lg-jump]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const k = btn.getAttribute('data-lg-jump');
+            if (!k) return;
+            state.lineageSelectedKey = k;
+            // Auto-expand drawer if jumping to a retired worker inside one
+            const tgt = nodeMap.get(k);
+            if (tgt && tgt.killed) state.lineageExpandedDrawers[tgt.scope] = true;
+            renderLineageView();
+          });
+        });
+        stageEl.querySelectorAll('[data-lg-node]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.lineageSelectedKey = btn.getAttribute('data-lg-node');
+            renderLineageView();
+          });
+        });
+        stageEl.querySelectorAll('[data-lg-jump]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const k = btn.getAttribute('data-lg-jump');
+            if (!k) return;
+            state.lineageSelectedKey = k;
+            renderLineageView();
+          });
+        });
+        stageEl.querySelectorAll('[data-lg-drawer]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const dk = btn.getAttribute('data-lg-drawer');
+            state.lineageExpandedDrawers[dk] = !state.lineageExpandedDrawers[dk];
+            renderLineageView();
+          });
+        });
+
+        renderLineageInspector(lg, nodeMap);
+      }
+
+      function renderAll() {
+        applyI18n();
+        renderSourceIndicator();
+        renderCampaigns();
+        renderOverview();
+        renderLineageView();
+        renderSidebarSimView();
+        renderReworkView();
+        renderDeliveryView();
+      }
+
+      /* ---------------- Lightbox ---------------- */
+      function openLightbox(url, caption, triggerEl) {
+        state.lastFocusEl = triggerEl || document.activeElement;
+        $('lightboxImg').src = url;
+        $('lightboxCaption').textContent = caption || '';
+        $('lightbox').hidden = false;
+        $('lightboxClose').focus();
+      }
+
+      function closeLightbox() {
+        $('lightbox').hidden = true;
+        $('lightboxImg').removeAttribute('src');
+        if (state.lastFocusEl && typeof state.lastFocusEl.focus === 'function') {
+          state.lastFocusEl.focus();
+        }
+      }
+
+      /* ---------------- Navigation & Events ---------------- */
+      function switchView(v) {
+        state.view = v;
+        document.querySelectorAll('.view-panel').forEach((p) => p.classList.toggle('active', p.id === `view-${v}`));
+        $('mainRoot').classList.toggle('is-quota-view', v === 'quota');
+        document.querySelectorAll('#viewNav [data-view]').forEach((b) => {
+          if (b.getAttribute('data-view') === v) b.setAttribute('aria-current', 'page');
+          else b.removeAttribute('aria-current');
+        });
+        if (v === 'quota') {
+          const frame=$('quotaFrame');
+          if (!frame.hasAttribute('src')) frame.src=frame.dataset.src;
+          syncQuotaTheme();
+        }
+        closeMenu();
+      }
+
+      function closeMenu() {
+        $('sidebar').classList.remove('is-open');
+        $('menuToggle').setAttribute('aria-expanded', 'false');
+        renderSourceIndicator();
+      }
+      $('menuToggle').onclick=()=>{
+        const open=$('sidebar').classList.toggle('is-open');
+        $('menuToggle').setAttribute('aria-expanded',String(open));
+        renderSourceIndicator();
+      };
+      $('reloadLink').onclick=()=>loadData({manual:true});
+      $('followFleet').onclick=()=>{
+        following=true;
+        pinnedFleet='';
+        selectCampaign((state.fleets.find(isOpen)||state.fleets[0]||{}).fleet_id||null);
+        closeMenu();
+        renderAll();
+        loadData();
+      };
+      const quotaFrameEl = $('quotaFrame');
+      if (quotaFrameEl) {
+        quotaFrameEl.addEventListener('load', syncQuotaTheme);
+        // The optional quota dashboard is a local installation, never a bundled snapshot.
+        const quotaTab=document.querySelector('#viewNav [data-view="quota"]');
+        if (location.protocol==='file:') quotaTab.hidden=false;
+        else if (location.origin===BRIDGE_BASE) {
+          fetchWithTimeout('/api/health',{cache:'no-store'},2000).then(r=>r.json()).then(info=>{
+            if (info.service==='superswarm-fleet-bridge' && info.quota_dashboard!==false) quotaTab.hidden=false;
+          }).catch(()=>{});
+        }
+      }
+
+      document.querySelectorAll('#viewNav [data-view]').forEach((b) => {
+        b.addEventListener('click', () => switchView(b.getAttribute('data-view')));
+      });
+
+      $('filterStrip').querySelectorAll('[data-flt]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.getAttribute('data-flt');
+          renderOverview();
+        });
+      });
+
+      document.querySelectorAll('#lgFilterStrip [data-lg-flt]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.lineageFilter = btn.getAttribute('data-lg-flt') || 'all';
+          renderLineageView();
+        });
+      });
+
+      const lgToggleAllEl = $('btnLgToggleAllRetired');
+      if (lgToggleAllEl) {
+        lgToggleAllEl.addEventListener('click', () => {
+          const fleet = getFleet();
+          if (!fleet) return;
+          const { data: lg } = normalizeFleetLineage(fleet);
+          const keys = [];
+          if (lg.meta.workers.some((w) => w.killed)) keys.push('meta');
+          for (const sl of lg.slices) {
+            for (const rd of sl.rounds) {
+              if (rd.workers.some((w) => w.killed)) keys.push(`${sl.slice}:r${rd.round}`);
+            }
+          }
+          const shouldOpen = keys.some((k) => !state.lineageExpandedDrawers[k]);
+          for (const k of keys) state.lineageExpandedDrawers[k] = shouldOpen;
+          renderLineageView();
+        });
+      }
+
+      $('langBtn').addEventListener('click', () => {
+        state.lang = state.lang === 'zh' ? 'en' : 'zh';
+        renderAll();
+      });
+
+      $('themeBtn').addEventListener('click', () => {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      });
+
+      $('intensityBtn').addEventListener('click', () => {
+        applyIntensity(state.intensity === 'vivid' ? 'quiet' : 'vivid');
+        renderSidebarSimView();
+      });
+
+      try {
+        const qs = new URLSearchParams(window.location.search || '');
+        const initInt = qs.get('intensity');
+        if (initInt === 'vivid' || initInt === 'quiet') {
+          applyIntensity(initInt);
+        } else {
+          const savedInt = localStorage.getItem('superswarm_intensity');
+          if (savedInt === 'vivid' || savedInt === 'quiet') applyIntensity(savedInt);
+        }
+      } catch (_) {}
+
+      $('refreshBtn').addEventListener('click', () => {closeMenu();loadData({ manual: true });});
+
+      $('btnValidate').addEventListener('click', async () => {
+        const fleet = getFleet();
+        if (!fleet) return;
+        const res = await postBridgeAction({ action: 'fleet_validate', fleet_id: fleet.fleet_id });
+        if (res && res.ok !== undefined) {
+          showToast(res.ok ? '全部切片 4 项门禁校验 PASS' : '门禁校验发现待处理项');
+          await loadData();
+          return;
+        }
+        const gs = fleet.gates_summary || {};
+        showToast(`门禁校验：${gs.all_passed || 0}/${gs.total || (fleet.sessions || []).length} 切片全绿`);
+      });
+
+      $('btnReport').addEventListener('click', async () => {
+        const fleet = getFleet();
+        if (!fleet) return;
+        const res = await postBridgeAction({ action: 'fleet_report', fleet_id: fleet.fleet_id, write: false });
+        if (res && res.ok) {
+          const md = res.report_markdown || res.markdown || res.report_path || '';
+          if (md) await copyText(md, '已通过 :3868 生成并复制 FLEET_REPORT 摘要');
+          else showToast('已通过 :3868 生成 FLEET_REPORT');
+          return;
+        }
+        const cmd = `python3 ~/.agents/skills/superswarm/scripts/swarm_fleet.py report --manifest "${fleet.manifest_path || 'fleet_manifest.json'}"`;
+        await copyText(cmd, '已复制战报生成命令');
+      });
+
+      $('btnArchiveDone').addEventListener('click', () => {
+        const fleet = getFleet();
+        if (!fleet) return;
+        const n = (fleet.sessions || []).filter((s) => s.state === 'done' && !s.archived).length;
+        if (n === 0) {
+          showToast('当前没有待归档的 ✅ 子会话');
+          return;
+        }
+        state.archiveConfirmOpen = true;
+        renderOverview();
+      });
+
+      $('btnArchiveCancel').addEventListener('click', () => {
+        state.archiveConfirmOpen = false;
+        renderOverview();
+      });
+
+      $('btnArchiveConfirmExec').addEventListener('click', async () => {
+        const fleet = getFleet();
+        state.archiveConfirmOpen = false;
+        if (!fleet) return;
+        const res = await postBridgeAction({ action: 'fleet_archive_done', fleet_id: fleet.fleet_id, confirm: true });
+        if (res && res.ok) {
+          showToast('已通过 :3868 归档所有 ✅ 子会话');
+          await loadData();
+          return;
+        }
+        renderOverview();
+        showToast(tr('归档未确认，请刷新后核对','Archive not confirmed. Refresh to check.'));
+      });
+
+      $('btnCopyHandoffJson').addEventListener('click', () => {
+        copyText($('handoffViewerPre').textContent || '{}', '已复制 HANDOFF JSON');
+      });
+
+      $('lightboxClose').addEventListener('click', closeLightbox);
+      $('lightbox').addEventListener('click', (ev) => {
+        if (ev.target === $('lightbox')) closeLightbox();
+      });
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape' && !$('lightbox').hidden) closeLightbox();
+        else if (ev.key === 'Escape' && $('sidebar').classList.contains('is-open')) {closeMenu();$('menuToggle').focus();}
+      });
+
+      /* ---------------- Boot ---------------- */
+      const qs = new URLSearchParams(window.location.search || '');
+      if (qs.get('theme') === 'dark' || qs.get('theme') === 'light') {
+        applyTheme(qs.get('theme'));
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        applyTheme('dark');
+      } else {
+        applyTheme('light');
+      }
+      if (qs.get('lang') === 'en' || qs.get('lang') === 'zh') state.lang = qs.get('lang');
+      const initView = qs.get('view');
+      if (['overview', 'lineage', 'sidebar', 'rework', 'delivery', 'quota'].includes(initView)) switchView(initView);
+
+      if (!window.__SUPERSWARM_FLEET_SNAPSHOT__ || !applyPayload(window.__SUPERSWARM_FLEET_SNAPSHOT__, 'snapshot')) renderAll();
+      loadData();
+    })();
+  </script>
+</body>
+</html>

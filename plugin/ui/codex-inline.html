@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>SuperSwarm · 实时进度</title>
+<style>
+:root {
+ color-scheme: light; --paper:#fff; --ink:#202123; --muted:#646669; --soft:#f3f3f3;
+ --line:#e6e7e9; --track:#dadde2; --active:#325dd2; --delivered:#09738a; --waiting:#818895;
+ --stuck:#b63232; --auto_cleaned:#a95009; --retired:#706188; --point:#202123;
+}
+:root[data-theme=dark] {
+ color-scheme:dark; --paper:#17191c; --ink:#f3f4f5; --muted:#babfc6; --soft:#25292e;
+ --line:#34383e; --track:#40454d; --active:#8dabff; --delivered:#56cbe1; --waiting:#acb4c1;
+ --stuck:#ff8c87; --auto_cleaned:#ffb768; --retired:#bfacdf; --point:#f3f4f5;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:840px;margin:auto;padding:16px 20px 14px}
+h1,p,ol,ul,dl,dd{margin:0;padding:0}
+header,.status,.source,.caption,.meta,.scrub-label,.name,.phase{display:flex;align-items:center}
+header,.caption,.meta,.scrub-label{justify-content:space-between;gap:8px}
+.source,.status,.meta,.caption,.scrub-label{font-size:12px;line-height:1.5;color:var(--muted)}
+.source{font-weight:600;font-size:13px;color:var(--ink);gap:7px}
+.source svg{width:20px;height:20px}
+.status{gap:6px;white-space:nowrap}
+.status:before{content:"";height:7px;width:7px;background:var(--waiting);border-radius:50%}
+.status.live:before{background:var(--active);animation:pulse 2.1s ease-in-out infinite}
+.status.finished:before{background:var(--delivered)}
+.status.lost:before{background:var(--auto_cleaned)}
+@keyframes pulse{50%{opacity:.48}}
+h1{margin-top:12px;font-size:clamp(16px,3.3vw,20px);font-weight:650;line-height:1.32;letter-spacing:-.3px;overflow-wrap:anywhere}
+.meta{flex-wrap:wrap;gap:3px 10px;margin-top:4px}
+.meta span{overflow-wrap:anywhere}
+#notice{padding:14px 0 7px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+#notice.warn{color:var(--auto_cleaned)}
+#totals{margin:15px 0 13px;display:flex;align-items:start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#totals div{min-width:40px}
+dt{color:var(--muted);font-size:12px;white-space:nowrap}
+dd{font-size:clamp(19px,4vw,25px);line-height:1.22;font-weight:610;letter-spacing:-.35px}
+dd small{color:var(--muted);font-weight:400;font-size:13px;letter-spacing:0;margin-left:3px}
+[data-state=working]{--tone:var(--active)}
+[data-state=delivered]{--tone:var(--delivered)}
+[data-state=waiting]{--tone:var(--waiting)}
+[data-state=stuck]{--tone:var(--stuck)}
+[data-state=auto_cleaned]{--tone:var(--auto_cleaned)}
+[data-state=retired]{--tone:var(--retired)}
+[data-state=working] dd,[data-state=stuck].positive dd,[data-state=auto_cleaned].positive dd{color:var(--tone)}
+ol,ul{list-style:none}
+#groups{border-top:1px solid var(--line);padding-top:7px}
+.group{display:grid;grid-template-columns:minmax(68px,1.6fr) minmax(78px,3.55fr) minmax(57px,auto);align-items:center;gap:12px;padding:6px 0}
+.name{gap:7px;font-size:13px;font-weight:550;overflow-wrap:anywhere}
+.phase{gap:6px;justify-content:end;font-size:12px;white-space:nowrap}
+.cells{display:grid;gap:3px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.cell{height:12px;min-width:0;background-color:var(--tone);border-radius:2px}
+.cell[data-state=auto_cleaned]{transform:skew(-12deg)}
+.cell.empty,.cell[data-state=waiting]{background-color:var(--track)}
+.members{display:flex;flex-wrap:wrap;gap:6px 18px;margin:3px 0 8px}
+.members li{display:flex;align-items:baseline;gap:5px;font-size:12px;overflow-wrap:anywhere;min-width:0}
+.members em{width:7px;height:7px;align-self:center;border-radius:50%;background:var(--tone);flex:none}
+.members span{color:var(--muted);white-space:nowrap}
+.caption{margin-top:6px;flex-wrap:wrap}
+#seek{margin-top:12px;padding-top:8px;border-top:1px solid var(--line)}
+.scrub-label{min-height:31px;gap:2px 8px;flex-wrap:wrap}
+.scrub-label strong{font-size:13px;color:var(--ink);font-weight:550}
+button,input{font:inherit;color:inherit;touch-action:manipulation}
+button{cursor:pointer;background:var(--soft);color:var(--ink);border:0;border-radius:7px;padding:6px 11px;box-shadow:none;font-weight:500;min-height:32px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--active);outline-offset:2px}
+button:hover{background:var(--line)}
+input[type=range]{display:block;accent-color:var(--point);margin:0;width:100%;cursor:pointer;min-height:28px;touch-action:pan-y}
+#plot{width:calc(100% - 16px);margin:3px 8px 0;height:34px;display:block;overflow:visible}
+#curve{fill:none;stroke:var(--active);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#marker{stroke:var(--point);stroke-width:1.5;vector-effect:non-scaling-stroke}
+#times{font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+#tools{display:flex;gap:8px;align-items:center}
+.scrub-label{flex-wrap:wrap;min-height:32px}
+.scrub-label label,#tools{white-space:nowrap}
+[hidden]{display:none!important}
+@media(max-width:424px){
+ main{padding:13px 12px 12px}
+ .group{gap:8px;grid-template-columns:minmax(66px,1.55fr) minmax(78px,2.38fr) auto}
+ .cells{gap:2px}
+ .name{font-size:12px}
+ #totals{gap:7px}
+ #totals div{min-width:34px}
+ .members{gap:5px 12px}
+}
+@media(pointer:coarse){button,input[type=range]{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.status.live:before{animation:none}}
+@media(forced-colors:active){
+ .cell,.members em,.status:before{forced-color-adjust:none;background:CanvasText}
+ .cell[data-state=working],.members [data-state=working] em{background:Highlight}
+ .cell.empty,.cell[data-state=waiting]{background:GrayText}
+ button{outline:1px solid ButtonText}
+}
+</style>
+<!-- __EXT_APPS_BUNDLE__ -->
+</head>
+<body>
+<main aria-label="SuperSwarm 蜂群运行状态">
+ <header>
+  <div class="source">
+   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 6v12m0-6h6l4-6h3m-7 6 4 6h3"/><circle cx="6" cy="6" r="2.7" fill="var(--paper)"/><circle cx="6" cy="18" r="2.7" fill="var(--paper)"/><circle cx="19" cy="6" r="2.7" fill="var(--active)" stroke="none"/><circle cx="19" cy="18" r="2.7" fill="var(--delivered)" stroke="none"/>
+   </svg>
+   SuperSwarm
+  </div>
+  <span id="connection" class="status">等待连接</span>
+ </header>
+ <h1 id="headline">正在连接蜂群</h1>
+ <div class="meta"><span id="origin"></span><span id="phase"></span></div>
+ <p id="notice" role="status">等待宿主传入战役编号</p>
+ <div id="data" hidden>
+  <dl id="totals" aria-live="polite"></dl>
+  <ol id="groups" aria-label="分组与成员"></ol>
+  <div class="caption"><span id="signed"></span><span id="board"></span></div>
+  <div id="seek" hidden>
+   <div class="scrub-label">
+    <label for="slider"><strong id="stamp"></strong>　<span id="position"></span></label>
+    <div id="tools"><span id="count"></span><button id="follow" type="button" hidden>回到实时</button></div>
+   </div>
+   <svg id="plot" viewBox="0 0 400 34" preserveAspectRatio="none" aria-label="活跃人数，横轴按采样顺序排列" role="img">
+    <path id="curve"></path><line id="marker" x1="0" x2="0" y1="0" y2="34"></line>
+   </svg>
+   <input type="range" id="slider" min="0" step="1" max="1" value="1" aria-label="按采样点回看蜂群状态">
+   <div id="times"><span id="from"></span><span id="until"></span></div>
+  </div>
+ </div>
+</main>
+<script>
+(() => {
+ "use strict";
+ const $ = id => document.getElementById(id);
+ const label = {working:"活跃", delivered:"已交付", waiting:"待命", stuck:"卡顿", auto_cleaned:"自动清理", retired:"已退役"};
+ const stage = {boot:"启动中",running:"执行中",rework:"返工中",blocked:"需核查",review:"待签收",done:"已签收",archived:"已归档"};
+ const keys = Object.keys(label);
+ const fmt = stamp => new Date(stamp).toLocaleTimeString("zh-CN",{hour12:false,hour:"2-digit",minute:"2-digit",second:"2-digit"});
+ const el = (tag, cls, text) => {
+   const node = document.createElement(tag);
+   if(cls)node.className=cls;
+   if(text!==undefined)node.textContent=String(text);
+   return node;
+ };
+ let app=null, connected=false, pinned="", timer=0, inflight=false, errors=0, digest="", stopped=false;
+ let history=[], viewing=null, lastRead="", hostTheme="";
+ let viewId="", liveOnly=false, displayMode="", painted=false;
+ function observePaint(){
+   // A tool result alone says nothing about client placement or rendering.
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     painted=!document.hidden&&$("headline").getBoundingClientRect().height>0;
+   }));
+ }
+ function visibleMode(){
+   const box=$("headline").getBoundingClientRect();
+   if(!painted||document.hidden||box.height<=0||box.width<=0||
+      box.bottom<=0||box.top>=window.innerHeight||box.right<=0||box.left>=window.innerWidth)return "other";
+   const mode=displayMode||app?.getHostContext?.()?.displayMode||window.openai?.displayMode;
+   return mode==="inline"?"inline":mode?"other":"unknown";
+ }
+ const follow=()=>{viewing=null;render();};
+ const media=matchMedia("(prefers-color-scheme:dark)");
+ function theme(ctx){
+   if(typeof ctx?.displayMode==="string")displayMode=ctx.displayMode;
+   if(["light","dark"].includes(ctx?.theme))hostTheme=ctx.theme;
+   document.documentElement.dataset.theme=hostTheme|| (media.matches?"dark":"light");
+ }
+ media.addEventListener?.("change",()=>theme());
+ theme(window.openai);
+ function signal(status, text, notice=""){
+   $("connection").className="status "+status;
+   $("connection").textContent=text;
+   $("notice").textContent=notice;
+   $("notice").className=status==="lost"?"warn":"";
+   $("notice").hidden=!notice;
+ }
+ function metric(k, amount, denom){
+   const frame=el("div",amount?"positive":"");
+   frame.dataset.state=k;
+   const dd=el("dd","",amount);
+   if(denom!==undefined)dd.append(el("small","","/ "+denom));
+   frame.append(el("dt","",label[k]),dd);
+   return frame;
+ }
+ function paintGroup(g){
+   const row=el("li");
+   const group=el("div","group");
+   const name=el("span","name",g.name);
+   const bar=el("div","cells");
+   bar.style.setProperty("--n",String(Math.min(24,Math.max(1,g.total))));
+   if(!g.total)bar.append(el("span","cell empty"));
+   const description=keys.filter(k=>g[k]).map(k=>label[k]+" "+g[k]).join("，");
+   bar.setAttribute("role","img");
+   bar.setAttribute("aria-label",description||"等待首位成员");
+   const pieces=g.members?.length===g.total ? g.members.map(w=>w.status) :
+     keys.flatMap(k=>Array(Math.min(320,g[k])).fill(k));
+   if(g.total>48){
+     bar.style.display="flex";
+     for(const key of keys.filter(k=>g[k])){
+       const cell=el("span","cell");
+       cell.dataset.state=key;cell.style.flex=String(g[key]);bar.append(cell);
+     }
+   } else {
+     if(g.total>24)bar.style.setProperty("--n",String(Math.ceil(g.total/2)));
+     for(const state of pieces){
+       const cell=el("span","cell");cell.dataset.state=state;bar.append(cell);
+     }
+   }
+   const word=!g.total?"待加入":g.stuck?"卡顿 "+g.stuck:g.auto_cleaned?"清理 "+g.auto_cleaned:g.accepted?"已签收":g.ready?"待签收":g.delivered===g.total?"已交付":"活跃 "+g.working+" / "+g.total;
+   group.append(name,bar,el("span","phase",word));
+   row.append(group);
+   if(g.members?.length){
+     const ul=el("ul","members");
+     for(const member of g.members){
+       const li=el("li");li.dataset.state=member.status;
+       li.append(el("em"),document.createTextNode(member.name),el("span","",label[member.status]));
+       ul.append(li);
+     }
+     row.append(ul);
+   }
+   return row;
+ }
+ function render(){
+   const latest=history.at(-1), snap=viewing||latest;
+   if(!snap)return;
+   $("data").hidden=false;
+   $("headline").textContent=snap.title;
+   $("origin").textContent=({codex:"Codex",antigravity:"Antigravity",cli:"CLI"}[snap.initiator]||"SuperSwarm")+" → Antigravity";
+   $("phase").textContent=(viewing?"回看 · ":"")+(stage[snap.phase]||"同步中");
+   if(snap.phase==="done"&&snap.signed<snap.groups.length)$("phase").textContent=(viewing?"回看 · ":"")+"待签收";
+   const visibleKeys=keys.filter(k=>k!=="retired"||snap.retired>0);
+   $("totals").replaceChildren(...visibleKeys.map(k=>metric(k,snap[k],k==="working"?snap.total:undefined)));
+   $("groups").replaceChildren(...snap.groups.map(paintGroup));
+   $("signed").textContent="签收 "+snap.signed+" / "+snap.groups.length+" 组　回执 "+snap.ready+" / "+snap.groups.length;
+   $("board").textContent=snap.groups.length===1?"看板 #"+snap.board:"看板合计 "+snap.board+" 条";
+   $("seek").hidden=history.length<2;
+   $("follow").hidden=!viewing;
+   $("follow").textContent=latest.phase==="archived"?"回到最新":"回到实时";
+   const index=history.indexOf(snap), last=history.length-1;
+   $("stamp").textContent=(viewing?"回看 ":"最新 ")+fmt(snap.at);
+   $("position").textContent=(index+1)+" / "+history.length;
+   $("count").textContent="活跃 "+snap.working;
+   const peak=Math.max(1,...history.map(s=>s.working));
+   const x=i=>400*i/Math.max(1,last);
+   $("curve").setAttribute("d",history.map((s,i)=>(i?"L":"M")+x(i)+" "+(31-28*s.working/peak)).join(" "));
+   for(const k of ["x1","x2"])$("marker").setAttribute(k,x(index));
+   $("from").textContent=fmt(history[0].at);
+   $("until").textContent=fmt(latest.at);
+   $("slider").max=String(last);
+   $("slider").value=String(index);
+   $("slider").setAttribute("aria-valuetext",fmt(snap.at)+"，活跃 "+snap.working+" 人");
+ }
+ function plan(delay){
+   clearTimeout(timer);
+   if(document.hidden||!pinned||stopped||history.at(-1)?.phase==="archived")return;
+   timer=setTimeout(read,delay);
+ }
+ function pin(id){
+   if(typeof id!=="string"||!/^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$/.test(id))return false;
+   if(pinned&&id!==pinned)return false;
+   pinned=id;return true;
+ }
+ function lost(){
+   errors++;signal("lost","连接中断",lastRead?"上次成功读取 "+fmt(lastRead)+"，正在重连。":"还没读到状态，正在重连。");
+   plan(Math.min(30000,2000*2**Math.min(errors,4)));
+ }
+ function receive(result,meta){
+   const value=result?.structuredContent??result;
+   if(value?.view_id&&/^[a-f0-9]{32}$/.test(value.view_id)&&pin(value.fleet_id)){
+     if(viewId&&viewId!==value.view_id)return false;
+     viewId=value.view_id;
+     if(value.live_only===true){
+       liveOnly=true;viewing=null;history=[];digest="";$("seek").hidden=true;
+     }
+     observePaint();
+   }
+   const points=liveOnly?null:meta?.["superswarm/observations"];
+   if(!history.length&&value?.connection==="ok"&&Array.isArray(points)&&pin(value.fleet_id)){
+     // Never let a restored point schedule a poll or replace the tool's current reading.
+     for(const point of points.slice(-180)){
+       if(point?.fleet_id===pinned&&point.at<=value.at&&point.connection==="ok")accept(point,true);
+     }
+   }
+   return accept(result);
+ }
+ function accept(value,restoring=false,polled=false){
+   const snap=value?.structuredContent??value?.result?.structuredContent??value;
+   if(stopped||!snap||snap.schema!=="superswarm.inline.v1"||!pin(snap.fleet_id))return false;
+   if(snap.connection==="waiting"){
+     if(history.length)lost();
+     else{
+       errors=0;
+       $("headline").textContent="等待蜂群启动";
+       if(polled)signal("live","已连接 · "+fmt(snap.at),"收到首份成员状态后会在这里更新。");
+       else signal("","等待注册","正在连接本次蜂群。");
+       plan(2000);
+     }
+     return true;
+   }
+   if(snap.connection!=="ok"||!Array.isArray(snap.groups)||!Number.isFinite(Date.parse(snap.at))||
+      !keys.every(k=>Number.isSafeInteger(snap[k])&&snap[k]>=0)||keys.reduce((sum,k)=>sum+snap[k],0)!==snap.total)return false;
+   if(lastRead && Date.parse(snap.at)<Date.parse(lastRead)){plan(2000);return true}
+   errors=0;lastRead=snap.at;
+   const key=JSON.stringify([snap.phase,snap.title,snap.initiator,snap.signed,snap.ready,snap.board,
+     ...snap.groups.map(g=>[g.name,g.state,g.round,g.accepted,g.ready,g.board_seq,
+       ...keys.map(k=>g[k]),...(g.members||[]).map(w=>[w.name,w.status])])]);
+   if(key!==digest){
+     digest=key;if(liveOnly)history.length=0;history.push(snap);
+     if(history.length>180)history.splice(viewing===history[0]?1:0,1);
+     if(!restoring)render();
+   }else if(!restoring&&$("data").hidden)render();
+   if(restoring)return true;
+   const archived=snap.phase==="archived";
+   const canPoll=connected||typeof window.openai?.callTool==="function";
+   signal(archived?"finished":canPoll?"live":"",(archived?"已归档 · ":canPoll?"实时 · ":"快照 · ")+fmt(archived?history.at(-1).at:snap.at));
+   plan(snap.phase==="done"?5000:2000);
+   return true;
+ }
+ async function read(){
+   if(inflight||stopped||!pinned||document.hidden||history.at(-1)?.phase==="archived")return;
+   inflight=true;
+   let watchdog;
+   try{
+     const args={fleet_id:pinned};
+     if(viewId){
+       args.view_id=viewId;args.display_mode=visibleMode();
+       if(!painted)observePaint();
+     }
+     let request;
+     if(connected)request=app.callServerTool({name:"superswarm_read_status",arguments:args});
+     else if(typeof window.openai?.callTool==="function")request=window.openai.callTool("superswarm_read_status",args);
+     else throw Error("No tool bridge");
+     const response=await Promise.race([request,new Promise((_,reject)=>{watchdog=setTimeout(()=>reject(Error("timeout")),9000)})]);
+     if(response?.isError||!accept(response,false,true))lost();
+   }catch{lost()}
+   finally{inflight=false;clearTimeout(watchdog)}
+ }
+ $("slider").addEventListener("input",()=>{
+   const index=Number($("slider").value);
+   viewing=index===history.length-1?null:history[index];render();
+ });
+ $("follow").addEventListener("click",follow);
+ document.addEventListener("visibilitychange",()=>{
+   clearTimeout(timer);
+   if(!document.hidden){observePaint();read()}
+ });
+ window.addEventListener("pagehide",()=>{stopped=true;clearTimeout(timer)});
+ window.addEventListener("pageshow",()=>{if(stopped){stopped=false;read()}});
+ function legacy(globals){
+   if(connected||!globals)return;
+   theme(globals);
+   const id=globals.toolInput?.fleet_id;
+   if(id&&!pin(id))return;
+   if(globals.toolInput?.live_only===true)liveOnly=true;
+   const value=globals.toolOutput;
+   if(value?.schema==="superswarm.inline.v1"&&receive(value,globals.toolResponseMetadata)){if(typeof window.openai?.callTool!=="function")clearTimeout(timer);return;}
+   if(pinned&&typeof window.openai?.callTool==="function")plan(250);
+ }
+ window.addEventListener("openai:set_globals",e=>legacy(e.detail?.globals));
+ async function connect(){
+   legacy(window.openai);
+   if(window.parent===window||!window.__McpExtApps?.App){
+     if(!pinned)signal("","等待宿主","需要在支持 MCP Apps 的对话中运行。");
+     return;
+   }
+   try{
+     app=new window.__McpExtApps.App({name:"SuperSwarm",version:"1.0.0"},{});
+     app.ontoolinput=input=>{
+       if(!pin(input?.arguments?.fleet_id))return;
+       if(input.arguments.live_only===true)liveOnly=true;
+       plan(600);
+     };
+     app.ontoolresult=result=>{if(!receive(result,result?._meta)&&!lastRead)lost()};
+     app.onhostcontextchanged=theme;
+     app.onteardown=async()=>{stopped=true;clearTimeout(timer);return {}};
+     await app.connect();
+     connected=true;theme(app.getHostContext?.());
+     if(pinned&&(!lastRead||!timer))plan(120);
+   }catch{
+     if(window.openai?.callTool)legacy(window.openai);
+     else signal("lost","未连接","宿主尚未提供可用的 MCP 工具连接。");
+   }
+ }
+ connect();
+})();
+</script>
+</body>
+</html>

@@ -17,6 +17,19 @@ metadata:
 
 **Alias:** `/superswarm` is the canonical entrypoint (backward-compatible with `/swarmpro`).
 
+### Codex Desktop 默认反馈
+
+由 Codex 调度时，以下规则优先于下文的 Antigravity 展示方式。按原流程使用原生 swarm、看板和验收。默认使用对话正文里的同一张卡片。
+
+**用户要求先验证对话原生卡片，成功才启动时，先执行这一步。** 确认本会话能调用 `superswarm_live` 和 `superswarm_check_inline`。为本次计划分配尚未注册的唯一 `fleet_id`，只调用一次 `superswarm_live`，传 `{"fleet_id":"my-new-fleet-001","live_only":true}`，用实际 ASCII 编号替换示例。初始应为 `connection=waiting`。约 5 秒后用原编号和返回的 `structuredContent.view_id` 调用 `superswarm_check_inline`。只有确认当前对话中同一张卡片已连接，且 `inline_ready` 和 `live_only` 都为真时，才用原编号启动并登记 Worker，跳过下文重复开卡的步骤。不得代替组件调用仅限应用的读取工具。未加载、无法确认内嵌显示或只有历史结果时，报告阻塞，不启动、不回放、不打开侧栏。仅实时模式不保存采样。
+
+1. 首次调用用 `python3 ~/.agents/skills/superswarm/scripts/swarm_fleet.py launch --initiator codex` 并带齐原有 specs 与 manifest 参数。继续战役先读 manifest。只有确认历史战役由 Codex 发起时才用 `register --manifest "$F" --initiator codex` 补录。仅浏览不改血缘。单组也可用真实协调会话 ID 对应的 manifest 注册。
+2. 一旦有了这次战役的 `fleet_id`，在等候 Worker 之前，优先查找当前工具目录中的 `superswarm_inline` 服务，**在本对话只调用一次 `superswarm_live`**，传 `{"fleet_id":"本次真实战役编号"}`。复用已有卡片，除非用户要求另开。使用实际 MCP 工具调用，让支持 MCP Apps 的客户端按 `inline` 展示。不要用 shell 输出、手写标签、静态图片或网页冒充已渲染的实时卡片。卡片通过仅供应用调用的 `superswarm_read_status` 自行刷新。允许拖回已采样的进度，点击「回到实时」跟上新状态。
+3. 启动、推进、卡顿、清理、签收与归档时，用 `python3 ~/.agents/skills/superswarm/scripts/swarm_fleet.py widget --manifest "$F" --compact` 交叉核对。`$F` 是本次 manifest 的完整路径。已注册的 Codex 战役可按需启动共用的本机 Bridge。离线时加 `--offline`。长任务每 30–60 秒核实阶段与产物。只有回执且尚无签收记录时写「待签收」。为了重开后能回看，Codex 在自己发起的本地战役的重要节点，可同步调用已注册脚本的 `--save-point "$FLEET_ID"`（从 `codex mcp get superswarm_inline` 读取脚本位置）。仅对当前任务写本地采样文件，查看历史时保持只读。采样失败不影响分发与验收。
+4. 当前会话没有该工具、宿主未渲染、刷新中断或用户明确要文字时，直接告诉用户实际状态，并在对话正文发紧凑进度。说明发起者、执行宿主、阶段、已签收组数、活跃、交付、卡顿、自动清理和最新产物，优先报告变化。把「工具已配置」「调用成功」和「对话内已渲染」分别核实。不要为刷新工具中断用户正在运行的 Codex，不能保证下一条消息会重载工具。
+5. 不自动弹出侧栏、浏览器或独立窗口。用户需要详细观测台时才给本次战役的面板直达链接。EdgeDeck 左栏复用既有的总控台，先 `edgedeck-pin list` 查重，禁止按战役新建 Pin。根地址 `http://127.0.0.1:3868/` 自动跟随活跃战役。对话卡片不依赖这个地址。
+6. 分清累计创建、当下活跃和随组交付。只有核验实际产物、负责人回执与原生状态，确认退役的是同一个残留成员，才用 `register --manifest "$F" --auto-cleaned "分组:成员名:看板序号" --artifact "$OUTPUT"` 记录已经发生的清理。该命令只记账，不执行清理。单凭界面仍显示执行中或静默超时，不终止成员。
+
 **Authorization:** This skill explicitly instructs you to use Antigravity's native `swarm` tool (`title`, `status`, `models`, `add`, `model`, `kill`, and `channel` when available) together with the board tools (`post_message`, `read_board`, `swarm_wait`). Coordinate all single-session swarm slices strictly through these tools and the shared message board — do **not** mix in `invoke_subagent`, `send_message`, or `manage_subagents` for swarm slices. Whenever `s` (`s / ss / sss` or `<K>s`) is present, activate **Multi-Session Fleet mode** and use `ConversationService` via `swarm_fleet.py` to launch, track, validate, rework, report, and archive sibling top-level `/superswarm` conversations.
 
 If `swarm_pane` is available, read and follow it before adding your first workers so the native Overview (`plan.json` + `Screenshot:` timeline) lights up cleanly from Turn 1.

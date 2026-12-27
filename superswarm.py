@@ -27,6 +27,8 @@ REPO_ROOT = Path(__file__).resolve().parent
 SKILL_SUPERSWARM = REPO_ROOT / ".agents" / "skills" / "superswarm" / "SKILL.md"
 SKILL_SWARMPRO = REPO_ROOT / ".agents" / "skills" / "swarmpro" / "SKILL.md"
 FLEET_SCRIPT = REPO_ROOT / "scripts" / "swarm_fleet.py"
+FEEDBACK_SCRIPT = REPO_ROOT / "plugin" / "server" / "fleet_feedback.py"
+CONSOLE_HTML = REPO_ROOT / "console" / "index.html"
 HANDOFF_SCHEMA_V2 = REPO_ROOT / "schemas" / "handoff.v2.schema.json"
 PRESETS_PATH = REPO_ROOT / "presets" / "presets.json"
 PLUGIN_SRC_DIR = REPO_ROOT / "plugin"
@@ -128,6 +130,8 @@ def cmd_install(args: argparse.Namespace) -> int:
         results.append(_install_single(SKILL_SUPERSWARM, r / "superswarm" / "SKILL.md", args.dry_run))
         if FLEET_SCRIPT.exists():
             results.append(_install_single(FLEET_SCRIPT, r / "superswarm" / "scripts" / "swarm_fleet.py", args.dry_run))
+        if FEEDBACK_SCRIPT.exists():
+            results.append(_install_single(FEEDBACK_SCRIPT, r / "superswarm" / "scripts" / "fleet_feedback.py", args.dry_run))
         if HANDOFF_SCHEMA_V2.exists():
             results.append(_install_single(HANDOFF_SCHEMA_V2, r / "superswarm" / "schemas" / "handoff.v2.schema.json", args.dry_run))
         if not args.no_alias and SKILL_SWARMPRO.exists():
@@ -142,6 +146,8 @@ def cmd_install(args: argparse.Namespace) -> int:
             if _should_skip_plugin_file(rel):
                 continue
             results.append(_install_single(src, plugin_dst / rel, args.dry_run))
+        if CONSOLE_HTML.exists():
+            results.append(_install_single(CONSOLE_HTML, plugin_dst / "console" / "index.html", args.dry_run))
         results.append(_install_single(SKILL_SUPERSWARM, plugin_dst / "skills" / "superswarm" / "SKILL.md", args.dry_run))
         if PRESETS_PATH.exists():
             results.append(_install_single(PRESETS_PATH, plugin_dst / "presets" / "presets.json", args.dry_run))
@@ -752,10 +758,15 @@ def build_parser() -> argparse.ArgumentParser:
     pp.add_argument("--json", action="store_true")
     pp.set_defaults(func=cmd_plan_check)
 
+    sub.add_parser("fleet", add_help=False, help="Run a fleet command, including widget --compact")
     return p
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "fleet":
+        import subprocess
+        return subprocess.call([sys.executable, str(FLEET_SCRIPT), *argv[1:]])
     parser = build_parser()
     args = parser.parse_args(argv)
     return int(args.func(args))

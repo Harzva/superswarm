@@ -23,6 +23,9 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
+import time
+import urllib.parse
 import json
 import os
 import re
@@ -37,6 +40,17 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 # ---------------------------------------------------------------------------
+# The installed CLI receives the same module as the plugin. In a source checkout
+# read it from the server directory so the two views cannot drift.
+_feedback_dir = Path(__file__).resolve().parent
+if not (_feedback_dir / "fleet_feedback.py").is_file():
+    _feedback_dir = _feedback_dir.parent / "plugin" / "server"
+sys.path.insert(0, str(_feedback_dir))
+try:
+    import fleet_feedback as feedback
+finally:
+    sys.path.pop(0)
+
 # Constants & Schema Identifiers
 # ---------------------------------------------------------------------------
 
@@ -503,6 +517,7 @@ def build_swarm_bootstrap_prompt(
 
 def inspect_swarm_state(conv_id: str, brain_root: Optional[Path] = None) -> Dict[str, Any]:
     broot = brain_root if brain_root is not None else get_brain_root()
+    broot = feedback.session_root(broot, conv_id)
     swarm_dir = broot / conv_id / ".system_generated" / "swarm"
     plan_file = swarm_dir / "plan.json"
     board_file = swarm_dir / "board.jsonl"
@@ -517,6 +532,7 @@ def inspect_swarm_state(conv_id: str, brain_root: Optional[Path] = None) -> Dict
         "stuck_workers": 0,
         "workers": [],
         "worker_details": [],
+        "retired_worker_details": [],
         "planned_tasks": 0,
         "goal_title": "",
         "board_messages": 0,
@@ -543,7 +559,11 @@ def inspect_swarm_state(conv_id: str, brain_root: Optional[Path] = None) -> Dict
                     continue
                 if m.get("role") == "coordinator" or name == "coordinator":
                     continue
-                if m.get("killed"):
+                if m.get("killed") or m.get("retired"):
+                    out["retired_worker_details"].append({
+                        "name": str(name), "state": "retired", "killed": True,
+                        "conversation_id": str(m.get("conversation_id") or ""),
+                    })
                     continue
                 phase = str(m.get("phase") or "").upper()
                 st = str(m.get("state") or "").lower()
@@ -592,8 +612,21 @@ def inspect_swarm_state(conv_id: str, brain_root: Optional[Path] = None) -> Dict
         try:
             lines = [ln for ln in board_file.read_text(encoding="utf-8").splitlines() if ln.strip()]
             out["board_messages"] = len(lines)
-            if lines:
-                last = json.loads(lines[-1])
+            latest = {}
+            last = None
+            for line in lines:
+                try:
+                    msg = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if isinstance(msg, dict):
+                    last = msg
+                    latest[str(msg.get("agent") or msg.get("sender") or "")] = msg
+            for worker in out["worker_details"]:
+                receipt = latest.get(worker["name"], {})
+                worker["posted_done"] = "[done]" in str(receipt.get("text") or "").lower()
+                worker["last_seq"] = receipt.get("seq", 0)
+            if last is not None:
                 raw_txt = str(last.get("text") or "")
                 sender = str(last.get("agent") or last.get("sender") or "?")
                 seq_val = last.get("seq", len(lines))
@@ -821,6 +854,7 @@ def register_fleet_manifest(
     status_override: Optional[str] = None,
     report_md: Optional[str] = None,
     report_json: Optional[str] = None,
+    dry_run: bool = False,
 ) -> Dict[str, Any]:
     mpath = manifest_path.resolve()
     mdata = manifest if manifest is not None else _load_json(mpath)
@@ -870,6 +904,7 @@ def register_fleet_manifest(
         "fleet_id": fleet_id,
         "fleet_tag": fleet_tag,
         "group_id": group_id,
+        "initiator": mdata.get("initiator") or (existing or {}).get("initiator") or "unknown",
         "title": title_override or mdata.get("title") or (existing or {}).get("title") or fleet_tag,
         "manifest_path": str(mpath),
         "parent_conversation_id": str(mdata.get("parent_conversation_id") or ""),
@@ -897,7 +932,8 @@ def register_fleet_manifest(
 
     reg["schema"] = SCHEMA_FLEETS_V2
     reg["updated_at"] = now
-    _atomic_write_json(rpath, reg)
+    if not dry_run:
+        _atomic_write_json(rpath, reg)
     return {"registry_path": str(rpath), "fleet": entry, "total_fleets": len(reg["fleets"])}
 
 
@@ -942,8 +978,10 @@ def launch_fleet(
     sync_meta: bool = False,
     dry_run: bool = False,
     rpc_fn: Callable[[str, Dict[str, Any]], Dict[str, Any]] = rpc,
+    initiator: Optional[str] = None,
 ) -> Dict[str, Any]:
     specs = _load_json(spec_path)
+    host = feedback.launch_host(initiator or specs.get("initiator"))
     fleet_id = str(specs.get("fleet_id") or "superswarm-sss")
     fleet_tag = str(specs.get("fleet_tag") or fleet_id)
     group_id = build_group_id(fleet_id)
@@ -1066,6 +1104,7 @@ def launch_fleet(
         "fleet_tag": fleet_tag,
         "group_id": group_id,
         "title": str(specs.get("title") or fleet_tag),
+        "initiator": host,
         "parent_conversation_id": parent_cid,
         "project_id": project_id,
         "contract_path": contract_path,
@@ -1084,6 +1123,8 @@ def launch_fleet(
     return {
         "dry_run": dry_run,
         "manifest_path": str(manifest_path),
+        "initiator": host,
+        "panel_url": feedback.panel_url(fleet_id),
         "manifest": manifest,
         "registry": reg_receipt,
         "meta_sync": meta_sync_result,
@@ -1212,6 +1253,7 @@ def get_fleet_status(
             "stuck_workers": sw["stuck_workers"],
             "workers": sw["workers"],
             "worker_details": sw["worker_details"],
+            "retired_worker_details": sw["retired_worker_details"],
             "board_messages": sw["board_messages"],
             "last_seq": sw["last_seq"],
             "board_done": sw["board_done"],
@@ -1220,6 +1262,7 @@ def get_fleet_status(
             "handoff_error": handoff_err,
             "handoff_schema": handoff_schema,
             "handoff_summary": handoff_summary,
+            "files_created": (handoff or {}).get("files_created") or [],
             "delivery_md_exists": artifacts["delivery_md_exists"],
             "delivery_md_path": artifacts["delivery_md_path"],
             "rework_files": artifacts["rework_files"],
@@ -1259,8 +1302,10 @@ def get_fleet_status(
     if max_round >= 2 and meta_state != "rework":
         meta_badge = f"{meta_badge} R{max_round}"
 
-    return {
+    result = {
         "schema": SCHEMA_STATUS_V2,
+        "initiator": manifest.get("initiator") or "unknown",
+        "executor": "antigravity",
         "fleet_id": fleet_id,
         "fleet_tag": fleet_tag,
         "group_id": group_id,
@@ -1280,6 +1325,8 @@ def get_fleet_status(
         "sidebar_sync": sync_results if sync_sidebar else None,
         "meta_sync": meta_sync_res,
     }
+    result["heartbeat"] = feedback.heartbeat(result, manifest)
+    return result
 
 
 def sync_sidebar_states(
@@ -2376,6 +2423,9 @@ def generate_fleet_report(
 
     report_obj: Dict[str, Any] = {
         "schema": SCHEMA_REPORT_V2,
+        "initiator": status_data["initiator"],
+        "executor": status_data["executor"],
+        "heartbeat": status_data["heartbeat"],
         "generated_at": now,
         "fleet_id": status_data["fleet_id"],
         "fleet_tag": status_data["fleet_tag"],
@@ -2565,12 +2615,22 @@ def generate_fleet_report(
 def cmd_launch(args: argparse.Namespace) -> int:
     res = launch_fleet(
         spec_path=Path(args.spec),
+        initiator=getattr(args, "initiator", None),
         manifest_path=Path(args.manifest),
         registry_path=Path(args.registry) if args.registry else None,
         sync_meta=bool(args.sync_meta),
         dry_run=bool(args.dry_run),
     )
     print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_widget(args: argparse.Namespace) -> int:
+    """Read a compact heartbeat without making native control calls."""
+    path = Path(args.manifest)
+    beat = get_fleet_status(path, offline=True)["heartbeat"]
+    connected = None if args.offline else _link_panel(path, beat)
+    print(feedback.compact(beat, connected))
     return 0
 
 
@@ -2731,8 +2791,30 @@ def cmd_report(args: argparse.Namespace) -> int:
 
 def cmd_register(args: argparse.Namespace) -> int:
     mpath = Path(args.manifest).resolve()
+    manifest = _load_json(mpath)
+    before = json.dumps(manifest, sort_keys=True)
+    if args.title:
+        manifest["title"] = args.title
+    if args.initiator:
+        manifest["initiator"] = args.initiator
+    if args.artifact:
+        artifact = feedback._artifact(args.artifact, Path.cwd())
+        if artifact is None:
+            raise ValueError("Expected a local, non-sensitive artifact file")
+        manifest["latest_artifact"] = str(artifact.resolve())
+    for record in args.auto_cleaned:
+        sid, name, seq = record.split(":")
+        session = _find_slice(manifest, sid)
+        receipt = feedback.cleanup_receipt(session, name, int(seq), get_brain_root())
+        existing = session.setdefault("cleanup_receipts", [])
+        if not any(r.get("worker_id") == receipt["worker_id"] for r in existing):
+            existing.append(receipt)
+    if not args.dry_run and before != json.dumps(manifest, sort_keys=True):
+        if before != json.dumps(_load_json(mpath), sort_keys=True):
+            raise ValueError("Manifest changed during registration. Reload before retrying.")
+        _atomic_write_json(mpath, manifest)
     res = register_fleet_manifest(
-        manifest_path=mpath,
+        manifest_path=mpath, manifest=manifest, dry_run=args.dry_run,
         registry_path=Path(args.registry) if args.registry else None,
         title_override=args.title,
         contract_override=args.contract,
@@ -2783,12 +2865,19 @@ def build_parser() -> argparse.ArgumentParser:
 
     # launch
     p_l = sub.add_parser("launch", help="Launch parallel /superswarm child sessions with 3-lock bootstrap + off-limits SHA-256 baseline")
+    p_l.add_argument("--initiator", choices=feedback.HOSTS, help="Launching host (default: launch spec or environment)")
     p_l.add_argument("--spec", required=True, help="Fleet launch spec JSON")
     p_l.add_argument("--manifest", required=True, help="Output fleet_manifest.json path")
     p_l.add_argument("--registry", help="Override global fleets.json registry path")
     p_l.add_argument("--sync-meta", action="store_true", help="Also annotate parent meta-coordinator with 🔄 🏁 + group")
     p_l.add_argument("--dry-run", action="store_true", help="Preview launch payloads without RPC or file writes")
     p_l.set_defaults(func=cmd_launch)
+
+    p_widget = sub.add_parser("widget", help="Print a compact fleet heartbeat")
+    p_widget.add_argument("--manifest", required=True, help="Path to fleet_manifest.json")
+    p_widget.add_argument("--compact", action="store_true", required=True, help="Emit a concise text receipt")
+    p_widget.add_argument("--offline", action="store_true", help="Do not contact the optional console")
+    p_widget.set_defaults(func=cmd_widget)
 
     # status
     p_s = sub.add_parser("status", help="3-signal + 7-state fleet status across all child Swarms")
@@ -2911,6 +3000,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_rg = sub.add_parser("register", help="Register an existing fleet_manifest.json into ~/.gemini/antigravity/superswarm/fleets.json")
     p_rg.add_argument("--manifest", required=True, help="Path to existing fleet_manifest.json")
     p_rg.add_argument("--registry", help="Override global fleets.json registry path")
+    p_rg.add_argument("--initiator", choices=feedback.HOSTS, help="Explicitly attribute an existing fleet; never inferred on read")
+    p_rg.add_argument("--artifact", help="Existing integrated deliverable to link from the heartbeat")
+    p_rg.add_argument("--auto-cleaned", action="append", default=[], metavar="SLICE:WORKER:BOARD_SEQ",
+                      help="Record an automatic cleanup after verifying native retirement and the coordinator receipt")
     p_rg.add_argument("--title", help="Human-friendly campaign title")
     p_rg.add_argument("--contract", help="Path to master CONTRACT.md")
     p_rg.add_argument("--workspace-root", help="Workspace root directory")
@@ -2933,10 +3026,78 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def _panel_request(path: str, timeout: float) -> Optional[dict]:
+    # Bypass proxy settings for this local-only channel, and never follow redirects.
+    conn = http.client.HTTPConnection("127.0.0.1", feedback.DEFAULT_PORT, timeout=timeout)
+    try:
+        conn.request("GET", path)
+        reply = conn.getresponse()
+        if reply.status == 200:
+            data = json.loads(reply.read(65536))
+            if isinstance(data, dict):
+                return data
+    except (OSError, ValueError, http.client.HTTPException):
+        pass
+    finally:
+        conn.close()
+    return None
+
+
+def _link_panel(mpath: Path, beat: dict) -> Optional[bool]:
+    """Wake the installed bridge only for a real, registered Codex fleet."""
+    if (beat.get("initiator") != "codex" or os.getenv("SUPERSWARM_LIVE") == "0"
+            or get_registry_path().resolve() != Path(DEFAULT_FLEETS_REGISTRY).resolve()):
+        return None
+    try:
+        if not any(r.get("fleet_id") == beat["fleet_id"] and Path(r.get("manifest_path") or "").resolve() == mpath.resolve()
+                   for r in load_fleets_registry().get("fleets", [])):
+            return None
+        health = _panel_request("/api/health", 0.6)
+        if health is None:
+            bridge = Path.home() / ".gemini" / "config" / "plugins" / "superswarm" / "server" / "fleet_http_bridge.py"
+            if not bridge.is_file():
+                bridge = Path(__file__).resolve().parent.parent / "plugin" / "server" / "fleet_http_bridge.py"
+            if not bridge.is_file():
+                return False
+            env = {k: os.environ[k] for k in ("HOME", "PATH", "LANG", "LC_ALL", "SUPERSWARM_CONSOLE_DIR",
+                                              "SUPERSWARM_AGY_CLI_DIR") if k in os.environ}
+            env["SUPERSWARM_BRIDGE_QUIET"] = "1"
+            subprocess.Popen([sys.executable, "-B", str(bridge), "serve", "--auto-snapshot"],
+                             cwd=bridge.parent, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, start_new_session=True, env=env)
+            for _ in range(20):
+                time.sleep(0.1)
+                health = _panel_request("/api/health", 0.35)
+                if health:
+                    break
+        if not health or health.get("service") != "superswarm-fleet-bridge" or not health.get("console"):
+            return False
+        result = _panel_request("/api/heartbeat?" + urllib.parse.urlencode({"fleet_id": beat["fleet_id"]}), 5)
+        return bool(result and result.get("ok") and result.get("fleet_id") == beat["fleet_id"])
+    except (OSError, ValueError, TypeError):
+        return False
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    return int(args.func(args))
+    code = int(args.func(args))
+    # Keep stdout machine-readable and never let unavailable feedback retry a successful action.
+    advance = args.cmd in {"launch", "register", "accept", "rework", "reassign", "handoff-spawn",
+                           "archive", "unarchive", "finalize", "report", "auto-heal", "sync-sidebar"}
+    if args.cmd == "status":
+        advance = args.save_manifest or args.sync_sidebar
+    if (advance and code in (0, 2) and not getattr(args, "dry_run", False)
+            and not getattr(args, "offline", False) and not getattr(args, "registry", None)
+            and os.getenv("SUPERSWARM_LIVE") != "0"):
+        try:
+            mpath = Path(args.manifest)
+            if _load_json(mpath).get("initiator") == "codex":
+                beat = get_fleet_status(mpath, offline=True)["heartbeat"]
+                print(feedback.compact(beat, _link_panel(mpath, beat)), file=sys.stderr)
+        except Exception as exc:
+            print("SuperSwarm feedback unavailable: " + type(exc).__name__, file=sys.stderr)
+    return code
 
 
 if __name__ == "__main__":

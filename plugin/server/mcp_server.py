@@ -322,6 +322,26 @@ def _resolve_fleet_script() -> Optional[Path]:
     return None
 
 
+def _ensure_fleet_lineage_graph(
+    fleet: Optional[Dict[str, Any]],
+    brain_root: Optional[Path] = None,
+) -> Optional[Dict[str, Any]]:
+    if not isinstance(fleet, dict):
+        return fleet
+    existing = fleet.get("lineage_graph")
+    if isinstance(existing, dict) and existing.get("schema") == swarm_scanner.FLEET_LINEAGE_SCHEMA:
+        return fleet
+    builder = getattr(swarm_scanner, "build_fleet_lineage_graph", None)
+    if not callable(builder):
+        return fleet
+    out = dict(fleet)
+    try:
+        out["lineage_graph"] = builder(fleet, brain_root=brain_root)
+    except TypeError:
+        out["lineage_graph"] = builder(fleet)
+    return out
+
+
 def _scan_fleets(
     brain_root: Optional[Path] = None,
     fleets_registry: Optional[Path] = None,

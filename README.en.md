@@ -142,6 +142,16 @@ Yes — SuperSwarm ships as a standard `~/.agents/skills/superswarm/` skill pack
 - **Layer A (Portable Protocol — Codex / Claude Code / OpenBot):** `+ × s` decomposition contract, `CONTRACT.md`, `off_limits` SHA-256 baseline guard, `HANDOFF.json v2` schema, 4-layer delivery gates, and 3-round rework breaker work in any agent supporting parallel sub-agents or `git worktree` (e.g., `codex exec`, Claude Code `Task`).
 - **Layer B (Google Antigravity Native UI):** The 7-state sidebar badges, hover-to-open `conversation://` links, `conversationGroupId`, Plan B auto-archive, and built-in Swarm panel require Antigravity's native `swarm` tools & `ConversationService`. Other agents emit the exact same `FLEET_REPORT.md` ledger.
 
+## Follow a fleet inside Codex
+
+In a Codex host with MCP Apps enabled, `superswarm_live` shows one fleet in the conversation. The card reads worker status through the host every two seconds while active. For a live demonstration, use a fresh fleet ID with `live_only=true` and verify the same view with `superswarm_check_inline` before starting any workers. This mode skips stored observations and hides the timeline. [Setup and troubleshooting](docs/codex-inline.md).
+
+```bash
+python3 superswarm.py fleet widget --manifest fleet_manifest.json --compact --offline
+```
+
+The CLI, card and [local fleet console](console/index.html) share the same counters. Use `launch --initiator codex` to keep the initiating host and the Antigravity executor distinct in the manifest, snapshot and lineage graph.
+
 ## 30-Second Quickstart
 
 Start with `++ ss` to calibrate quota and concurrency before scaling to `+++ sss`:

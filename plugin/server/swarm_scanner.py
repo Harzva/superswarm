@@ -14,12 +14,27 @@ import hashlib
 import json
 import os
 import re
+import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
+
+try:
+    import fleet_feedback as feedback
+except ImportError:
+    from . import fleet_feedback as feedback
+
+try:
+    import antigravity_adapter as _ag_adapter  # type: ignore[import-not-found]
+except ImportError:
+    try:
+        from . import antigravity_adapter as _ag_adapter  # type: ignore[no-redef]
+    except ImportError:
+        _ag_adapter = None
 
 MAX_SWIMLANE_MESSAGES = 80
 MAX_EXCERPT_LEN = 260
@@ -1172,7 +1187,7 @@ def _scan_fleet_session(
     effective_title = (live_conv.get("title") if live_conv and live_conv.get("title") else raw_title)
 
     # 1. Swarm directory artifacts (members.json, board.jsonl, plan.json, swarm.json)
-    swarm_dir = brain_root / conv_id / ".system_generated" / "swarm" if conv_id else Path("__missing__")
+    swarm_dir = feedback.session_root(brain_root, conv_id) / conv_id / ".system_generated" / "swarm" if conv_id else Path("__missing__")
     swarm_meta_path = swarm_dir / "swarm.json"
     members_path = swarm_dir / "members.json"
     plan_path = swarm_dir / "plan.json"
@@ -1199,6 +1214,7 @@ def _scan_fleet_session(
     agent_last_seq: Dict[str, int] = {}
     agent_done_seq: Dict[str, int] = {}
     agent_quota_seq: Dict[str, int] = {}
+    collab_counter: Counter[Tuple[str, str]] = Counter()
     latest_brief_seq = 0
     coord_done_seq = 0
     coord_done_has_mention = False
@@ -1215,16 +1231,24 @@ def _scan_fleet_session(
         txt = str(m.get("text") or "")
         kind = str(m.get("kind") or "normal")
         agent_last_seq[ag] = max(agent_last_seq.get(ag, 0), seq)
+        mentions = _extract_mentions(txt, known_names)
+        for dst in mentions:
+            if dst != "all" and dst != ag:
+                collab_counter[(ag, dst)] += 1
         if kind == "brief":
             latest_brief_seq = max(latest_brief_seq, seq)
         if RE_DONE.search(txt):
             agent_done_seq[ag] = max(agent_done_seq.get(ag, 0), seq)
             if ag == "coordinator":
                 coord_done_seq = max(coord_done_seq, seq)
-                mentions = _extract_mentions(txt, known_names)
                 coord_done_has_mention = bool(mentions)
         if RE_QUOTA.search(txt):
             agent_quota_seq[ag] = max(agent_quota_seq.get(ag, 0), seq)
+
+    collaboration_edges = [
+        {"from": src, "to": dst, "count": cnt}
+        for (src, dst), cnt in sorted(collab_counter.items(), key=lambda kv: (-kv[1], kv[0][0], kv[0][1]))[:24]
+    ]
 
     last_msg = board_msgs[-1] if board_msgs else None
     last_seq = int(last_msg.get("seq", 0) or 0) if last_msg else 0
@@ -1349,14 +1373,25 @@ def _scan_fleet_session(
     # 3. Parse workers (dict and list members.json supported)
     parsed_members = _parse_members_entries(members_raw)
     workers: List[Dict[str, Any]] = []
+    coordinator_info: Optional[Dict[str, Any]] = None
     running_workers = 0
+    retired_details: List[Dict[str, Any]] = []
     has_stuck_worker = False
+    color_slot = 0
 
     for name, info in parsed_members:
         role = str(info.get("role") or ("coordinator" if name == "coordinator" else "worker")).strip()
         if role == "coordinator" or name == "coordinator":
+            ccid = str(info.get("conversation_id") or conv_id).strip()
+            coordinator_info = {
+                "name": name,
+                "role": "coordinator",
+                "conversation_id": ccid,
+                "conversation_uri": f"conversation://{ccid}" if ccid else "",
+                "last_seq": agent_last_seq.get(name, 0),
+            }
             continue
-        killed = bool(info.get("killed", False))
+        killed = bool(info.get("killed", False)) or bool(info.get("retired", False))
         phase = str(info.get("phase") or info.get("status") or "unknown").strip()
         phase_lower = phase.lower()
         raw_state = str(info.get("state") or "").strip().lower()
@@ -1415,21 +1450,30 @@ def _scan_fleet_session(
             w_state = "waiting"
 
         if killed:
+            retired_details.append({"name": name, "conversation_id": str(info.get("conversation_id") or ""),
+                                    "state": "retired", "killed": True})
             continue
         if w_state == "working":
             running_workers += 1
         elif w_state == "stuck":
             has_stuck_worker = True
+        wcid = str(info.get("conversation_id") or "").strip()
         workers.append(
             {
                 "name": name,
                 "role": role,
                 "phase": phase,
                 "state": w_state,
+                "wake_mode": wake_mode,
+                "posted_done": w_is_done and w_done_seq == w_last_seq,
                 "killed": False,
                 "last_seq": w_last_seq,
+                "color_slot": color_slot % 8,
+                "conversation_id": wcid,
+                "conversation_uri": f"conversation://{wcid}" if wcid else "",
             }
         )
+        color_slot += 1
 
     # 4. Evaluate 4 gates: tests_passed, ui_kb, boundary_clean, handoff_ok
     boundary_clean, files_missing, violated_files = _check_boundary_clean(
@@ -1765,6 +1809,7 @@ def _scan_fleet_session(
 
     return {
         "slice": slice_id,
+        "domain": str(session_raw.get("domain") or "").strip(),
         "label": label,
         "conversation_id": conv_id,
         "short_id": short_id,
@@ -1788,8 +1833,13 @@ def _scan_fleet_session(
         "goal_title": goal_title,
         "planned_tasks": planned_tasks,
         "worker_count": len(workers),
+        "retired_worker_details": retired_details,
+        "retired_workers": len(retired_details),
+        "total_created_workers": len(retired_details) + len(workers),
         "running_workers": running_workers,
         "workers": workers,
+        "coordinator": coordinator_info,
+        "collaboration_edges": collaboration_edges,
         "board": {
             "message_count": len(board_msgs),
             "last_seq": last_seq,
@@ -1943,6 +1993,872 @@ def _rollup_fleet_status(counts: Dict[str, int]) -> str:
     return "running"
 
 
+# =============================================================================
+# Cross-Session Fleet Lineage Graph (superswarm.fleet_lineage.v1)
+# =============================================================================
+
+FLEET_LINEAGE_SCHEMA = "superswarm.fleet_lineage.v1"
+LINEAGE_AUX_EXACT_NAMES = frozenset(
+    {
+        "monitor",
+        "narrator",
+        "quota-guard",
+        "fleet-auditor",
+        "fleet-summarizer",
+        "trace-auditor",
+    }
+)
+LINEAGE_AUX_PREFIXES = ("monitor-", "narrator-", "quota-guard-")
+LINEAGE_VALID_ROUND_KINDS = frozenset({"initial", "rework", "reassign", "handoff-spawn"})
+LINEAGE_TRANSITION_KINDS = frozenset({"rework", "reassign", "handoff-spawn"})
+
+
+def _is_aux_worker_name(name: str) -> bool:
+    low = str(name or "").strip().lower()
+    if not low or low == "coordinator":
+        return False
+    return low in LINEAGE_AUX_EXACT_NAMES or low.startswith(LINEAGE_AUX_PREFIXES)
+
+
+def _infer_lineage_role(name: str, raw_role: str) -> str:
+    low = str(name or "").strip().lower()
+    role_low = str(raw_role or "").strip().lower()
+    if low == "coordinator" or role_low == "coordinator":
+        return "coordinator"
+    if low == "monitor" or low.startswith("monitor-") or role_low == "monitor":
+        return "monitor"
+    if low == "narrator" or low.startswith("narrator-") or role_low == "narrator":
+        return "narrator"
+    if low == "quota-guard" or low.startswith("quota-guard-") or role_low == "quota-guard":
+        return "quota-guard"
+    if (
+        role_low in ("qa", "verifier")
+        or low in ("fleet-auditor", "fleet-summarizer", "trace-auditor")
+        or low.startswith(("qa-", "verifier"))
+        or low == "qa"
+        or low.endswith(("-qa", "-verifier", "-auditor"))
+    ):
+        return "qa"
+    return "worker"
+
+
+def _normalize_round_kind(raw_kind: Any, default_kind: str = "rework") -> str:
+    val = str(raw_kind or "").strip().lower()
+    if val in LINEAGE_VALID_ROUND_KINDS:
+        return val
+    if "reassign" in val:
+        return "reassign"
+    if "handoff" in val or "spawn" in val:
+        return "handoff-spawn"
+    if "rework" in val:
+        return "rework"
+    if "init" in val:
+        return "initial"
+    return default_kind
+
+
+def _detect_model_switch(info: Dict[str, Any]) -> Tuple[str, str, bool, str, str]:
+    """Return (applied_model, desired_model, model_switched, switch_from, switch_to)."""
+    raw_applied = _sanitize_secret_only(str(info.get("applied_model") or "").strip(), 120)
+    raw_desired = _sanitize_secret_only(str(info.get("desired_model") or "").strip(), 120)
+    raw_model = _sanitize_secret_only(str(info.get("model") or "").strip(), 120)
+
+    applied_model = raw_applied or raw_model
+    desired_model = raw_desired
+
+    explicit_prev = _sanitize_secret_only(
+        str(
+            info.get("previous_model")
+            or info.get("switched_from")
+            or info.get("from_model")
+            or ""
+        ).strip(),
+        120,
+    )
+    switched = bool(info.get("model_switched") is True)
+    switch_from = ""
+    switch_to = ""
+
+    # 1. Explicit model_history list
+    model_history = info.get("model_history")
+    if isinstance(model_history, list) and model_history:
+        for entry in reversed(model_history):
+            if isinstance(entry, dict):
+                e_from = _sanitize_secret_only(
+                    str(entry.get("from") or entry.get("previous_model") or entry.get("old_model") or "").strip(),
+                    120,
+                )
+                e_to = _sanitize_secret_only(
+                    str(entry.get("to") or entry.get("new_model") or entry.get("model") or "").strip(),
+                    120,
+                )
+                if e_from and e_to and e_from != e_to:
+                    switched = True
+                    switch_from = e_from
+                    switch_to = e_to
+                    break
+        if not switch_from and len(model_history) >= 2:
+            str_entries = [
+                _sanitize_secret_only(str(x).strip(), 120)
+                for x in model_history
+                if isinstance(x, str) and str(x).strip()
+            ]
+            if len(str_entries) >= 2 and str_entries[-2] != str_entries[-1]:
+                switched = True
+                switch_from = str_entries[-2]
+                switch_to = str_entries[-1]
+
+    # 2. applied_model vs desired_model mismatch (both non-empty and different)
+    if raw_applied and raw_desired and raw_applied != raw_desired:
+        switched = True
+        if not switch_from:
+            switch_from = raw_applied
+            switch_to = raw_desired
+
+    # 3. previous_model / switched_from metadata
+    if explicit_prev and applied_model and explicit_prev != applied_model:
+        switched = True
+        if not switch_from:
+            switch_from = explicit_prev
+            switch_to = applied_model
+
+    # 4. explicit model_switched boolean fallback
+    if switched and not switch_from:
+        switch_from = explicit_prev or raw_applied or raw_model
+        switch_to = raw_desired or applied_model
+
+    return (applied_model, desired_model, switched, switch_from, switch_to)
+
+
+def _load_json_strict(path: Path) -> Tuple[Any, bool]:
+    """Read JSON file distinguishing missing/unreadable from corrupt JSON syntax."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return (None, False)
+    try:
+        return (json.loads(text), False)
+    except json.JSONDecodeError:
+        return (None, True)
+
+
+def _parse_members_with_adapter(
+    members_raw: Any,
+    *,
+    has_manifest: bool = False,
+) -> Tuple[List[Tuple[str, Dict[str, Any]]], str, List[str]]:
+    """Parse members.json via antigravity_adapter with safe local fallback."""
+    if _ag_adapter is not None:
+        res = _ag_adapter.parse_members_tolerant(members_raw, has_manifest=has_manifest)
+        entries = [
+            (str(m.get("name") or "").strip(), m)
+            for m in (res.get("members") or [])
+            if isinstance(m, dict) and str(m.get("name") or "").strip()
+        ]
+        return (
+            entries,
+            str(res.get("telemetry_fidelity") or "degraded"),
+            [str(w) for w in (res.get("adapter_warnings") or []) if w],
+        )
+    entries = _parse_members_entries(members_raw)
+    if members_raw is None:
+        return (
+            [],
+            "manifest_only" if has_manifest else "degraded",
+            ["members_missing_manifest_only" if has_manifest else "members_missing_or_null", "antigravity_adapter_unavailable"],
+        )
+    if entries:
+        return (entries, "full", ["antigravity_adapter_unavailable"])
+    return ([], "degraded", ["members_empty_or_unknown", "antigravity_adapter_unavailable"])
+
+
+def _load_lineage_swarm_scope(
+    conv_id: str,
+    brain_root: Path,
+    scope: str,
+    *,
+    is_archived_round: bool = False,
+    fallback_workers: Optional[List[Dict[str, Any]]] = None,
+    has_manifest: bool = False,
+) -> Dict[str, Any]:
+    """Parse members.json and board.jsonl for a single meta or slice-round conversation."""
+    cid = str(conv_id or "").strip()
+    swarm_dir = feedback.session_root(brain_root, cid) / cid / ".system_generated" / "swarm" if cid else Path("__missing__")
+    members_path = swarm_dir / "members.json"
+    board_path = swarm_dir / "board.jsonl"
+
+    if members_path.is_file():
+        members_raw, members_corrupt = _load_json_strict(members_path)
+    else:
+        members_raw, members_corrupt = (None, False)
+    board_msgs = _load_board(board_path) if board_path.is_file() else []
+
+    if members_corrupt:
+        parsed_members = []
+        telemetry_fidelity = "degraded"
+        adapter_warnings = ["members_json_corrupt"]
+    else:
+        parsed_members, telemetry_fidelity, adapter_warnings = _parse_members_with_adapter(
+            members_raw,
+            has_manifest=has_manifest,
+        )
+    known_names: Set[str] = {name for name, _ in parsed_members}
+    agent_last_seq: Dict[str, int] = {}
+    agent_done_seq: Dict[str, int] = {}
+    agent_quota_seq: Dict[str, int] = {}
+    collab_counter: Counter[Tuple[str, str]] = Counter()
+    latest_brief_seq = 0
+    coord_done_seq = 0
+    coord_done_has_mention = False
+
+    for m in board_msgs:
+        ag = str(m.get("agent") or m.get("sender") or "").strip()
+        if ag:
+            known_names.add(ag)
+
+    for m in board_msgs:
+        seq = int(m.get("seq", 0) or 0)
+        ag = str(m.get("agent") or m.get("sender") or "unknown").strip()
+        txt = str(m.get("text") or "")
+        kind = str(m.get("kind") or "normal")
+        if ag:
+            agent_last_seq[ag] = max(agent_last_seq.get(ag, 0), seq)
+        mentions = _extract_mentions(txt, known_names)
+        for dst in mentions:
+            if dst != "all" and dst != ag:
+                collab_counter[(ag, dst)] += 1
+        if kind == "brief":
+            latest_brief_seq = max(latest_brief_seq, seq)
+        if RE_DONE.search(txt):
+            agent_done_seq[ag] = max(agent_done_seq.get(ag, 0), seq)
+            if ag == "coordinator":
+                coord_done_seq = max(coord_done_seq, seq)
+                coord_done_has_mention = bool(mentions)
+        if RE_QUOTA.search(txt):
+            agent_quota_seq[ag] = max(agent_quota_seq.get(ag, 0), seq)
+
+    last_seq_all = int(board_msgs[-1].get("seq", 0) or 0) if board_msgs else 0
+    board_done = bool(
+        coord_done_seq > 0
+        and coord_done_seq >= latest_brief_seq
+        and (coord_done_seq == last_seq_all or not coord_done_has_mention)
+    )
+
+    collaboration_edges = [
+        {"from": src, "to": dst, "count": cnt}
+        for (src, dst), cnt in sorted(collab_counter.items(), key=lambda kv: (-kv[1], kv[0][0], kv[0][1]))[:24]
+    ]
+
+    workers_source = parsed_members
+    if not workers_source and fallback_workers:
+        workers_source = [
+            (str(w.get("name") or "").strip(), w)
+            for w in fallback_workers
+            if isinstance(w, dict) and str(w.get("name") or "").strip()
+        ]
+
+    workers_out: List[Dict[str, Any]] = []
+    model_switches: List[Dict[str, str]] = []
+    active_workers = 0
+    retired_workers = 0
+    exec_workers = 0
+    aux_workers = 0
+    color_slot = 0
+
+    for name, info in workers_source:
+        raw_role = str(info.get("role") or ("coordinator" if name.lower() == "coordinator" else "worker")).strip()
+        if name.lower() == "coordinator" or raw_role.lower() == "coordinator":
+            continue
+
+        killed = bool(info.get("killed", False)) or bool(info.get("retired", False))
+        is_aux = _is_aux_worker_name(name)
+        role = _infer_lineage_role(name, raw_role)
+        phase_lower = str(info.get("phase") or info.get("status") or "unknown").strip().lower()
+        raw_state = str(info.get("state") or "").strip().lower()
+        wake_mode = str(info.get("wake_mode") or "").strip().lower()
+        wait_since = int(info.get("wait_since", 0) or 0)
+        w_last_seq = int(agent_last_seq.get(name, info.get("last_seq", 0)) or 0)
+        w_done_seq = agent_done_seq.get(name, 0)
+        w_quota_seq = agent_quota_seq.get(name, 0)
+        w_is_done = w_done_seq > 0 and w_done_seq >= w_quota_seq
+
+        if killed:
+            w_state = "retired"
+            retired_workers += 1
+        else:
+            active_workers += 1
+            if w_is_done or raw_state in ("done", "completed", "finished"):
+                w_state = "done"
+            elif raw_state in ("stopped", "stuck", "blocked", "error", "failed", "crashed") or phase_lower in STUCK_PHASES:
+                w_state = "stopped"
+            elif (not is_archived_round) and (
+                raw_state in ("working", "running", "active", "executing")
+                or wake_mode == "working"
+                or phase_lower in MOVING_PHASES
+            ):
+                w_state = "done" if board_done else "working"
+            elif (
+                is_archived_round
+                or raw_state in ("waiting", "idle", "parked", "sleeping")
+                or wake_mode in ("mentions", "anything")
+                or phase_lower in WAITING_PHASES
+                or wait_since > 0
+            ):
+                w_state = "done" if (board_done and name.lower() != "monitor") else "waiting"
+            else:
+                w_state = "waiting"
+
+        if is_aux:
+            aux_workers += 1
+        else:
+            exec_workers += 1
+
+        applied_model, desired_model, model_switched, sw_from, sw_to = _detect_model_switch(info)
+        if model_switched:
+            model_switches.append(
+                {
+                    "scope": scope,
+                    "name": name,
+                    "from": sw_from,
+                    "to": sw_to,
+                }
+            )
+
+        w_cid = str(info.get("conversation_id") or "").strip()
+        workers_out.append(
+            {
+                "name": name,
+                "role": role,
+                "is_aux": is_aux,
+                "state": w_state,
+                "killed": killed,
+                "color_slot": color_slot % 8,
+                "applied_model": applied_model,
+                "desired_model": desired_model,
+                "model_switched": model_switched,
+                "conversation_id": w_cid,
+                "conversation_uri": f"conversation://{w_cid}" if w_cid else "",
+                "last_seq": w_last_seq,
+            }
+        )
+        color_slot += 1
+
+    return {
+        "active_workers": active_workers,
+        "retired_workers": retired_workers,
+        "total_created_workers": active_workers + retired_workers,
+        "exec_workers": exec_workers,
+        "aux_workers": aux_workers,
+        "workers": workers_out,
+        "collaboration_edges": collaboration_edges,
+        "model_switches": model_switches,
+        "telemetry_fidelity": telemetry_fidelity,
+        "adapter_warnings": adapter_warnings,
+    }
+
+
+def build_fleet_lineage_graph(
+    fleet_record: Dict[str, Any],
+    manifest_data: Optional[Dict[str, Any]] = None,
+    brain_root: Optional[Any] = None,
+) -> Dict[str, Any]:
+    """Build a `superswarm.fleet_lineage.v1` cross-session fleet lineage graph.
+
+    Compatible with both:
+    - `build_fleet_lineage_graph(fleet_dict, brain_root=...)`
+    - `build_fleet_lineage_graph(fleet_record, manifest_data=..., brain_root=...)`
+    """
+    fleet = fleet_record if isinstance(fleet_record, dict) else {}
+    resolved_brain = _resolve_brain_root(brain_root)
+
+    manifest = manifest_data if isinstance(manifest_data, dict) else None
+    if manifest is None:
+        mpath_str = str(fleet.get("manifest_path") or "").strip()
+        if mpath_str:
+            mp = Path(mpath_str).expanduser()
+            if mp.is_file():
+                loaded = _load_json(mp)
+                if isinstance(loaded, dict):
+                    manifest = loaded
+
+    fleet_id = str(fleet.get("fleet_id") or (manifest.get("fleet_id") if manifest else "") or "").strip()
+    parent_cid = str(
+        fleet.get("parent_conversation_id")
+        or (manifest.get("parent_conversation_id") if manifest else "")
+        or ""
+    ).strip()
+    fleet_title = _sanitize_secret_only(
+        str(fleet.get("title") or (_derive_fleet_title(manifest) if manifest else "") or fleet_id),
+        120,
+    )
+
+    # 1. Meta coordinator swarm scope
+    meta_scope = _load_lineage_swarm_scope(
+        parent_cid,
+        resolved_brain,
+        scope="meta",
+        is_archived_round=(str(fleet.get("status") or "").strip().lower() == "archived"),
+        has_manifest=True,
+    )
+    initiator = fleet.get("initiator") or (manifest or {}).get("initiator") or "unknown"
+    meta_obj = {
+        "initiator": initiator,
+        "executor": "antigravity",
+        "conversation_id": parent_cid,
+        "conversation_uri": f"conversation://{parent_cid}" if parent_cid else "",
+        "title": fleet_title,
+        "active_workers": meta_scope["active_workers"],
+        "retired_workers": meta_scope["retired_workers"],
+        "total_created_workers": meta_scope["total_created_workers"],
+        "workers": meta_scope["workers"],
+        "telemetry_fidelity": meta_scope["telemetry_fidelity"],
+        "adapter_warnings": meta_scope["adapter_warnings"],
+    }
+
+    fidelity_seen: Set[str] = {str(meta_scope["telemetry_fidelity"])}
+    lineage_warnings: List[str] = [
+        f"meta:{w}" for w in (meta_scope.get("adapter_warnings") or [])
+    ]
+
+    total_active = meta_scope["active_workers"]
+    total_retired = meta_scope["retired_workers"]
+    total_exec = meta_scope["exec_workers"]
+    total_aux = meta_scope["aux_workers"]
+    model_switches_all: List[Dict[str, str]] = list(meta_scope["model_switches"])
+    kill_heavy_slices: List[Dict[str, Any]] = []
+    if meta_scope["retired_workers"] > 0:
+        kill_heavy_slices.append(
+            {
+                "scope": "meta",
+                "retired": meta_scope["retired_workers"],
+                "total": meta_scope["total_created_workers"],
+            }
+        )
+
+    # 2. Merge manifest sessions with scanned fleet sessions (preserving order)
+    manifest_sessions_by_slice: Dict[str, Dict[str, Any]] = {}
+    manifest_sessions_list: List[Dict[str, Any]] = []
+    if manifest and isinstance(manifest.get("sessions"), list):
+        for ms in manifest["sessions"]:
+            if isinstance(ms, dict):
+                manifest_sessions_list.append(ms)
+                ms_slice = str(ms.get("slice") or "").strip()
+                if ms_slice:
+                    manifest_sessions_by_slice[ms_slice] = ms
+
+    scanned_sessions_list = [s for s in (fleet.get("sessions") or []) if isinstance(s, dict)]
+    if scanned_sessions_list:
+        ordered_pairs: List[Tuple[Optional[Dict[str, Any]], Optional[Dict[str, Any]]]] = []
+        seen_slices: Set[str] = set()
+        for ss in scanned_sessions_list:
+            sl_id = str(ss.get("slice") or "").strip()
+            if sl_id:
+                seen_slices.add(sl_id)
+            ordered_pairs.append((ss, manifest_sessions_by_slice.get(sl_id)))
+        for ms in manifest_sessions_list:
+            sl_id = str(ms.get("slice") or "").strip()
+            if sl_id and sl_id not in seen_slices:
+                ordered_pairs.append((None, ms))
+    else:
+        ordered_pairs = [(None, ms) for ms in manifest_sessions_list]
+
+    slices_out: List[Dict[str, Any]] = []
+    edges_out: List[Dict[str, Any]] = []
+    rework_slices: List[Dict[str, Any]] = []
+    round_nodes_total = 0
+    rework_transitions_total = 0
+
+    for idx, (ss, ms) in enumerate(ordered_pairs):
+        ss_dict = ss or {}
+        ms_dict = ms or {}
+        slice_id = str(ss_dict.get("slice") or ms_dict.get("slice") or f"slice-{idx + 1}").strip()
+        domain = str(ms_dict.get("domain") or ss_dict.get("domain") or "").strip()
+        current_cid = str(ss_dict.get("conversation_id") or ms_dict.get("conversation_id") or "").strip()
+        raw_cur_state = str(ss_dict.get("state") or ms_dict.get("state") or "running").strip().lower()
+        current_state = raw_cur_state if raw_cur_state in FLEET_VALID_STATES else "running"
+
+        raw_history = ms_dict.get("history")
+        if not isinstance(raw_history, list) or not raw_history:
+            raw_history = ss_dict.get("rework_history") if isinstance(ss_dict.get("rework_history"), list) else []
+
+        rounds_map: Dict[int, Dict[str, Any]] = {}
+        transitions: Dict[Tuple[int, int], Dict[str, str]] = {}
+
+        def _ensure_round(r_no: int) -> Dict[str, Any]:
+            r = max(1, int(r_no or 1))
+            if r not in rounds_map:
+                rounds_map[r] = {
+                    "round": r,
+                    "conversation_id": "",
+                    "state": "",
+                    "kind": "initial" if r == 1 else "rework",
+                    "reason": "",
+                    "old_archived": None,
+                }
+            return rounds_map[r]
+
+        max_seen_round = max(1, int(ss_dict.get("round") or ms_dict.get("round") or 1))
+
+        for item in raw_history:
+            if not isinstance(item, dict):
+                continue
+            item_kind_raw = str(item.get("kind") or item.get("action") or "").strip().lower()
+            prev_cid = str(item.get("previous_conversation_id") or item.get("old_conversation_id") or "").strip()
+            new_cid = str(item.get("new_conversation_id") or "").strip()
+            item_cid = str(item.get("conversation_id") or item.get("session_id") or "").strip()
+            item_reason = _sanitize_secret_only(str(item.get("reason") or item.get("summary") or ""), 220)
+            old_arch = item.get("old_archived") if isinstance(item.get("old_archived"), bool) else None
+            r_no = max(1, int(item.get("round") or 1))
+            next_r_raw = item.get("next_round")
+            is_transition = bool(
+                prev_cid
+                or new_cid
+                or next_r_raw is not None
+                or item_kind_raw in LINEAGE_TRANSITION_KINDS
+            )
+
+            if is_transition:
+                to_r = max(r_no + 1, int(next_r_raw or (r_no + 1)))
+                max_seen_round = max(max_seen_round, to_r)
+                r_from = _ensure_round(r_no)
+                if prev_cid:
+                    r_from["conversation_id"] = prev_cid
+                elif item_cid and not r_from["conversation_id"]:
+                    r_from["conversation_id"] = item_cid
+                if old_arch is not None:
+                    r_from["old_archived"] = old_arch
+                    if old_arch:
+                        r_from["state"] = "archived"
+
+                r_to = _ensure_round(to_r)
+                if new_cid:
+                    r_to["conversation_id"] = new_cid
+                norm_kind = _normalize_round_kind(item_kind_raw, "rework")
+                r_to["kind"] = norm_kind
+                if item_reason:
+                    r_to["reason"] = item_reason
+
+                transitions[(r_no, to_r)] = {
+                    "kind": norm_kind,
+                    "reason": item_reason,
+                }
+            else:
+                max_seen_round = max(max_seen_round, r_no)
+                r_cur = _ensure_round(r_no)
+                if item_cid and not r_cur["conversation_id"]:
+                    r_cur["conversation_id"] = item_cid
+                if item_kind_raw in ("archive", "accept_and_archive") or item.get("archived") is True:
+                    r_cur["state"] = "archived"
+                elif item_kind_raw == "accept" and not r_cur["state"]:
+                    r_cur["state"] = "done"
+
+        # Fallback: reconstruct earlier rounds from previous_conversation_ids if no transition entries existed
+        if not transitions:
+            prev_cids = [
+                str(c).strip()
+                for c in (ss_dict.get("previous_conversation_ids") or ms_dict.get("previous_conversation_ids") or [])
+                if isinstance(c, str) and str(c).strip() and str(c).strip() != current_cid
+            ]
+            if prev_cids:
+                dedup_prev: List[str] = []
+                for c in prev_cids:
+                    if c not in dedup_prev:
+                        dedup_prev.append(c)
+                for p_idx, p_cid in enumerate(dedup_prev, start=1):
+                    r_prev = _ensure_round(p_idx)
+                    if not r_prev["conversation_id"]:
+                        r_prev["conversation_id"] = p_cid
+                    r_prev["state"] = "archived"
+                    r_prev["old_archived"] = True
+                max_seen_round = max(max_seen_round, len(dedup_prev) + 1)
+
+        current_round = max_seen_round
+        r_latest = _ensure_round(current_round)
+        if current_cid:
+            r_latest["conversation_id"] = current_cid
+        r_latest["state"] = current_state
+
+        sorted_round_nums = sorted(rounds_map.keys())
+        rounds_out: List[Dict[str, Any]] = []
+
+        for pos, r_no in enumerate(sorted_round_nums):
+            rmeta = rounds_map[r_no]
+            r_cid = str(rmeta.get("conversation_id") or "").strip()
+            superseded = r_no < current_round
+            if superseded:
+                r_state = str(rmeta.get("state") or "archived")
+                if rmeta.get("old_archived") is True or r_state not in FLEET_VALID_STATES:
+                    r_state = "archived"
+            else:
+                r_state = current_state
+
+            r_kind = "initial" if pos == 0 and r_no == 1 else _normalize_round_kind(rmeta.get("kind"), "rework")
+            r_reason = str(rmeta.get("reason") or "")
+            scope_id = f"{slice_id}:r{r_no}"
+
+            fallback_w = None if superseded else (ss_dict.get("workers") if isinstance(ss_dict.get("workers"), list) else None)
+            r_scope = _load_lineage_swarm_scope(
+                r_cid,
+                resolved_brain,
+                scope=scope_id,
+                is_archived_round=(superseded or r_state == "archived"),
+                fallback_workers=fallback_w,
+                has_manifest=True,
+            )
+
+            fidelity_seen.add(str(r_scope["telemetry_fidelity"]))
+            for w in (r_scope.get("adapter_warnings") or []):
+                tag = f"{scope_id}:{w}"
+                if tag not in lineage_warnings:
+                    lineage_warnings.append(tag)
+
+            total_active += r_scope["active_workers"]
+            total_retired += r_scope["retired_workers"]
+            total_exec += r_scope["exec_workers"]
+            total_aux += r_scope["aux_workers"]
+            model_switches_all.extend(r_scope["model_switches"])
+            if r_scope["retired_workers"] > 0:
+                kill_heavy_slices.append(
+                    {
+                        "scope": scope_id,
+                        "retired": r_scope["retired_workers"],
+                        "total": r_scope["total_created_workers"],
+                    }
+                )
+
+            rounds_out.append(
+                {
+                    "round": r_no,
+                    "conversation_id": r_cid,
+                    "conversation_uri": f"conversation://{r_cid}" if r_cid else "",
+                    "state": r_state,
+                    "superseded": superseded,
+                    "kind": r_kind,
+                    "reason": r_reason,
+                    "active_workers": r_scope["active_workers"],
+                    "retired_workers": r_scope["retired_workers"],
+                    "total_created_workers": r_scope["total_created_workers"],
+                    "workers": r_scope["workers"],
+                    "collaboration_edges": r_scope["collaboration_edges"],
+                    "telemetry_fidelity": r_scope["telemetry_fidelity"],
+                    "adapter_warnings": r_scope["adapter_warnings"],
+                }
+            )
+
+            # Directed mention edges (capped at top 24 per round via _load_lineage_swarm_scope)
+            for ce in r_scope["collaboration_edges"]:
+                edges_out.append(
+                    {
+                        "kind": "mention",
+                        "slice": slice_id,
+                        "round": r_no,
+                        "from": ce["from"],
+                        "to": ce["to"],
+                        "count": ce["count"],
+                    }
+                )
+
+        round_nodes_total += len(rounds_out)
+        if rounds_out:
+            first_r = rounds_out[0]["round"]
+            edges_out.append(
+                {
+                    "kind": "fleet_spawn",
+                    "from": f"meta:{parent_cid}",
+                    "to": f"slice:{slice_id}:r{first_r}",
+                }
+            )
+            for pos in range(len(rounds_out) - 1):
+                r_prev_no = rounds_out[pos]["round"]
+                r_next_no = rounds_out[pos + 1]["round"]
+                tr = transitions.get((r_prev_no, r_next_no)) or {}
+                shift_kind = str(tr.get("kind") or rounds_out[pos + 1]["kind"] or "rework")
+                shift_reason = str(tr.get("reason") or rounds_out[pos + 1]["reason"] or "")
+                edges_out.append(
+                    {
+                        "kind": "round_shift",
+                        "from": f"slice:{slice_id}:r{r_prev_no}",
+                        "to": f"slice:{slice_id}:r{r_next_no}",
+                        "label": f"{shift_kind} R{r_prev_no}->R{r_next_no}",
+                        "reason": shift_reason,
+                    }
+                )
+                rework_transitions_total += 1
+
+        if len(rounds_out) > 1:
+            rework_slices.append({"slice": slice_id, "rounds": len(rounds_out)})
+
+        slices_out.append(
+            {
+                "slice": slice_id,
+                "domain": domain,
+                "current_round": current_round,
+                "current_state": current_state,
+                "rounds": rounds_out,
+            }
+        )
+
+    rework_slices.sort(key=lambda item: (-item["rounds"], item["slice"]))
+    kill_heavy_slices.sort(key=lambda item: (-item["retired"], -item["total"], item["scope"]))
+    management_tax_pct = round(100.0 * total_aux / max(1, total_exec + total_aux), 1)
+    if "degraded" in fidelity_seen:
+        lineage_fidelity = "degraded"
+    elif "manifest_only" in fidelity_seen:
+        lineage_fidelity = "manifest_only"
+    else:
+        lineage_fidelity = "full"
+
+    return {
+        "schema": FLEET_LINEAGE_SCHEMA,
+        "fleet_id": fleet_id,
+        "meta": meta_obj,
+        "totals": {
+            "child_sessions": len(slices_out),
+            "round_nodes": round_nodes_total,
+            "active_workers": total_active,
+            "retired_workers": total_retired,
+            "total_created_workers": total_active + total_retired,
+            "rework_transitions": rework_transitions_total,
+            "exec_workers": total_exec,
+            "aux_workers": total_aux,
+            "management_tax_pct": management_tax_pct,
+            "telemetry_fidelity": lineage_fidelity,
+            "adapter_warnings": lineage_warnings,
+        },
+        "slices": slices_out,
+        "edges": edges_out,
+        "hotspots": {
+            "rework_slices": rework_slices,
+            "kill_heavy_slices": kill_heavy_slices,
+            "model_switches": model_switches_all,
+        },
+    }
+
+
+def _probe_conv_disk(brain_root: Path, cid: str) -> Tuple[bool, bool]:
+    """Fast O(1) stat check for whether a conversation has a local swarm dir or transcript."""
+    c = str(cid or "").strip()
+    if not c:
+        return (False, False)
+    base = feedback.session_root(brain_root, c) / c / ".system_generated"
+    has_swarm = (base / "swarm" / "members.json").is_file() or (base / "swarm" / "board.jsonl").is_file()
+    has_transcript = (base / "logs" / "transcript.jsonl").is_file()
+    return (has_swarm, has_transcript)
+
+
+def _build_fleet_session_links(fleet_obj: Dict[str, Any], brain_root: Path) -> Dict[str, Any]:
+    """Build lightweight disk-backed association map for meta, slices, rounds, and active/retired workers."""
+    lg = fleet_obj.get("lineage_graph") if isinstance(fleet_obj.get("lineage_graph"), dict) else {}
+    links: Dict[str, Dict[str, Any]] = {}
+
+    def _register(
+        cid: str,
+        *,
+        kind: str,
+        label: str,
+        scope: str,
+        archived: bool = False,
+        retired: bool = False,
+        parent_cid: str = "",
+        delivery_path: str = "",
+        handoff_path: str = "",
+    ) -> None:
+        c = str(cid or "").strip()
+        if not c:
+            return
+        has_sw, has_tr = _probe_conv_disk(brain_root, c)
+        cur = links.get(c)
+        if cur is None:
+            links[c] = {
+                "conversation_id": c,
+                "kind": kind,
+                "label": label,
+                "scope": scope,
+                "archived": bool(archived),
+                "retired": bool(retired),
+                "parent_conversation_id": parent_cid,
+                "has_swarm": has_sw,
+                "has_transcript": has_tr,
+                "delivery_path": delivery_path,
+                "handoff_path": handoff_path,
+            }
+        else:
+            if delivery_path and not cur.get("delivery_path"):
+                cur["delivery_path"] = delivery_path
+            if handoff_path and not cur.get("handoff_path"):
+                cur["handoff_path"] = handoff_path
+            if parent_cid and not cur.get("parent_conversation_id"):
+                cur["parent_conversation_id"] = parent_cid
+
+    meta = lg.get("meta") if isinstance(lg.get("meta"), dict) else {}
+    parent_cid = str(meta.get("conversation_id") or fleet_obj.get("parent_conversation_id") or "").strip()
+    if parent_cid:
+        _register(
+            parent_cid,
+            kind="meta",
+            label=str(meta.get("title") or fleet_obj.get("title") or "Meta Queen"),
+            scope="meta",
+            archived=(str(fleet_obj.get("status") or "") == "archived"),
+            retired=False,
+            parent_cid="",
+        )
+    for w in meta.get("workers") or []:
+        if isinstance(w, dict) and w.get("conversation_id"):
+            _register(
+                str(w.get("conversation_id")),
+                kind="worker",
+                label=str(w.get("name") or "worker"),
+                scope="meta",
+                archived=False,
+                retired=bool(w.get("killed")),
+                parent_cid=parent_cid,
+            )
+
+    sess_by_slice = {
+        str(s.get("slice") or ""): s
+        for s in (fleet_obj.get("sessions") or [])
+        if isinstance(s, dict) and s.get("slice")
+    }
+    for sl in lg.get("slices") or []:
+        if not isinstance(sl, dict):
+            continue
+        sl_id = str(sl.get("slice") or "")
+        s_rec = sess_by_slice.get(sl_id) or {}
+        d_path = str((s_rec.get("delivery") or {}).get("path") or "") if isinstance(s_rec.get("delivery"), dict) else ""
+        h_path = str((s_rec.get("handoff") or {}).get("path") or "") if isinstance(s_rec.get("handoff"), dict) else ""
+        for rd in sl.get("rounds") or []:
+            if not isinstance(rd, dict):
+                continue
+            r_no = int(rd.get("round") or 1)
+            r_cid = str(rd.get("conversation_id") or "").strip()
+            r_arch = bool(rd.get("superseded") or str(rd.get("state") or "") == "archived")
+            if r_cid:
+                _register(
+                    r_cid,
+                    kind="round",
+                    label=f"{sl_id} R{r_no}",
+                    scope=f"{sl_id}:r{r_no}",
+                    archived=r_arch,
+                    retired=False,
+                    parent_cid=parent_cid,
+                    delivery_path=d_path if not rd.get("superseded") else "",
+                    handoff_path=h_path if not rd.get("superseded") else "",
+                )
+            for w in rd.get("workers") or []:
+                if isinstance(w, dict) and w.get("conversation_id"):
+                    _register(
+                        str(w.get("conversation_id")),
+                        kind="worker",
+                        label=str(w.get("name") or "worker"),
+                        scope=f"{sl_id}:r{r_no}",
+                        archived=r_arch,
+                        retired=bool(w.get("killed")),
+                        parent_cid=r_cid or parent_cid,
+                    )
+
+    return links
+
+
 def scan_fleets(
     brain_root: Optional[Any] = None,
     fleets_registry: Optional[Any] = None,
@@ -2039,40 +2955,211 @@ def scan_fleets(
         fleet_status = _rollup_fleet_status(counts)
         updated_at = max((u for u in updated_candidates if u), default=_iso_from_ts(dt.datetime.now(dt.timezone.utc).timestamp()))
 
-        fleets_out.append(
-            {
-                "schema": FLEET_SCHEMA,
-                "fleet_id": fleet_id,
-                "fleet_tag": fleet_tag,
-                "group_id": group_id,
-                "title": _derive_fleet_title(manifest),
-                "parent_conversation_id": parent_cid,
-                "project_id": project_id,
-                "manifest_path": manifest_path,
-                "contract_path": contract_path,
-                "report_path": report_path,
-                "launched_at": str(manifest.get("launched_at") or ""),
-                "updated_at": updated_at,
-                "status": fleet_status,
-                "progress_pct": progress_pct,
-                "counts": counts,
-                "total_workers": total_workers,
-                "running_workers": running_workers,
-                "rework_rounds": rework_rounds,
-                "gates_summary": gates_summary,
-                "sessions": scanned_sessions,
-            }
+        fleet_obj: Dict[str, Any] = {
+            "schema": FLEET_SCHEMA,
+            "initiator": manifest.get("initiator") or "unknown",
+            "executor": "antigravity",
+            "fleet_id": fleet_id,
+            "fleet_tag": fleet_tag,
+            "group_id": group_id,
+            "title": _derive_fleet_title(manifest),
+            "parent_conversation_id": parent_cid,
+            "project_id": project_id,
+            "manifest_path": manifest_path,
+            "contract_path": contract_path,
+            "report_path": report_path,
+            "launched_at": str(manifest.get("launched_at") or ""),
+            "updated_at": updated_at,
+            "status": fleet_status,
+            "progress_pct": progress_pct,
+            "counts": counts,
+            "total_workers": total_workers,
+            "running_workers": running_workers,
+            "rework_rounds": rework_rounds,
+            "gates_summary": gates_summary,
+            "sessions": scanned_sessions,
+        }
+        fleet_obj["heartbeat"] = feedback.heartbeat(fleet_obj, manifest)
+        fleet_obj["total_created_workers"] = fleet_obj["heartbeat"]["total_created_workers"]
+        fleet_obj["lineage_graph"] = build_fleet_lineage_graph(
+            fleet_obj,
+            manifest_data=manifest,
+            brain_root=resolved_brain,
         )
+        fleet_obj["session_links"] = _build_fleet_session_links(fleet_obj, resolved_brain)
+        fleets_out.append(fleet_obj)
 
-    fleets_out.sort(key=lambda f: str(f.get("updated_at") or f.get("launched_at") or ""), reverse=True)
+    # Live campaigns first, then awaiting sign-off, then closed history.
+    fleets_out.sort(key=lambda f: (2 if f["status"] in ("running", "boot", "rework", "blocked")
+                                   else 1 if f["status"] == "review" else 0,
+                                   str(f.get("updated_at") or f.get("launched_at") or "")), reverse=True)
+
+    # Cross-link fleets sharing the same parent_conversation_id (main conversation <-> reclaimed historical waves)
+    by_parent: Dict[str, List[Dict[str, Any]]] = {}
+    for fl in fleets_out:
+        pcid = str(fl.get("parent_conversation_id") or "").strip()
+        if pcid:
+            by_parent.setdefault(pcid, []).append(fl)
+
+    for fl in fleets_out:
+        pcid = str(fl.get("parent_conversation_id") or "").strip()
+        cur_fid = str(fl.get("fleet_id") or "")
+        siblings = by_parent.get(pcid, []) if pcid else []
+        related: List[Dict[str, Any]] = []
+        reclaimed: List[Dict[str, Any]] = []
+        seen_reclaimed: Set[str] = set()
+
+        for sib in siblings:
+            sfid = str(sib.get("fleet_id") or "")
+            sc = sib.get("counts") or {}
+            slg_tot = ((sib.get("lineage_graph") or {}).get("totals") or {})
+            related.append(
+                {
+                    "fleet_id": sfid,
+                    "title": str(sib.get("title") or sfid),
+                    "status": str(sib.get("status") or ""),
+                    "launched_at": str(sib.get("launched_at") or ""),
+                    "updated_at": str(sib.get("updated_at") or ""),
+                    "slice_count": int(sc.get("total_sessions") or len(sib.get("sessions") or [])),
+                    "archived_count": int(sc.get("archived") or 0),
+                    "active_workers": int(slg_tot.get("active_workers") or sib.get("total_workers") or 0),
+                    "retired_workers": int(slg_tot.get("retired_workers") or 0),
+                    "is_current": sfid == cur_fid,
+                }
+            )
+            # Collect archived/reclaimed sessions from sibling campaigns under the same main conversation
+            if sfid != cur_fid:
+                sib_links = sib.get("session_links") or {}
+                for s in sib.get("sessions") or []:
+                    if not isinstance(s, dict):
+                        continue
+                    scid = str(s.get("conversation_id") or "").strip()
+                    if not scid or scid in seen_reclaimed:
+                        continue
+                    s_state = str(s.get("state") or "")
+                    if s.get("archived") or s_state in ("archived", "done"):
+                        seen_reclaimed.add(scid)
+                        lk = sib_links.get(scid) or {}
+                        reclaimed.append(
+                            {
+                                "fleet_id": sfid,
+                                "fleet_title": str(sib.get("title") or sfid),
+                                "slice": str(s.get("slice") or ""),
+                                "domain": str(s.get("domain") or ""),
+                                "round": int(s.get("round") or 1),
+                                "state": s_state or "archived",
+                                "conversation_id": scid,
+                                "conversation_uri": f"conversation://{scid}",
+                                "worker_count": int(s.get("worker_count") or 0),
+                                "has_swarm": bool(lk.get("has_swarm")),
+                                "has_transcript": bool(lk.get("has_transcript")),
+                                "delivery_path": str((s.get("delivery") or {}).get("path") or ""),
+                                "handoff_path": str((s.get("handoff") or {}).get("path") or ""),
+                                "source": "sibling_campaign",
+                            }
+                        )
+
+        # Also include superseded historical rounds inside the current fleet
+        cur_links = fl.get("session_links") or {}
+        cur_lg = fl.get("lineage_graph") or {}
+        for sl in cur_lg.get("slices") or []:
+            if not isinstance(sl, dict):
+                continue
+            for rd in sl.get("rounds") or []:
+                if not isinstance(rd, dict):
+                    continue
+                rcid = str(rd.get("conversation_id") or "").strip()
+                if not rcid or rcid in seen_reclaimed:
+                    continue
+                if rd.get("superseded") or str(rd.get("state") or "") == "archived":
+                    seen_reclaimed.add(rcid)
+                    lk = cur_links.get(rcid) or {}
+                    reclaimed.append(
+                        {
+                            "fleet_id": cur_fid,
+                            "fleet_title": str(fl.get("title") or cur_fid),
+                            "slice": str(sl.get("slice") or ""),
+                            "domain": str(sl.get("domain") or ""),
+                            "round": int(rd.get("round") or 1),
+                            "state": str(rd.get("state") or "archived"),
+                            "conversation_id": rcid,
+                            "conversation_uri": f"conversation://{rcid}",
+                            "worker_count": int(rd.get("total_created_workers") or 0),
+                            "has_swarm": bool(lk.get("has_swarm")),
+                            "has_transcript": bool(lk.get("has_transcript")),
+                            "delivery_path": str(lk.get("delivery_path") or ""),
+                            "handoff_path": str(lk.get("handoff_path") or ""),
+                            "reason": str(rd.get("reason") or ""),
+                            "source": "superseded_round" if rd.get("superseded") else "archived_slice",
+                        }
+                    )
+
+        fl["related_fleets"] = related
+        fl["reclaimed_sessions"] = reclaimed
+
     return fleets_out
+
+
+def summarize_fleets_history(fleets: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Compute cross-campaign historical totals across active and archived fleets."""
+    total_fleets = len(fleets or [])
+    archived_fleets = 0
+    total_sessions = 0
+    delivered_sessions = 0
+    archived_sessions = 0
+    active_sessions = 0
+    total_workers = 0
+    total_active_workers = 0
+    total_retired_workers = 0
+    running_workers = 0
+    total_rework_rounds = 0
+    for f in fleets or []:
+        if not isinstance(f, dict):
+            continue
+        if str(f.get("status") or "") == "archived":
+            archived_fleets += 1
+        c = f.get("counts") or {}
+        ts = int(c.get("total_sessions") or len(f.get("sessions") or []))
+        deliv = int(c.get("delivered") if c.get("delivered") is not None else (int(c.get("done") or 0) + int(c.get("archived") or 0)))
+        arch = int(c.get("archived") or 0)
+        act = int(c.get("active") if c.get("active") is not None else (int(c.get("boot") or 0) + int(c.get("running") or 0) + int(c.get("rework") or 0) + int(c.get("blocked") or 0)))
+        total_sessions += ts
+        delivered_sessions += deliv
+        archived_sessions += arch
+        active_sessions += act
+        total_workers += int(f.get("total_workers") or 0)
+        lg = f.get("lineage_graph")
+        lg_totals = lg.get("totals") if isinstance(lg, dict) and isinstance(lg.get("totals"), dict) else None
+        if lg_totals is not None:
+            total_active_workers += int(lg_totals.get("active_workers") or 0)
+            total_retired_workers += int(lg_totals.get("retired_workers") or 0)
+        else:
+            total_active_workers += int(f.get("total_workers") or 0)
+        running_workers += int(f.get("running_workers") or 0)
+        total_rework_rounds += int(f.get("rework_rounds") or 0)
+    archive_rate_pct = round(archived_sessions / total_sessions * 100) if total_sessions > 0 else 0
+    return {
+        "total_fleets": total_fleets,
+        "active_fleets": max(0, total_fleets - archived_fleets),
+        "archived_fleets": archived_fleets,
+        "total_sessions": total_sessions,
+        "delivered_sessions": delivered_sessions,
+        "archived_sessions": archived_sessions,
+        "active_sessions": active_sessions,
+        "total_workers": total_workers,
+        "total_active_workers": total_active_workers,
+        "total_retired_workers": total_retired_workers,
+        "running_workers": running_workers,
+        "total_rework_rounds": total_rework_rounds,
+        "archive_rate_pct": archive_rate_pct,
+    }
 
 
 def find_active_fleet(
     fleets: List[Dict[str, Any]],
     swarm_id: Optional[str],
 ) -> Optional[Dict[str, Any]]:
-    """Locate the fleet matching a swarm_id (parent, active child, handoff, or archived historical round)."""
+    """Locate the fleet matching a swarm_id (fleet, parent, active/archived child, worker, or retired session)."""
     target = str(swarm_id or "").strip()
     if not target or not fleets:
         return None
@@ -2083,24 +3170,58 @@ def find_active_fleet(
             return False
         return cid == target or (len(target) >= 8 and cid.startswith(target))
 
-    for fleet in fleets:
+    def _fleet_matches(fleet: Dict[str, Any]) -> bool:
         if _matches_id(fleet.get("fleet_id")) or _matches_id(fleet.get("parent_conversation_id")):
-            return fleet
+            return True
         for sess in fleet.get("sessions") or []:
             if _matches_id(sess.get("conversation_id")):
-                return fleet
+                return True
             if _matches_id((sess.get("handoff") or {}).get("session_id")):
-                return fleet
+                return True
             for prev_cid in (sess.get("previous_conversation_ids") or []):
                 if _matches_id(prev_cid):
-                    return fleet
+                    return True
             for hist in (sess.get("rework_history") or []):
                 if not isinstance(hist, dict):
                     continue
                 for k in ("session_id", "previous_conversation_id", "conversation_id", "new_conversation_id"):
                     if _matches_id(hist.get(k)):
-                        return fleet
-    return None
+                        return True
+            for w in sess.get("workers") or []:
+                if isinstance(w, dict) and _matches_id(w.get("conversation_id")):
+                    return True
+        lg = fleet.get("lineage_graph")
+        if isinstance(lg, dict):
+            meta = lg.get("meta")
+            if isinstance(meta, dict):
+                if _matches_id(meta.get("conversation_id")):
+                    return True
+                for w in meta.get("workers") or []:
+                    if isinstance(w, dict) and _matches_id(w.get("conversation_id")):
+                        return True
+            for sl in lg.get("slices") or []:
+                if not isinstance(sl, dict):
+                    continue
+                for rd in sl.get("rounds") or []:
+                    if not isinstance(rd, dict):
+                        continue
+                    if _matches_id(rd.get("conversation_id")):
+                        return True
+                    for w in rd.get("workers") or []:
+                        if isinstance(w, dict) and _matches_id(w.get("conversation_id")):
+                            return True
+        return False
+
+    matches = [fl for fl in fleets if isinstance(fl, dict) and _fleet_matches(fl)]
+    if not matches:
+        return None
+    # Exact fleet_id match always wins
+    for fl in matches:
+        if str(fl.get("fleet_id") or "") == target:
+            return fl
+    # Prefer non-archived fleet when same parent_conversation_id spawned multiple waves
+    active_match = next((fl for fl in matches if str(fl.get("status") or "") != "archived"), None)
+    return active_match or matches[0]
 
 
 def validate_fleet(

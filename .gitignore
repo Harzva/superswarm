@@ -12,3 +12,9 @@ __pycache__/
 # Local verification artifacts (keep final curated screenshots under docs/screens/)
 .qa-tmp/
 /tmp/
+
+# Local SuperSwarm data. Ship the console shell, never runtime records.
+/console/fleet-snapshot.json
+/console/fleet-snapshot.js
+/console/model-quota-snapshot.json
+*.inline.json

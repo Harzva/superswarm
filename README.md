@@ -192,7 +192,7 @@ python3 superswarm.py compose --mode ++  --sessions ss
 python3 superswarm.py compose --mode +++ --sessions sss --stack-goal
 ```
 
-### 舰队总控 CLI（13 条子命令，Python 3.9+ 零依赖）
+### 舰队总控 CLI（Python 3.9+ 零依赖）
 
 ```bash
 FLEET_CLI=~/.agents/skills/superswarm/scripts/swarm_fleet.py
@@ -202,6 +202,18 @@ python3 "$FLEET_CLI" validate --manifest fleet_manifest.json --require-delivery-
 python3 "$FLEET_CLI" accept   --manifest fleet_manifest.json --sync-meta   # Plan B 默认验收即自动归档 📦
 python3 "$FLEET_CLI" report   --manifest fleet_manifest.json
 ```
+
+### 在 Codex 对话里看进度
+
+在支持 MCP Apps 的 Codex 里，`superswarm_live` 可以把一支蜂群的状态放在当前消息内。卡片通过宿主读取同一战役的看板与交付回执，默认每两秒刷新一次。`live_only=true` 只显示当前读数。运行前可用 `superswarm_check_inline` 核对这张卡片有没有持续请求数据，避免在看不到进度时启动演示。
+
+[安装原生卡片、验证连接和排查加载问题](docs/codex-inline.md)　·　[本地舰队控制台](console/index.html)
+
+```bash
+python3 superswarm.py fleet widget --manifest fleet_manifest.json --compact --offline
+```
+
+`launch --initiator codex` 将发起者写入清单。控制台和血缘图分别标明 Codex 总控与 Antigravity 执行。CLI、卡片、舰队快照共用成员计数，自动清理需要对应的退役记录和看板证据。
 
 ### 可选实验项：MCP App 插件与舰队总控台
 

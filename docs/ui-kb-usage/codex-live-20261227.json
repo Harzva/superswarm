@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "iteration": "codex-live-20261227",
+  "scope": "Reuse the fleet matrix and cross-session lineage view in Codex and the existing left EdgeDeck workbench.",
+  "problem_evidence": [
+    "The console preferred its embedded snapshot, missing later board changes. CLI-backed slices read through the desktop store showed an empty roster.",
+    "A roster of 79 remaining members did not account for a single explicitly retired worker among 80 created."
+  ],
+  "components": [
+    {
+      "library": "Other",
+      "component": "Multi-agent workbench",
+      "source": "ui-kb/references/examples/multi-agent-workbench.html",
+      "version": null,
+      "mode": "adapted",
+      "mechanism": "Start with the fleet, select one slice to see its workers and evidence. Keep the existing section navigation and detail panel.",
+      "implementation": [
+        "console/index.html"
+      ],
+      "reason": "A single matrix supports inspection in the narrow workbench and in a full browser."
+    },
+    {
+      "library": "Other",
+      "component": "AI collaboration choreography",
+      "source": "ui-kb/references/examples/ai-collaboration-choreography.html",
+      "version": null,
+      "mode": "reference",
+      "mechanism": "One coordinator branches into session lanes. Selected lanes jump to their own lineage round. Activity has explicit labels and member shapes.",
+      "implementation": [
+        "console/index.html"
+      ],
+      "reason": "Show the launching host, executor and participating sessions without animating archived workers."
+    }
+  ],
+  "aesthetic_review": [
+    {
+      "dimension": "hierarchy",
+      "before": 0,
+      "after": 2,
+      "evidence": "At 1440 and 980 pixels the host pairing and five groups precede evidence details. At 320 pixels group names and the cleanup count still fit."
+    },
+    {
+      "dimension": "interaction",
+      "before": 0,
+      "after": 2,
+      "evidence": "The menu has a 44 pixel minimum target. Live and cached states use distinct labels. Icons and text supplement color."
+    }
+  ],
+  "verification": [
+    {
+      "check": "Isolated fleet and bridge",
+      "status": "PASS",
+      "evidence": "The compact CLI, local snapshot and inline endpoint agreed on the initiator, executor and all worker counts across two groups. Changes to a board and a retired member invalidated the previous revision."
+    },
+    {
+      "check": "Fresh installation",
+      "status": "PASS",
+      "evidence": "Both skill destinations included the shared counter module. Installing twice kept the files unchanged."
+    }
+  ],
+  "limitations": [
+    "Optional quota data and fleet snapshots stay local. The inline component has its own verification notes."
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "iteration": "codex-inline-20261227",
+  "scope": "Read-only inline MCP App for one SuperSwarm fleet.",
+  "problem_evidence": [
+    "An ordinary replay cannot fetch new observations from a running worker group.",
+    "A valid resource URI alone left mcpAppUi empty in the installed Codex tool events."
+  ],
+  "components": [
+    {
+      "library": "Other",
+      "component": "SuperSwarm fleet matrix",
+      "source": "console/index.html",
+      "version": null,
+      "mode": "adapted",
+      "mechanism": "Group rows use disjoint counts from fleet_feedback. Small teams retain the worker names.",
+      "implementation": [
+        "plugin/ui/codex-inline.html",
+        "plugin/server/codex_inline.py"
+      ],
+      "reason": "Show one campaign without the console navigation."
+    },
+    {
+      "library": "Other",
+      "component": "MCP Apps bridge",
+      "source": "plugin/assets/ext-apps-iife.js",
+      "version": null,
+      "mode": "adopted",
+      "mechanism": "The sandbox calls the read-only status tool, preserving a separate selection during background refresh.",
+      "implementation": [
+        "plugin/ui/codex-inline.html"
+      ],
+      "reason": "Keep one live component, with no page fetch or added service."
+    }
+  ],
+  "aesthetic_review": [
+    {
+      "dimension": "hierarchy",
+      "before": 0,
+      "after": 2,
+      "evidence": "A 320px viewport retained the five metrics, three worker states and a 44px-high slider."
+    },
+    {
+      "dimension": "interaction",
+      "before": 0,
+      "after": 2,
+      "evidence": "A real drag pinned the first observation while two updates arrived. One click returned to the new reading."
+    }
+  ],
+  "verification": [
+    {
+      "check": "Codex App Server, isolated configuration",
+      "status": "PASS",
+      "evidence": "The locally installed client discovered all three read-only tools and the bundled MCP App resource with inline placement."
+    },
+    {
+      "check": "Sandboxed component in an isolated client",
+      "status": "PASS",
+      "evidence": "The waiting card needed two separate polls to confirm attachment. One iframe made one display call and four status reads while test files changed. Live-only mode kept the timeline hidden."
+    },
+    {
+      "check": "UI-KB runtime audit",
+      "status": "PASS",
+      "evidence": "The test host passed at 1440, 768, 375 and 320 px. Separate assertions exercised the embedded document."
+    }
+  ],
+  "limitations": [
+    "A test client verifies resource delivery and polling. A desktop conversation must load the service and confirm its own view before a conditional launch."
+  ]
+}
